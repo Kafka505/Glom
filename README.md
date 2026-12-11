@@ -8,7 +8,7 @@ Liquid-glass study, schedule and homework-reminder Android app by
 Mohamed Alaa (Kafka505) — "This app made by le Mohamed Alaa for the
 love of le 67 boii". Native Java WebView shell (`src/`) + offline
 HTML/CSS/JS UI (`assets/index.html`). Package `com.kafka505.app`,
-current version 13.0 (versionCode 13), min SDK 24, target SDK 34.
+current version 14.0 (versionCode 14), min SDK 24, target SDK 34.
 Arabic/English, light/dark, three UI modes (Liquid Glass, Theme You,
 Space), profile picture, custom in-app date/time pickers, and no
 preloaded content — the user enters everything from scratch.
@@ -218,5 +218,32 @@ installed v4 apps prompt on next launch.
   otherwise a stable palette hash): schedule, homework, exams,
   grades (tags, average, sparkline), flashcards, notes and focus
   bars all use it, in all three UI modes, RTL/LTR.
+- Update message: same four-photo orbit, Mohamed's voice,
+  signature verbatim.
+
+## v14.0 — adhkar reminders + forced smoothness
+
+- Daily adhkar notifications (AdhkarReceiver, re-armed on boot and
+  after each firing): morning adhkar 06:00, the salawat verse
+  (Al-Ahzab 56, in full) 12:00, evening adhkar 20:00, plus extra
+  Friday salawat at 10:00 and 16:00. Times are editable and each
+  reminder is individually toggleable in Settings; tapping a
+  notification opens the Adhkar page (singleTop + `openAdhkar` extra
+  delivered to `window.__openAdhkar`). Exact alarms when permitted
+  (`USE_EXACT_ALARM` on API 33+, user-granted `SCHEDULE_EXACT_ALARM`
+  on API 31-32), otherwise inexact `setAndAllowWhileIdle` fallback —
+  no permission is forced and installs never break.
+- Adhkar page on Home (hideable in Settings → Features): complete
+  morning/evening adhkar (Ayat al-Kursi, the three Quls x3, Sayyid
+  al-Istighfar, Raditu billah, Bismillah alladhi, Hasbiyallah x7,
+  SubhanAllah wa bihamdih x100, La ilaha illallah wahdahu x10,
+  istighfar x100, salawat x10, morning/evening variants), tap counter
+  per dhikr with haptic, progress ring, per-day persistence, reset.
+- Forced smoothness: native side picks the highest-refresh display
+  mode at the current resolution (`preferredDisplayModeId` +
+  `preferredRefreshRate`), hardware-accelerated window/WebView layer;
+  dock pill animates via `translate3d` instead of `left`, Space
+  starfield runs every rAF (30fps cap removed), animations stay on
+  transform/opacity with will-change. Settings shows the live Hz.
 - Update message: same four-photo orbit, Mohamed's voice,
   signature verbatim.

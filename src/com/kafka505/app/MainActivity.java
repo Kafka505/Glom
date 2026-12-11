@@ -22,6 +22,8 @@ public class MainActivity extends Activity {
     private JSONObject pendingManifest;
     private File pendingInstallFile;
     private volatile boolean updateBusy=false;
+    private String pendingOpenAdhkar=null;
+    private float maxRefreshRate=0f;
 
     @Override protected void onCreate(Bundle b){
         super.onCreate(b);
@@ -30,7 +32,12 @@ public class MainActivity extends Activity {
                 requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},7);
         }
         ReminderReceiver.ensureChannel(this);
+        AdhkarReceiver.ensureChannel(this);
+        AdhkarReceiver.scheduleAll(this); // arm daily adhkar reminders (defaults 06:00/12:00/20:00)
+        applyMaxRefreshRate();
+        if(getIntent()!=null)pendingOpenAdhkar=getIntent().getStringExtra("openAdhkar");
         web=new WebView(this);
+        web.setLayerType(android.view.View.LAYER_TYPE_HARDWARE,null);
         web.setBackgroundColor(0xFF06060F);
         web.setLayoutParams(new android.view.ViewGroup.LayoutParams(
             android.view.ViewGroup.LayoutParams.MATCH_PARENT,
@@ -51,7 +58,9 @@ public class MainActivity extends Activity {
         s.setDisplayZoomControls(false);
         s.setTextZoom(100);
         web.setInitialScale(100);
-        web.setWebViewClient(new WebViewClient());
+        web.setWebViewClient(new WebViewClient(){
+            @Override public void onPageFinished(WebView v,String url){ deliverOpenAdhkar(); }
+        });
         web.addJavascriptInterface(new Bridge(),"Android");
         setContentView(web);
         if(b!=null) web.restoreState(b); else web.loadUrl("file:///android_asset/index.html");
@@ -67,6 +76,50 @@ public class MainActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle o){ super.onSaveInstanceState(o); web.saveState(o); }
     @Override public void onBackPressed(){ if(web.canGoBack()) web.goBack(); else super.onBackPressed(); }
 
+
+    // ================= v14: forced smoothness / max refresh rate =================
+    /**
+     * Ask the display for its highest refresh rate: pick the supported mode
+     * with the same resolution as the current mode but the highest refresh
+     * rate (preferredDisplayModeId, API 23+) and also set
+     * preferredRefreshRate so the compositor keeps the panel at that rate
+     * for this window. On 60Hz-only phones this is a no-op in practice.
+     */
+    private void applyMaxRefreshRate(){
+        try{
+            android.view.Display display;
+            if(Build.VERSION.SDK_INT>=30)display=getDisplay();
+            else display=getWindowManager().getDefaultDisplay();
+            if(display==null)return;
+            android.view.Display.Mode current=display.getMode();
+            android.view.Display.Mode best=current;
+            for(android.view.Display.Mode m:display.getSupportedModes()){
+                if(m.getPhysicalWidth()==current.getPhysicalWidth()
+                   &&m.getPhysicalHeight()==current.getPhysicalHeight()
+                   &&m.getRefreshRate()>best.getRefreshRate())best=m;
+            }
+            maxRefreshRate=best.getRefreshRate();
+            android.view.WindowManager.LayoutParams lp=getWindow().getAttributes();
+            lp.preferredDisplayModeId=best.getModeId();
+            lp.preferredRefreshRate=best.getRefreshRate();
+            getWindow().setAttributes(lp);
+        }catch(Exception ignored){}
+    }
+    private void deliverOpenAdhkar(){
+        if(pendingOpenAdhkar==null||web==null)return;
+        final String which=pendingOpenAdhkar; pendingOpenAdhkar=null;
+        runOnUiThread(()->{ try{
+            web.evaluateJavascript("window.__openAdhkar&&window.__openAdhkar("+JSONObject.quote(which)+")",null);
+        }catch(Exception ignored){} });
+    }
+    @Override protected void onNewIntent(Intent intent){
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if(intent!=null){
+            String open=intent.getStringExtra("openAdhkar");
+            if(open!=null){ pendingOpenAdhkar=open; deliverOpenAdhkar(); }
+        }
+    }
 
     // ================= in-app updater =================
     private void updCallback(JSONObject o){
@@ -86,7 +139,7 @@ public class MainActivity extends Activity {
     }
     private String installedVersionName(){
         try{ return getPackageManager().getPackageInfo(getPackageName(),0).versionName; }
-        catch(Exception e){ return "12.0"; }
+        catch(Exception e){ return "14.0"; }
     }
     private String httpGet(String url, boolean progress) throws Exception{
         HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();
@@ -223,6 +276,16 @@ public class MainActivity extends Activity {
                 getSharedPreferences("reminders",MODE_PRIVATE).edit().putString("list",json).apply();
                 ReminderReceiver.scheduleAll(MainActivity.this,json);
             }catch(Exception e){}
+        }
+        @JavascriptInterface public void scheduleAdhkar(String json){
+            try{ AdhkarReceiver.saveConfig(MainActivity.this,json); }catch(Exception e){}
+        }
+        @JavascriptInterface public float refreshRate(){
+            try{
+                if(maxRefreshRate>0)return maxRefreshRate;
+                android.view.Display d=Build.VERSION.SDK_INT>=30?getDisplay():getWindowManager().getDefaultDisplay();
+                return d==null?0f:d.getRefreshRate();
+            }catch(Exception e){ return 0f; }
         }
         @JavascriptInterface public void notifyNow(String title,String body){
             ReminderReceiver.show(MainActivity.this,(int)(System.currentTimeMillis()%100000),title,body);
