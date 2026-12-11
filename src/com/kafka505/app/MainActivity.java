@@ -1,0 +1,325 @@
+package com.kafka505.app;
+import android.app.*;
+import android.content.*;
+import android.net.Uri;
+import android.os.*;
+import android.webkit.*;
+import android.widget.Toast;
+import org.json.*;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.net.*;
+import java.security.MessageDigest;
+import android.util.Base64;
+
+public class MainActivity extends Activity {
+    private WebView web;
+    private String pendingExport;
+    static final int REQ_EXPORT=41, REQ_IMPORT=42, REQ_PHOTO=43;
+    // ---- in-app updater (GitHub) ----
+    static final String UPDATE_URL="https://raw.githubusercontent.com/Kafka505/Luma/main/update.json";
+    private JSONObject pendingManifest;
+    private File pendingInstallFile;
+    private volatile boolean updateBusy=false;
+
+    @Override protected void onCreate(Bundle b){
+        super.onCreate(b);
+        if(Build.VERSION.SDK_INT>=33){
+            if(checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)
+                requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},7);
+        }
+        ReminderReceiver.ensureChannel(this);
+        web=new WebView(this);
+        web.setBackgroundColor(0xFF06060F);
+        web.setLayoutParams(new android.view.ViewGroup.LayoutParams(
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+        web.setOverScrollMode(android.view.View.OVER_SCROLL_NEVER);
+        web.setVerticalScrollBarEnabled(false);
+        web.setHorizontalScrollBarEnabled(false);
+        WebSettings s=web.getSettings();
+        s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setDatabaseEnabled(true);
+        s.setAllowFileAccess(true);
+        // v3 fix: v2 used LoadWithOverviewMode, which zoomed the page out to fit
+        // like a desktop browser tab and pushed the fixed bottom dock off-screen
+        // until scrolling. Respect the viewport meta at 100% scale instead.
+        s.setUseWideViewPort(true);
+        s.setLoadWithOverviewMode(false);
+        s.setSupportZoom(false);
+        s.setBuiltInZoomControls(false);
+        s.setDisplayZoomControls(false);
+        s.setTextZoom(100);
+        web.setInitialScale(100);
+        web.setWebViewClient(new WebViewClient());
+        web.addJavascriptInterface(new Bridge(),"Android");
+        setContentView(web);
+        if(b!=null) web.restoreState(b); else web.loadUrl("file:///android_asset/index.html");
+    }
+    @Override protected void onResume(){
+        super.onResume();
+        if(pendingInstallFile!=null && pendingInstallFile.exists()
+           && (Build.VERSION.SDK_INT<26 || getPackageManager().canRequestPackageInstalls())){
+            File f=pendingInstallFile; pendingInstallFile=null;
+            launchInstaller(f);
+        }
+    }
+    @Override protected void onSaveInstanceState(Bundle o){ super.onSaveInstanceState(o); web.saveState(o); }
+    @Override public void onBackPressed(){ if(web.canGoBack()) web.goBack(); else super.onBackPressed(); }
+
+
+    // ================= in-app updater =================
+    private void updCallback(JSONObject o){
+        final String js="window.__updateResult&&window.__updateResult("+JSONObject.quote(o.toString())+")";
+        runOnUiThread(()->{ try{web.evaluateJavascript(js,null);}catch(Exception e){} });
+    }
+    private JSONObject updEvent(String type){
+        JSONObject o=new JSONObject();
+        try{o.put("type",type);}catch(Exception e){}
+        return o;
+    }
+    private int installedVersionCode(){
+        try{
+            android.content.pm.PackageInfo pi=getPackageManager().getPackageInfo(getPackageName(),0);
+            return Build.VERSION.SDK_INT>=28 ? (int)pi.getLongVersionCode() : pi.versionCode;
+        }catch(Exception e){ return 0; }
+    }
+    private String installedVersionName(){
+        try{ return getPackageManager().getPackageInfo(getPackageName(),0).versionName; }
+        catch(Exception e){ return "6.0"; }
+    }
+    private String httpGet(String url, boolean progress) throws Exception{
+        HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();
+        c.setConnectTimeout(12000); c.setReadTimeout(30000);
+        c.setRequestProperty("User-Agent","Luma-Updater");
+        c.setRequestProperty("Cache-Control","no-cache");
+        int code=c.getResponseCode();
+        if(code!=200) throw new IOException("HTTP "+code);
+        long total=c.getContentLengthLong();
+        InputStream is=c.getInputStream();
+        ByteArrayOutputStream bos=new ByteArrayOutputStream();
+        byte[] buf=new byte[16384]; int n; long read=0; int lastPct=-1;
+        while((n=is.read(buf))>0){
+            bos.write(buf,0,n); read+=n;
+            if(progress&&total>0){
+                int pct=(int)Math.min(100,read*100/total);
+                if(pct!=lastPct){ lastPct=pct;
+                    JSONObject o=updEvent("progress");
+                    try{o.put("percent",pct);}catch(Exception e){}
+                    updCallback(o);
+                }
+            }
+        }
+        is.close(); c.disconnect();
+        return new String(bos.toByteArray(),StandardCharsets.UTF_8);
+    }
+    private void checkForUpdatesNative(final boolean manual){
+        if(updateBusy){ if(manual) updCallback(updEvent("checking")); return; }
+        updateBusy=true;
+        updCallback(updEvent("checking"));
+        new Thread(()->{
+            try{
+                String body=httpGet(UPDATE_URL+"?t="+System.currentTimeMillis(),false);
+                JSONObject man=new JSONObject(body);
+                int remote=man.optInt("versionCode",0);
+                if(remote>installedVersionCode()){
+                    pendingManifest=man;
+                    JSONObject o=updEvent("available");
+                    o.put("versionCode",remote);
+                    o.put("versionName",man.optString("versionName",""));
+                    o.put("notes_ar",man.optString("notes_ar",""));
+                    o.put("notes_en",man.optString("notes_en",""));
+                    String imgUrl=man.optString("image_b64_url","");
+                    if(!imgUrl.isEmpty()){
+                        try{
+                            String ib64=httpGet(imgUrl+"?t="+System.currentTimeMillis(),false).replaceAll("\\s+","");
+                            if(ib64.length()>0 && ib64.length()<600000)
+                                o.put("image","data:image/jpeg;base64,"+ib64);
+                        }catch(Exception ignored){}
+                    }
+                    o.put("manual",manual);
+                    updCallback(o);
+                }else{
+                    JSONObject o=updEvent("uptodate");
+                    o.put("versionName",installedVersionName());
+                    o.put("manual",manual);
+                    updCallback(o);
+                }
+            }catch(Exception e){
+                JSONObject o=updEvent("error");
+                try{o.put("manual",manual); o.put("message",String.valueOf(e.getMessage()));}catch(Exception x){}
+                updCallback(o);
+            }finally{ updateBusy=false; }
+        }).start();
+    }
+    private void startUpdateNative(){
+        if(updateBusy) return;
+        if(pendingManifest==null){ checkForUpdatesNative(true); return; }
+        updateBusy=true;
+        updCallback(updEvent("downloading"));
+        new Thread(()->{
+            try{
+                String url=pendingManifest.optString("apk_b64_url","");
+                String sha=pendingManifest.optString("sha256","").trim().toLowerCase();
+                if(url.isEmpty()) throw new IOException("missing apk url");
+                String b64=httpGet(url+"?t="+System.currentTimeMillis(),true);
+                byte[] apk=Base64.decode(b64.replaceAll("\\s+",""),Base64.DEFAULT);
+                // verify SHA-256 before offering install
+                MessageDigest md=MessageDigest.getInstance("SHA-256");
+                byte[] dig=md.digest(apk);
+                StringBuilder hex=new StringBuilder();
+                for(byte bb:dig) hex.append(String.format("%02x",bb));
+                if(!sha.isEmpty() && !hex.toString().equals(sha)){
+                    JSONObject o=updEvent("error");
+                    o.put("manual",true); o.put("message","sha256 mismatch");
+                    updCallback(o);
+                    return;
+                }
+                File out=new File(getCacheDir(),"Luma-update.apk");
+                FileOutputStream fos=new FileOutputStream(out);
+                fos.write(apk); fos.close();
+                runOnUiThread(()->installApk(out));
+            }catch(Exception e){
+                JSONObject o=updEvent("error");
+                try{o.put("manual",true); o.put("message",String.valueOf(e.getMessage()));}catch(Exception x){}
+                updCallback(o);
+            }finally{ updateBusy=false; }
+        }).start();
+    }
+    private void installApk(File apk){
+        if(Build.VERSION.SDK_INT>=26 && !getPackageManager().canRequestPackageInstalls()){
+            pendingInstallFile=apk;
+            updCallback(updEvent("needPermission"));
+            try{
+                Intent i=new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:"+getPackageName()));
+                startActivity(i);
+            }catch(Exception e){
+                try{ startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)); }
+                catch(Exception x){}
+            }
+            return;
+        }
+        launchInstaller(apk);
+    }
+    private void launchInstaller(File apk){
+        try{
+            Uri uri=Uri.parse("content://com.kafka505.app.fileprovider/"+apk.getName());
+            Intent i=new Intent(Intent.ACTION_VIEW);
+            i.setDataAndType(uri,"application/vnd.android.package-archive");
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_ACTIVITY_NEW_TASK);
+            updCallback(updEvent("installing"));
+            startActivity(i);
+        }catch(Exception e){
+            JSONObject o=updEvent("error");
+            try{o.put("manual",true); o.put("message",String.valueOf(e.getMessage()));}catch(Exception x){}
+            updCallback(o);
+        }
+    }
+
+    public class Bridge{
+        @JavascriptInterface public void scheduleReminders(String json){
+            try{
+                getSharedPreferences("reminders",MODE_PRIVATE).edit().putString("list",json).apply();
+                ReminderReceiver.scheduleAll(MainActivity.this,json);
+            }catch(Exception e){}
+        }
+        @JavascriptInterface public void notifyNow(String title,String body){
+            ReminderReceiver.show(MainActivity.this,(int)(System.currentTimeMillis()%100000),title,body);
+        }
+        @JavascriptInterface public void exportData(String json){
+            pendingExport=json;
+            Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE); i.setType("application/json");
+            i.putExtra(Intent.EXTRA_TITLE,"luma-backup.json");
+            runOnUiThread(()->{ try{startActivityForResult(i,REQ_EXPORT);}catch(Exception e){Toast.makeText(MainActivity.this,"Export not available",Toast.LENGTH_SHORT).show();} });
+        }
+        @JavascriptInterface public void importData(){
+            Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE); i.setType("*/*");
+            runOnUiThread(()->{ try{startActivityForResult(i,REQ_IMPORT);}catch(Exception e){Toast.makeText(MainActivity.this,"Import not available",Toast.LENGTH_SHORT).show();} });
+        }
+        @JavascriptInterface public void setBars(final boolean dark){
+            runOnUiThread(()->{
+                try{
+                    android.view.Window w=getWindow();
+                    int color=dark?0xFF06060F:0xFFE9EDF9;
+                    w.setStatusBarColor(color);
+                    w.setNavigationBarColor(color);
+                    int flags=w.getDecorView().getSystemUiVisibility();
+                    if(dark) flags&=~(android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+                                     |android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+                    else flags|=(android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+                                |android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+                    w.getDecorView().setSystemUiVisibility(flags);
+                    web.setBackgroundColor(color);
+                }catch(Exception e){}
+            });
+        }
+        @JavascriptInterface public void openUrl(String url){
+            runOnUiThread(()->{ try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url)));}catch(Exception e){} });
+        }
+        @JavascriptInterface public void pickPhoto(){
+            runOnUiThread(()->{
+                try{
+                    Intent i;
+                    if(Build.VERSION.SDK_INT>=33){
+                        i=new Intent(android.provider.MediaStore.ACTION_PICK_IMAGES);
+                    }else{
+                        i=new Intent(Intent.ACTION_GET_CONTENT);
+                        i.addCategory(Intent.CATEGORY_OPENABLE);
+                    }
+                    i.setType("image/*");
+                    startActivityForResult(i,REQ_PHOTO);
+                }catch(Exception e){
+                    try{
+                        Intent i=new Intent(Intent.ACTION_GET_CONTENT);
+                        i.addCategory(Intent.CATEGORY_OPENABLE); i.setType("image/*");
+                        startActivityForResult(i,REQ_PHOTO);
+                    }catch(Exception x){ Toast.makeText(MainActivity.this,"No photo picker",Toast.LENGTH_SHORT).show(); }
+                }
+            });
+        }
+        @JavascriptInterface public String appVersion(){ return installedVersionName(); }
+        @JavascriptInterface public int appVersionCode(){ return installedVersionCode(); }
+        @JavascriptInterface public void checkForUpdates(boolean manual){ checkForUpdatesNative(manual); }
+        @JavascriptInterface public void startUpdate(){ startUpdateNative(); }
+        @JavascriptInterface public String systemTheme(){
+            int m=getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
+            return m==android.content.res.Configuration.UI_MODE_NIGHT_YES?"dark":"light";
+        }
+    }
+    @Override protected void onActivityResult(int req,int res,Intent data){
+        super.onActivityResult(req,res,data);
+        if(res!=RESULT_OK||data==null||data.getData()==null) return;
+        Uri uri=data.getData();
+        try{
+            if(req==REQ_PHOTO){
+                InputStream is=getContentResolver().openInputStream(uri);
+                android.graphics.Bitmap bmp=android.graphics.BitmapFactory.decodeStream(is);
+                if(is!=null)is.close();
+                if(bmp==null)throw new IOException("bad image");
+                int max=256;
+                float scale=Math.min(1f,(float)max/Math.max(bmp.getWidth(),bmp.getHeight()));
+                if(scale<1f)bmp=android.graphics.Bitmap.createScaledBitmap(bmp,
+                    Math.max(1,Math.round(bmp.getWidth()*scale)),
+                    Math.max(1,Math.round(bmp.getHeight()*scale)),true);
+                ByteArrayOutputStream bos=new ByteArrayOutputStream();
+                bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG,82,bos);
+                String dataUrl="data:image/jpeg;base64,"+Base64.encodeToString(bos.toByteArray(),Base64.NO_WRAP);
+                web.evaluateJavascript("window.__photoPicked("+JSONObject.quote(dataUrl)+")",null);
+                return;
+            }
+            if(req==REQ_EXPORT&&pendingExport!=null){
+                OutputStream os=getContentResolver().openOutputStream(uri);
+                os.write(pendingExport.getBytes(StandardCharsets.UTF_8)); os.close();
+                Toast.makeText(this,"Luma backup saved ✓",Toast.LENGTH_SHORT).show();
+            }else if(req==REQ_IMPORT){
+                InputStream is=getContentResolver().openInputStream(uri);
+                ByteArrayOutputStream bos=new ByteArrayOutputStream(); byte[] buf=new byte[8192]; int n;
+                while((n=is.read(buf))>0) bos.write(buf,0,n); is.close();
+                String json=new String(bos.toByteArray(),StandardCharsets.UTF_8);
+                web.evaluateJavascript("window.__importData("+JSONObject.quote(json)+")",null);
+            }
+        }catch(Exception e){ Toast.makeText(this,"Error: "+e.getMessage(),Toast.LENGTH_LONG).show(); }
+    }
+}

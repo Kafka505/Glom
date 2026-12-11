@@ -1,1 +1,115 @@
 # Luma
+
+Liquid-glass study, schedule and homework-reminder Android app by
+Mohamed Alaa (Kafka505) — "This app made by le Mohamed Alaa for the
+love of le 67 boii". Native Java WebView shell (`src/`) + offline
+HTML/CSS/JS UI (`assets/index.html`). Package `com.kafka505.app`,
+current version 6.0 (versionCode 6), min SDK 24, target SDK 34.
+Arabic/English, light/dark, three UI modes (Liquid Glass, Theme You,
+Space), profile picture, custom in-app date/time pickers, and no
+preloaded content — the user enters everything from scratch.
+
+## Where things are in this repo
+
+- `AndroidManifest.xml`, `build.sh` — app manifest and build script.
+- `src/com/kafka505/app/` — Java sources (MainActivity,
+  ReminderReceiver, BootReceiver, ApkProvider).
+- `assets/index.html` — the whole UI (HTML/CSS/JS, offline).
+- `res/` — Android resources (launcher icon XML, file paths).
+  The PNG launcher icons are binary and are not in this repo; they
+  are regenerable from the adaptive-icon XML (white L on black with
+  light gray dots). Mohamed's update image is in the repo as
+  `update-image.jpg.b64`.
+- `update.json`, `Luma.apk.b64`, `update-image.jpg.b64` (repo root) —
+  the remote-update files. Installed Luma apps fetch `update.json`
+  on launch and, if a newer versionCode is published, download and
+  decode `Luma.apk.b64`, verify its SHA-256, and open the Android
+  installer. A fresh install of the latest APK is already the
+  newest version; updates never need to be installed one by one.
+
+## Signing key
+
+The signing keystore (`debug.keystore`) is intentionally NOT in
+this repo and must never be committed (see `.gitignore`). It stays
+private so nobody else can sign Luma updates. Building a release
+that updates existing installs requires that original keystore.
+
+Build: `PATH=~/workspace/jdk17/bin:$PATH ANDROID_HOME=~/workspace/android-sdk ./build.sh`
+-> `Luma.apk`.
+
+## Version history
+
+### v3.0 (formerly Kafka505)
+- Dock was hidden until scrolling: `.glass{position:relative}` (class) beat
+  `nav{position:fixed}` (element), putting the dock in normal flow after
+  `<main>`. Now `#nav` is fixed above the safe area, outside the scroller.
+- "Browser tab" sizing: the shell used `setLoadWithOverviewMode(true)`
+  (desktop zoom-out) and the whole body scrolled at `min-height:100vh`.
+  Now overview mode is off, initial scale/text zoom are 100, zoom controls
+  disabled, body is `100dvh` + `overflow:hidden`, only `<main>` scrolls,
+  fluid/clamp sizing for 320-430px phones, 44px+ touch targets, 16px inputs.
+- Renamed Kafka505 -> **Luma**, minimal droplet icon (adaptive + PNGs).
+
+Tested in headless Chrome at 320x640, 360x740, 390x844, 412x915
+(dock visible on every tab without scrolling, no horizontal overflow,
+sheets fit, light/dark, Arabic RTL + English LTR).
+
+That build produced `Luma.apk` versionCode 3 / 3.0.
+
+## v4.0 — in-app updates via GitHub
+
+Luma checks for updates automatically on every launch (toggle in
+Settings → Updates, on by default) and also has a manual
+"Check for updates" button there. It fetches
+`https://raw.githubusercontent.com/Kafka505/Luma/main/update.json`;
+if the remote `versionCode` is newer, it shows an update dialog,
+downloads `Luma.apk.b64`, Base64-decodes it, verifies the SHA-256
+from the manifest, and opens the Android installer (the user taps
+Install; unknown-sources permission is requested if needed).
+Settings also has an About section (Developed by Kafka505,
+© 2026 Kafka505, build 4) and a changelog for 1.0–4.0.
+
+A fresh install of the latest APK is already the newest version —
+updates never need to be installed one by one, and the in-app
+updater jumps straight to the latest version.
+
+### Publishing a future release
+1. Bump `versionCode`/`versionName` in `AndroidManifest.xml`, rebuild
+   with `./build.sh` (same keystore — never change it).
+2. Regenerate `update/Luma.apk.b64` (`base64 -w 76 Luma.apk`) and
+   `update/update.json` (new versionCode/versionName, notes_ar/en,
+   sha256 of the new APK).
+3. Push those two files to the root of `Kafka505/Luma` (main).
+   Installed apps will prompt Mohamed automatically on next launch.
+4. ALWAYS include Mohamed's image (`update-image.jpg.b64`, referenced
+   as `image_b64_url` in update.json, and embedded in the What's-new
+   dialog) in every future update message — Mohamed asked for this
+   on 2026-12-11. His favorite UI mode is Space.
+
+## v5.0 — new icon, About with soul
+
+White **L** on a completely black background with light gray dots
+(adaptive icon + PNGs at all densities, in-app mark matches).
+About redesigned around Mohamed's signature line, verbatim:
+"This app made by le Mohamed Alaa for the love of le 67 boii".
+The "Made with care in Egypt" line was removed. Published remotely
+via `update.json` + `Luma.apk.b64` on `Kafka505/Luma` main, so
+installed v4 apps prompt on next launch.
+
+## v6.0 — profile picture, Theme You + Space, custom pickers, lighter
+- Profile photo via Android photo picker (native bridge, downscaled to
+  256px JPEG, stored locally; web file-input fallback), shown in header,
+  Settings and About; change/remove; no preloaded photo.
+- Three UI modes in Settings (persisted, dock fixed in all): Liquid
+  Glass (default), Theme You (Material You/Pixel tonal surfaces, pill
+  buttons, Material nav indicator), Space (pure black, canvas starfield
+  + blurred white shooting stars, ~30fps cap, DPR cap, pauses hidden).
+- Performance without flattening the design: backdrop-filter only on
+  small fixed chrome (dock/sheet/toast), scrolling cards use layered
+  translucent gradients; smaller/cheaper background blobs; animations
+  pause when a sheet is open or the document is hidden.
+- Custom in-app bottom-sheet date (calendar grid) and time (hour/minute
+  grids + AM/PM) pickers; no native date/time inputs anywhere.
+- "What's new in 6.0" dialog on first launch after updating, featuring
+  Mohamed's image (embedded). Updater also supports optional
+  `image_b64_url` in update.json for future update dialogs.

@@ -1,0 +1,14 @@
+# Signing key — NEVER commit this. It stays private so only Mohamed
+# can sign Luma updates.
+debug.keystore
+*.keystore
+*.jks
+
+# Build outputs
+*.apk
+*.idsig
+build/
+
+# Muse GitHub snapshot sync records (local bookkeeping only)
+*.muse-github-snapshot-sync.json
+*.muse-github-snapshot-sync.json.tmp-*
