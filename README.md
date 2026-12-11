@@ -4,7 +4,7 @@ Liquid-glass study, schedule and homework-reminder Android app by
 Mohamed Alaa (Kafka505) — "This app made by le Mohamed Alaa for the
 love of le 67 boii". Native Java WebView shell (`src/`) + offline
 HTML/CSS/JS UI (`assets/index.html`). Package `com.kafka505.app`,
-current version 7.0 (versionCode 7), min SDK 24, target SDK 34.
+current version 8.0 (versionCode 8), min SDK 24, target SDK 34.
 Arabic/English, light/dark, three UI modes (Liquid Glass, Theme You,
 Space), profile picture, custom in-app date/time pickers, and no
 preloaded content — the user enters everything from scratch.
@@ -123,3 +123,14 @@ installed v4 apps prompt on next launch.
 - Changelog 7.0 (Arabic + English). Published remotely via
   `update.json` + `Luma.apk.b64` + `update-image.jpg.b64` on
   `Kafka505/Luma` main, with his image in the update message as always.
+
+## v8.0 — draggable dock, Mohamed's own voice
+
+- Dock is movable: long-press it, drag it anywhere, release and it
+  snaps to the nearest edge (bottom/top/left/right, vertical pill on
+  the sides). Position persists; Settings has a reset-to-bottom
+  option. Normal taps still navigate.
+- All update / What's-new / changelog text is written in Mohamed's
+  own casual first-person voice, speaking to his users — never
+  AI/corporate phrasing. Always ends with his signature line.
+- His update image is always shown complete and uncropped.
