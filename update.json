@@ -1,9 +1,9 @@
 {
-  "versionCode": 10,
-  "versionName": "10.0",
-  "notes_ar": "يوه، غيرت الاسم وبقى Glom 🖤\nالدوك بقى مكتوب تحت كل حتة اسمها، والأيقونة بقت G صغيرة كده على مزاجي. جرب وقولي\nThis app made by le Mohamed Alaa for the love of le 67 boii",
-  "notes_en": "Yo, renamed it to Glom 🖤\nEvery dock tab has its name under it now, and the icon is a little G, just how I like it. Try it and tell me\nThis app made by le Mohamed Alaa for the love of le 67 boii",
+  "versionCode": 11,
+  "versionName": "11.0",
+  "notes_ar": "🪲Fixed The Icon Bug",
+  "notes_en": "🪲Fixed The Icon Bug",
   "apk_b64_url": "https://raw.githubusercontent.com/Kafka505/Luma/main/Luma.apk.b64",
   "image_b64_url": "https://raw.githubusercontent.com/Kafka505/Luma/main/update-image.jpg.b64",
-  "sha256": "23059011bdf7614386c9e1fa6e27c0ba448619d1c1a4aab8c1ed19b48ef8e057"
+  "sha256": "f8cd2c5f96b5946ffb00dc902edade5ffa470e285e58c47be6abfa786ce5887f"
 }
