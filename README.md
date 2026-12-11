@@ -4,7 +4,7 @@ Liquid-glass study, schedule and homework-reminder Android app by
 Mohamed Alaa (Kafka505) — "This app made by le Mohamed Alaa for the
 love of le 67 boii". Native Java WebView shell (`src/`) + offline
 HTML/CSS/JS UI (`assets/index.html`). Package `com.kafka505.app`,
-current version 8.0 (versionCode 8), min SDK 24, target SDK 34.
+current version 9.0 (versionCode 9), min SDK 24, target SDK 34.
 Arabic/English, light/dark, three UI modes (Liquid Glass, Theme You,
 Space), profile picture, custom in-app date/time pickers, and no
 preloaded content — the user enters everything from scratch.
@@ -134,3 +134,19 @@ installed v4 apps prompt on next launch.
   own casual first-person voice, speaking to his users — never
   AI/corporate phrasing. Always ends with his signature line.
 - His update image is always shown complete and uncropped.
+
+## v9.0 — floating pill dock (Mohamed's reference)
+
+- Removed the v8 drag-to-edge dock completely (saved v8 dock position
+  is ignored/reset on load). The dock is now a compact fully-rounded
+  pill floating fixed at bottom center in the same place always
+  (dark frosted glass; tonal in Theme You; black/glow in Space), with
+  a lighter sliding indicator behind the active tab (icon + label on
+  the active tab, icon-only on the rest). No separate side circle.
+  The only dock movement is long-press scrub: hold the dock and slide
+  a finger across it — the indicator follows the finger and the
+  section switches live with a haptic tick per tab. Normal taps
+  still work. The add FAB is back to its pre-v9 spot above the dock
+  on Schedule/Homework only.
+- Update / What's-new text stays in Mohamed's own voice, his image
+  always shown complete, signature line verbatim.
