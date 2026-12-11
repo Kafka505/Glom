@@ -356,7 +356,7 @@ nav button.on span{max-width:92px;opacity:1;margin-inline-start:7px}
  box-shadow:0 16px 34px color-mix(in srgb,var(--accent) 48%,transparent),inset 0 1px 0 rgba(255,255,255,.55)}
 .fab:active{transform:scale(.9)}
 .fab svg{width:25px;height:25px}
-main{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+main{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
 /* Theme You: tonal Material pill */
 body[data-uimode=you] #nav{background:color-mix(in srgb,var(--accent) 12%,var(--glass2));border-color:transparent;box-shadow:0 10px 28px rgba(30,25,60,.16);-webkit-backdrop-filter:none;backdrop-filter:none}
 body[data-uimode=you] nav .pill{background:color-mix(in srgb,var(--accent) 36%,transparent);border:0;box-shadow:none;top:6px;bottom:6px;right:auto}
@@ -401,7 +401,13 @@ nav button.on span{max-width:100%;opacity:1;margin:0}
 
 /* ===== v12: feature dashboard ===== */
 .dashGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
-.dashCard{text-align:start;padding:16px;border-radius:var(--radius);cursor:pointer;color:var(--text);font-family:inherit;width:100%}
+.dashCard{text-align:start;padding:16px;border-radius:var(--radius);cursor:pointer;color:var(--text);font-family:inherit;width:100%;aspect-ratio:1/1;display:flex;flex-direction:column;justify-content:flex-start}
+.dashCard .dsum{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.dashCard .dfeats{margin-top:auto;padding-top:8px;font-size:.8em;color:var(--muted);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.stat{aspect-ratio:1/1;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.dashCard.wide{grid-column:1/-1;aspect-ratio:auto;min-height:132px}
+.hubChips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.hubChips .chip{flex:1 1 auto;text-align:center}
 .dashCard:active{transform:scale(.97)}
 .dashCard .dic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(140deg,color-mix(in srgb,var(--accent) 75%,white),var(--accent2));color:#fff;margin-bottom:10px;font-size:20px}
 .dashCard .dic svg{width:22px;height:22px}
@@ -411,8 +417,21 @@ nav button.on span{max-width:100%;opacity:1;margin:0}
 .barRow{margin:12px 0}.barRow .barLab{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px}
 .barTrack{height:12px;border-radius:99px;background:var(--track);overflow:hidden}
 .barFill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .7s cubic-bezier(.22,1,.36,1)}
-.hwThumb{width:54px;height:54px;border-radius:14px;object-fit:cover;flex:none;border:1px solid var(--border);cursor:pointer}
-.hwPhotoPrev{width:100%;max-height:220px;object-fit:cover;border-radius:18px;border:1px solid var(--border);margin:6px 0 10px}
+.searchBar{width:100%;text-align:start;padding:15px 18px;border-radius:var(--radius);border:1px solid var(--border);color:var(--muted);font-family:inherit;font-size:1em;cursor:pointer;margin:14px 0 2px}
+.starBtn{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:transparent;font-size:19px;cursor:pointer;color:var(--muted);display:grid;place-items:center;transition:transform .18s}
+.starBtn.on{color:#f5a524;border-color:#f5a524;background:color-mix(in srgb,#f5a524 16%,transparent);transform:scale(1.08)}
+.badge.star{background:color-mix(in srgb,#f5a524 22%,transparent);color:#f5a524}
+.badge.repeat{background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent)}
+.calHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.calGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.calDow{text-align:center;color:var(--muted);font-size:.78em;font-weight:800;padding:4px 0}
+.calDay{min-height:52px;border-radius:14px;border:1px solid var(--border);background:transparent;color:var(--text);font-family:inherit;cursor:pointer;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .15s}
+.calDay:active{transform:scale(.94)}
+.calDay.dim{opacity:.32}.calDay.today{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.calDay.sel{background:color-mix(in srgb,var(--accent) 20%,transparent);border-color:var(--accent)}
+.calDots{display:flex;gap:3px;justify-content:center;min-height:7px}
+.calDots i{width:7px;height:7px;border-radius:50%;display:block}
+.searchGroup{margin:16px 0 4px;font-weight:900}
 .flashCard{min-height:240px;display:grid;place-items:center;text-align:center;padding:28px;cursor:pointer;perspective:800px}
 .flashCard .fq{font-size:1.35em;font-weight:800;line-height:1.6;word-break:break-word}
 .flashCard .fa{color:var(--muted);line-height:1.7;word-break:break-word}
@@ -532,7 +551,7 @@ ar:{home:"الرئيسية",schedule:"الجدول",homework:"الواجبات",
  confirmReset:"متأكد؟ كل الجدول والواجبات والإعدادات هتتمسح وتبدأ من الصفر.",confirmDel:"تحذف ده؟",saved:"اتحفظ",deleted:"اتحذف",imported:"تم الاستيراد",badFile:"الملف ده مش نسخة Glom صحيحة",
  focusDone:"خلصت جلسة التركيز، خد راحة",breakDone:"خلصت الراحة، يلا نذاكر",remindTitle:"تذكير واجب",at:"الساعة",
  getStarted:"ابدأ من هنا",getStartedSub:"البرنامج فاضي تماماً ومستنيك. ضيف جدولك وواجباتك، وكل حاجة هتتحفظ على موبايلك.",addHwCta:"ضيف واجب",addSchedCta:"ضيف حصة",
- appearance:"الشكل",personal:"بياناتك",dataSec:"البيانات",version:"Glom 14.0 — بياناتك على موبايلك بس، أنا مش بشوفها أصلاً.",updates:"التحديثات",curVersion:"الإصدار الحالي",checkUpd:"التحقق من وجود تحديث",autoUpd:"فحص التحديثات تلقائياً",on:"شغال",off:"مقفول",checking:"بشوف لو في ابديت…",upToDate:"انت على آخر نسخة خلاص 🖤",updErr:"النت مش راضي يوصل، جرب تاني كده",updAvail:"يوه، ابديت جديد 🖤",updNow:"يلا حدّث",later:"بعدين",downloading:"بينزل اهو…",installing:"دوس Install وخلاص",needPerm:"اسمح لـ Glom يثبت التطبيقات من الإعدادات وارجع، هيكمل لوحده",updShaErr:"الملف اللي نزل مش سليم، وقفت الابديت",about:"عن Glom",devBy:"تطوير Kafka505",aboutDesc:"عملت Glom عشان جدولك وواجباتك ومؤقت تركيزك يبقوا في حتة واحدة هادية، من غير حسابات ولا زحمة. ظبطه على مزاجك وخلاص.",privacyNote:"بياناتك على موبايلك بس، أنا مش بشوفها ولا بتتبعت لحد. النت هنا بس عشان أشوف لو في ابديت جديد.",whatsNew:"إيه الجديد؟",changelog:"سجل الإصدارات",build:"رقم البناء",sourceCode:"الكود على GitHub",needTitle:"اكتب عنوان ومعاد تسليم",needSubject:"اكتب اسم المادة",greatJob:"برافو، خلصته",uiMode:"شكل الواجهة",modeGlass:"Liquid Glass",modeYou:"Theme You",modeSpace:"Space",profile:"صورتك الشخصية",changePhoto:"غيّر الصورة",removePhoto:"شيل الصورة",addPhoto:"حط صورة شخصية",photoHint:"الصورة بتفضل على موبايلك بس",pickDate:"اختار اليوم",pickTime:"اختار الوقت",confirm:"تمام",am:"صباحاً",pm:"مساءً",hour:"الساعة",minute:"الدقيقة",whatsNew6:"يوه، بقى اسمه Glom 🖤",wnBtn:"يلا بينا",wn1:"غيرت الاسم وبقى Glom، والأيقونة بقت حرف G أصغر وأنضف",wn2:"الدوك بقى مكتوب تحت كل حتة اسمها على طول، مش اللي انت فيها بس",wn3:"والأربع صور دول بقوا يلفوا حوالين بعض كده، شكله عجبني",wn4:"جرب وقولي، لو حاجة مش على مزاجك قولي وأنا أظبطها"},
+ appearance:"الشكل",personal:"بياناتك",dataSec:"البيانات",version:"Glom 15.0 — بياناتك على موبايلك بس، أنا مش بشوفها أصلاً.",updates:"التحديثات",curVersion:"الإصدار الحالي",checkUpd:"التحقق من وجود تحديث",autoUpd:"فحص التحديثات تلقائياً",on:"شغال",off:"مقفول",checking:"بشوف لو في ابديت…",upToDate:"انت على آخر نسخة خلاص 🖤",updErr:"النت مش راضي يوصل، جرب تاني كده",updAvail:"يوه، ابديت جديد 🖤",updNow:"يلا حدّث",later:"بعدين",downloading:"بينزل اهو…",installing:"دوس Install وخلاص",needPerm:"اسمح لـ Glom يثبت التطبيقات من الإعدادات وارجع، هيكمل لوحده",updShaErr:"الملف اللي نزل مش سليم، وقفت الابديت",about:"عن Glom",devBy:"تطوير Kafka505",aboutDesc:"عملت Glom عشان جدولك وواجباتك ومؤقت تركيزك يبقوا في حتة واحدة هادية، من غير حسابات ولا زحمة. ظبطه على مزاجك وخلاص.",privacyNote:"بياناتك على موبايلك بس، أنا مش بشوفها ولا بتتبعت لحد. النت هنا بس عشان أشوف لو في ابديت جديد.",whatsNew:"إيه الجديد؟",changelog:"سجل الإصدارات",build:"رقم البناء",sourceCode:"الكود على GitHub",needTitle:"اكتب عنوان ومعاد تسليم",needSubject:"اكتب اسم المادة",greatJob:"برافو، خلصته",uiMode:"شكل الواجهة",modeGlass:"Liquid Glass",modeYou:"Theme You",modeSpace:"Space",profile:"صورتك الشخصية",changePhoto:"غيّر الصورة",removePhoto:"شيل الصورة",addPhoto:"حط صورة شخصية",photoHint:"الصورة بتفضل على موبايلك بس",pickDate:"اختار اليوم",pickTime:"اختار الوقت",confirm:"تمام",am:"صباحاً",pm:"مساءً",hour:"الساعة",minute:"الدقيقة",whatsNew6:"يوه، بقى اسمه Glom 🖤",wnBtn:"يلا بينا",wn1:"غيرت الاسم وبقى Glom، والأيقونة بقت حرف G أصغر وأنضف",wn2:"الدوك بقى مكتوب تحت كل حتة اسمها على طول، مش اللي انت فيها بس",wn3:"والأربع صور دول بقوا يلفوا حوالين بعض كده، شكله عجبني",wn4:"جرب وقولي، لو حاجة مش على مزاجك قولي وأنا أظبطها"},
 en:{home:"Home",schedule:"Schedule",homework:"Homework",timer:"Timer",settings:"Settings",
  hello:"Welcome",welcome:"Welcome to Glom",welcomeSub:"Your study app, entirely your way. Start from scratch and add everything yourself.",yourName:"Your name (optional)",namePh:"Type your name",startNow:"Get started",chooseLang:"Language",chooseTheme:"Appearance",
  today:"Today's study",noToday:"No classes scheduled today",noTodaySub:"Once you add your schedule, today's classes will appear here.",addClass:"Add a class",upcoming:"Upcoming homework",progress:"Homework progress",done:"done",of:"of",
@@ -548,11 +567,11 @@ en:{home:"Home",schedule:"Schedule",homework:"Homework",timer:"Timer",settings:"
  confirmReset:"Are you sure? Schedule, homework and settings will be erased and you'll start from scratch.",confirmDel:"Delete this?",saved:"Saved",deleted:"Deleted",imported:"Imported",badFile:"That file is not a valid Glom backup",
  focusDone:"Focus session done — take a break",breakDone:"Break over — back to studying",remindTitle:"Homework reminder",at:"at",
  getStarted:"Start here",getStartedSub:"The app is completely empty and waiting for you. Add your schedule and homework; everything stays on your phone.",addHwCta:"Add homework",addSchedCta:"Add a class",
- appearance:"Appearance",personal:"Personal",dataSec:"Data",version:"Glom 14.0 — your stuff stays on your phone, I never see it.",updates:"Updates",curVersion:"Current version",checkUpd:"Check for updates",autoUpd:"Check for updates automatically",on:"On",off:"Off",checking:"Checking if there's an update…",upToDate:"You're on the latest one already 🖤",updErr:"No internet, try again in a bit",updAvail:"Yo, new update 🖤",updNow:"Update it",later:"Later",downloading:"Downloading it now…",installing:"Tap Install and you're done",needPerm:"Let Glom install apps in Settings, come back, it'll carry on by itself",updShaErr:"That download wasn't right, so I stopped the update",about:"About Glom",devBy:"Developed by Kafka505",aboutDesc:"I made Glom so your schedule, homework and focus timer live in one quiet place. No accounts, no clutter — set it up your way and that's it.",privacyNote:"Your stuff stays on your phone. I don't see it and it isn't sent anywhere. Internet here is only for checking if I dropped a new update.",whatsNew:"What's new",changelog:"Changelog",build:"Build",sourceCode:"Source on GitHub",needTitle:"Add a title and a due date",needSubject:"Add a subject name",greatJob:"Nice, done",uiMode:"Interface style",modeGlass:"Liquid Glass",modeYou:"Theme You",modeSpace:"Space",profile:"Profile picture",changePhoto:"Change photo",removePhoto:"Remove photo",addPhoto:"Add a profile photo",photoHint:"Your photo stays on your phone only",pickDate:"Pick a day",pickTime:"Pick a time",confirm:"Done",am:"AM",pm:"PM",hour:"Hour",minute:"Minute",whatsNew6:"Yo, it's Glom now 🖤",wnBtn:"Let's go",wn1:"Renamed it to Glom, and the icon is a smaller, cleaner G now",wn2:"Every dock tab has its name under it all the time, not just the one you're on",wn3:"And these four photos orbit each other now, I like how it looks",wn4:"Try it and tell me, if something's off just say so"}
+ appearance:"Appearance",personal:"Personal",dataSec:"Data",version:"Glom 15.0 — your stuff stays on your phone, I never see it.",updates:"Updates",curVersion:"Current version",checkUpd:"Check for updates",autoUpd:"Check for updates automatically",on:"On",off:"Off",checking:"Checking if there's an update…",upToDate:"You're on the latest one already 🖤",updErr:"No internet, try again in a bit",updAvail:"Yo, new update 🖤",updNow:"Update it",later:"Later",downloading:"Downloading it now…",installing:"Tap Install and you're done",needPerm:"Let Glom install apps in Settings, come back, it'll carry on by itself",updShaErr:"That download wasn't right, so I stopped the update",about:"About Glom",devBy:"Developed by Kafka505",aboutDesc:"I made Glom so your schedule, homework and focus timer live in one quiet place. No accounts, no clutter — set it up your way and that's it.",privacyNote:"Your stuff stays on your phone. I don't see it and it isn't sent anywhere. Internet here is only for checking if I dropped a new update.",whatsNew:"What's new",changelog:"Changelog",build:"Build",sourceCode:"Source on GitHub",needTitle:"Add a title and a due date",needSubject:"Add a subject name",greatJob:"Nice, done",uiMode:"Interface style",modeGlass:"Liquid Glass",modeYou:"Theme You",modeSpace:"Space",profile:"Profile picture",changePhoto:"Change photo",removePhoto:"Remove photo",addPhoto:"Add a profile photo",photoHint:"Your photo stays on your phone only",pickDate:"Pick a day",pickTime:"Pick a time",confirm:"Done",am:"AM",pm:"PM",hour:"Hour",minute:"Minute",whatsNew6:"Yo, it's Glom now 🖤",wnBtn:"Let's go",wn1:"Renamed it to Glom, and the icon is a smaller, cleaner G now",wn2:"Every dock tab has its name under it all the time, not just the one you're on",wn3:"And these four photos orbit each other now, I like how it looks",wn4:"Try it and tell me, if something's off just say so"}
 };
 /* ---- state: v2 starts completely empty; v1 data is wiped on first launch ---- */
 function defaults(){return{dataVersion:2,onboarded:false,
- settings:{lang:"ar",theme:"auto",accent:"#7c5cff",font:16,name:"",avatar:"",uiMode:"glass",radius:26,density:"cozy",startTab:"home",lead:60,focus:25,brk:5,glass:14,effects:"full",bgStyle:"aurora",autoUpdate:true,timerSubject:"",adhkar:{morningOn:true,morningTime:"06:00",salawatOn:true,salawatTime:"12:00",eveningOn:true,eveningTime:"20:00",fridayOn:true},features:{adhkar:true,exams:true,hwPhoto:true,focusStats:true,widget:true,grades:true,flashcards:true,notes:true,backup:true,achievements:true}},lastSeenVersion:"",
+ settings:{lang:"ar",theme:"auto",accent:"#7c5cff",font:16,name:"",avatar:"",uiMode:"glass",radius:26,density:"cozy",startTab:"home",lead:60,focus:25,brk:5,glass:14,effects:"full",bgStyle:"aurora",autoUpdate:true,timerSubject:"",adhkar:{morningOn:true,morningTime:"06:00",salawatOn:true,salawatTime:"12:00",eveningOn:true,eveningTime:"20:00",fridayOn:true},features:{adhkar:true,search:true,calendar:true,exams:true,focusStats:true,widget:true,grades:true,flashcards:true,notes:true,backup:true,achievements:true,priority:true,recurring:true}},lastSeenVersion:"",
  schedule:[],homework:[],sessions:0,exams:[],grades:[],decks:[],notes:[],focusLog:[],activityDays:[],bestStreak:0,unlocked:{},adhkar:{day:"",counts:{}}};}
 let DB;
 (function load(){
@@ -718,7 +737,7 @@ if(window.visualViewport)visualViewport.addEventListener("resize",()=>requestAni
  },true);
  nav.addEventListener("contextmenu",e=>e.preventDefault());
 })();
-function go(k){const sc=$("main");if(k==="home")featureView=null;if(tab===k&&k!=="home"){sc.scrollTo({top:0,behavior:"smooth"});return}const oi=TABS.indexOf(tab),ni=TABS.indexOf(k);pageTransition((ni>=oi?1:-1)*(DB.settings.lang==="ar"?-1:1));tab=k;render();sc.scrollTop=0}
+function go(k){const sc=$("main");if(k==="home"){featureView=null;hubView=null}if(tab===k&&k!=="home"){sc.scrollTo({top:0,behavior:"smooth"});return}const oi=TABS.indexOf(tab),ni=TABS.indexOf(k);pageTransition((ni>=oi?1:-1)*(DB.settings.lang==="ar"?-1:1));tab=k;render();sc.scrollTop=0}
 function emptyState(icon,title,sub,ctaLabel,ctaFn){
  return `<div class="empty"><div class="orb glass">${icon}</div><h3>${title}</h3><p>${sub}</p>${ctaLabel?`<button class="btn" onclick="${ctaFn}">${ctaLabel}</button>`:""}</div>`;
 }
@@ -726,15 +745,17 @@ function hwItem(h){
  const due=new Date(h.due).getTime(),now=Date.now();
  const badge=h.done?"":due<now?`<span class="badge over">${t().overdue}</span>`:due-now<864e5?`<span class="badge soon">${t().soon}</span>`:"";
  const pr=h.priority==="high"?`<span class="badge high">${t().high}</span>`:h.priority==="med"?`<span class="badge med">${t().med}</span>`:"";
+ const star=h.starred&&featOn("priority")?`<span class="badge star">⭐ ${ft().starred}</span>`:"";
+ const repB=(h.repeatDays&&h.repeatDays.length&&featOn("recurring"))?`<span class="badge repeat">🔁 ${ft().repeatWeekly}</span>`:"";
  return `<div class="item"><button class="check ${h.done?"done":""}" onclick="toggleHw('${h.id}',this)" aria-label="done">${ICONS.check}</button>
- ${h.photo&&featOn("hwPhoto")?`<img class="hwThumb" src="${h.photo}" alt="" onclick="viewHwPhoto('${h.id}')">`:""}
- <div style="flex:1;min-width:0" onclick="editHw('${h.id}')"><b class="${h.done?"doneTxt":""}">${esc(h.title)}</b> ${badge} ${pr}
- <div class="muted" style="margin-top:5px">${subjTag(h.subject)} <span style="margin-inline-start:4px">${t().due}: ${fmtDue(h.due)}</span>${h.details?"<br>"+esc(h.details):""}</div></div></div>`;
+ <div style="flex:1;min-width:0" onclick="editHw('${h.id}')"><b class="${h.done?"doneTxt":""}">${esc(h.title)}</b> ${badge} ${pr} ${star} ${repB}
+ <div class="muted" style="margin-top:5px">${subjTag(h.subject)} <span style="margin-inline-start:4px">${t().due}: ${fmtDue(h.due)}</span>${h.details?"<br>"+esc(h.details):""}</div></div>
+ ${featOn("priority")?`<button class="starBtn ${h.starred?"on":""}" onclick="toggleStar('${h.id}')" aria-label="${ft().starred}">${h.starred?"⭐":"☆"}</button>`:""}</div>`;
 }
 function renderHome(){
  if(featureView&&(featOn(featureView)||featureView==="adhkar")){renderFeatureView(featureView);return}
  const now=new Date(),today=DB.schedule.filter(x=>x.day===now.getDay()).sort((a,b)=>a.time.localeCompare(b.time));
- const up=DB.homework.filter(h=>!h.done).sort((a,b)=>new Date(a.due)-new Date(b.due));
+ const up=DB.homework.filter(h=>!h.done).sort(hwSort);
  const total=DB.homework.length,done=DB.homework.filter(h=>h.done).length,pct=total?Math.round(done/total*100):0;
  const isFresh=!DB.schedule.length&&!DB.homework.length;
  const C=2*Math.PI*34;
@@ -750,6 +771,7 @@ function renderHome(){
   :`<p class="muted" style="margin:4px 0 2px"><b style="color:var(--text)">${t().noToday}</b><br>${t().noTodaySub}</p>
     <div style="margin-top:14px"><button class="btn small ghost" onclick="go('schedule');setTimeout(()=>editSched(),80)">${t().addClass}</button></div>`}
  </div>
+ ${featOn("search")?`<button class="searchBar glass" onclick="openFeature('search')">🔎 ${ft().searchPh}</button>`:""}
  ${dashboardHTML()}
  <div class="grid">
   <div class="card glass stat"><div class="big">${up.length}</div><div class="muted">${t().upcoming}</div></div>
@@ -786,7 +808,7 @@ function renderSchedule(){
  $("#page-schedule").innerHTML=html+"</div></div>";
 }
 function renderHomework(){
- let list=DB.homework.slice().sort((a,b)=>(a.done-b.done)||new Date(a.due)-new Date(b.due));
+ let list=DB.homework.slice().sort((a,b)=>(a.done-b.done)||hwSort(a,b));
  if(hwFilter==="pending")list=list.filter(h=>!h.done);
  if(hwFilter==="completed")list=list.filter(h=>h.done);
  if(hwSearch)list=list.filter(h=>(h.title+h.subject+h.details).toLowerCase().includes(hwSearch.toLowerCase()));
@@ -852,7 +874,7 @@ function resetTimer(){clearInterval(timer.int);timer.running=false;timer.left=ti
 
 /* ---- in-app updates (GitHub) ---- */
 let updState={msg:"",busy:false,info:null};
-function appVer(){try{if(window.Android&&Android.appVersion)return Android.appVersion()}catch(e){}return "14.0"}
+function appVer(){try{if(window.Android&&Android.appVersion)return Android.appVersion()}catch(e){}return "15.0"}
 function setUpdMsg(m){updState.msg=m;const e=$("#updStatus");if(e)e.textContent=m}
 function openRepo(){const u='https://github.com/Kafka505/Luma';if(window.Android&&Android.openUrl)try{Android.openUrl(u);return}catch(e){}window.open(u,'_blank')}
 function checkUpdates(manual){
@@ -899,6 +921,8 @@ window.__updateResult=function(txt){
 
 /* ---- changelog (human notes, newest first) ---- */
 const CHANGELOG=[
+ {v:"15.0",ar:["شلت صورة الواجب خالص، مبقتش موجودة","ضفت بحث شامل يدور في الواجبات والملاحظات والمواد والامتحانات والفلاش كاردز","تقويم شهري تشوف فيه الواجبات والامتحانات على أيام الشهر","نجمة للواجب المهم يطلع فوق على طول، وواجب متكرر كل أسبوع يتعاد لوحده لما تخلصه","مربعات الرئيسية بقت متساوية ومتجمعة: التنظيم، تقدمي، أدوات المذاكرة، والأذكار","كل حاجة من دول تقدر تخفيها من الإعدادات"],
+       en:["Removed the homework photo completely, it's gone","Added global search across homework, notes, subjects, exams and flashcards","A monthly calendar with your homework and exams on their days","Star an important homework to pin it on top, and weekly recurring homework that repeats itself when you finish it","Home squares are equal now and grouped: Organize, My progress, Study tools, and Adhkar","Hide any of them in Settings"]},
  {v:"14.0",ar:["تنبيهات أذكار كل يوم: الصباح الساعة 6، وآية الصلاة على النبي الساعة 12، والمساء الساعة 8، ويوم الجمعة صلاة على النبي زيادة","صفحة أذكار صباح ومساء بعدّاد لكل ذكر، والمواعيد تقدر تعدلها أو تقفل أي تنبيه من الإعدادات","خليت البرنامج يجبر الموبايل يشتغل على أعلى سلاسة يقدر عليها، الحركة بقت أنعم بكتير"],
        en:["Daily adhkar reminders: morning at 6, the salawat verse at 12, evening at 8, and extra salawat on Fridays","Morning and evening adhkar page with a counter for every dhikr; edit the times or switch any reminder off in Settings","Made the app force your phone to its highest smoothness, everything moves way softer now"]},
  {v:"13.0",ar:["نقلت النسخة الاحتياطية من الرئيسية للإعدادات بس، عشان الرئيسية تبقى أنضف","التنقل بين الأقسام بقى بينزلق بنعومة، وكروت الرئيسية بتدخل واحدة ورا التانية","حلقات بتتملى حوالين عداد الامتحان والستريك والتركيز","كل مادة بقى ليها لونها في البرنامج كله، والإنجاز لما يفتح بقى بيحتفل بيك"],
@@ -977,6 +1001,8 @@ function renderSettings(){
   <p class="muted" style="line-height:1.6;margin:2px 0 6px">${ft().featuresHint}</p>
   ${FEATURE_KEYS.map(k=>`<div class="setrow"><label>${ft()[k]}</label>
    <div class="seg glass"><button class="${featOn(k)?"on":""}" onclick="setFeature('${k}',true)">${t().on}</button><button class="${!featOn(k)?"on":""}" onclick="setFeature('${k}',false)">${t().off}</button></div></div>`).join("")}
+  ${["priority","recurring"].map(k=>`<div class="setrow"><label>${ft()[k]}</label>
+   <div class="seg glass"><button class="${featOn(k)?"on":""}" onclick="setFeature('${k}',true)">${t().on}</button><button class="${!featOn(k)?"on":""}" onclick="setFeature('${k}',false)">${t().off}</button></div></div>`).join("")}
  </div>
  <div class="card glass"><h2>📿 ${ft().adhkarSettings}</h2>
   <p class="muted" style="line-height:1.65;margin:2px 0 6px">${ft().adhkarSettingsHint}</p>
@@ -998,7 +1024,7 @@ function renderSettings(){
   <div class="aboutHero">
    ${s.avatar?`<div style="display:flex;justify-content:center;margin-bottom:6px">${avatarHTML("big")}</div>`:'<div class="aboutL" dir="ltr">G</div>'}
    <div class="aboutName" dir="ltr">GLOM</div>
-   <div class="aboutVer" dir="ltr">v${appVer()} · build 14</div>
+   <div class="aboutVer" dir="ltr">v${appVer()} · build 15</div>
    <p class="aboutSig" dir="ltr" lang="en">This app made by le Mohamed Alaa for the love of le 67 boii</p>
   </div>
   <p style="line-height:1.75;margin:18px 2px 8px">${t().aboutDesc}</p>
@@ -1027,7 +1053,7 @@ window.__importData=function(txt){try{const d=JSON.parse(txt);
  const base=defaults();d.settings=Object.assign({},base.settings,d.settings);
  d.dataVersion=2;d.onboarded=true;DB=d;normalizeV12();featureView=null;save();tab="home";render();toast(t().imported)}catch(e){toast(t().badFile)}};
 function resetAll(){if(confirm(t().confirmReset)){
- const lang=DB.settings.lang;DB=defaults();DB.settings.lang=lang;DB.onboarded=true;DB.lastSeenVersion="14.0";
+ const lang=DB.settings.lang;DB=defaults();DB.settings.lang=lang;DB.onboarded=true;DB.lastSeenVersion="15.0";
  clearInterval(timer.int);timer={mode:"focus",left:null,running:false,int:null};
  save();tab="home";render();toast(t().saved)}}
 /* ---- confetti burst ---- */
@@ -1051,17 +1077,45 @@ function burst(el){
 function openSheet(html){$("#sheet").innerHTML='<div class="handle"></div>'+html;$("#modal").classList.add("on");document.body.classList.add("sheet-open")}
 function closeSheet(){$("#modal").classList.remove("on");if(!$("#pickerModal").classList.contains("on"))document.body.classList.remove("sheet-open")}
 $("#modal").addEventListener("click",e=>{if(e.target.id==="modal")closeSheet()});
+function hwSort(a,b){
+ const sa=(featOn("priority")&&a.starred)?1:0,sb=(featOn("priority")&&b.starred)?1:0;
+ return (sb-sa)||(new Date(a.due)-new Date(b.due));
+}
+function toggleStar(id){
+ const h=DB.homework.find(x=>x.id===id);if(!h)return;
+ h.starred=!h.starred;save();render();
+ if(h.starred&&navigator.vibrate)try{navigator.vibrate(15)}catch(e){}
+}
+function nextRepeatDue(h){
+ const days=(h.repeatDays||[]).filter(d=>d>=0&&d<=6);
+ if(!days.length)return null;
+ const due=new Date(h.due);if(isNaN(due))return null;
+ for(let i=1;i<=7;i++){
+  const n=new Date(due);n.setDate(n.getDate()+i);
+  if(days.includes(n.getDay()))return localInputValue(n);
+ }
+ return null;
+}
+function spawnNextRepeat(h){
+ if(!featOn("recurring"))return;
+ const nd=nextRepeatDue(h);if(!nd)return;
+ const sid=h.seriesId||h.id;h.seriesId=sid;
+ const exists=DB.homework.some(x=>x.seriesId===sid&&x.due===nd);
+ if(exists)return;
+ DB.homework.push({id:uid(),done:false,subject:h.subject,title:h.title,details:h.details||"",
+  due:nd,priority:h.priority||"med",starred:!!h.starred,repeatDays:(h.repeatDays||[]).slice(),seriesId:sid});
+}
 function toggleHw(id,el){
- const h=DB.homework.find(x=>x.id===id);h.done=!h.done;if(h.done)markActivity();save();
+ const h=DB.homework.find(x=>x.id===id);h.done=!h.done;
+ if(h.done){markActivity();spawnNextRepeat(h)}
+ save();
  if(h.done&&el){burst(el);toast(t().greatJob);checkAchievements(true);setTimeout(render,420)}
  else render();
 }
 function localInputValue(d){const x=new Date(d);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,16)}
-let pendingHwPhoto=null;
 function editHw(id){
  const h=id?DB.homework.find(x=>x.id===id)
-  :{subject:"",title:"",details:"",due:localInputValue(Date.now()+864e5),priority:"med"};
- pendingHwPhoto=h.photo||"";
+  :{subject:"",title:"",details:"",due:localInputValue(Date.now()+864e5),priority:"med",starred:false,repeatDays:[]};
  const subjects=[...new Set([...DB.schedule.map(x=>x.subject),...DB.homework.map(x=>x.subject)].filter(Boolean))];
  openSheet(`<h2>${id?t().editHw:t().addHw}</h2>
  <label>${t().subject}</label><input id="f-sub" value="${esc(h.subject)}" placeholder="${t().subjectPh}" list="subjects">
@@ -1069,19 +1123,26 @@ function editHw(id){
  <label>${t().title}</label><input id="f-title" value="${esc(h.title)}" placeholder="${t().titlePh}">
  <label>${t().details}</label><textarea id="f-det" rows="3">${esc(h.details)}</textarea>
  <label>${t().dueAt}</label><button type="button" class="pickfield" id="f-due" data-v="${esc(h.due)}" onclick="openDateTimePicker(this.dataset.v,v=>{this.dataset.v=v;this.querySelector('span').textContent=fmtDueField(v)})">${ICONS.schedule}<span>${fmtDueField(h.due)}</span></button>
- ${featOn("hwPhoto")?`<label>${ft().hwPhoto}</label><div id="hwPhotoBox">${pendingHwPhoto?`<img class="hwPhotoPrev" src="${pendingHwPhoto}" alt="">`:""}
- <div class="row"><button type="button" class="btn small ghost" onclick="pickHwPhoto()">${pendingHwPhoto?ft().changeHwPhoto:ft().addHwPhoto}</button>
- ${pendingHwPhoto?`<button type="button" class="btn small ghost" onclick="pendingHwPhoto='';editHwRefreshPhoto()">${ft().removeHwPhoto}</button>`:""}</div></div>`:""}
  <label>${t().priority}</label>
  <div class="seg glass" id="f-pr">${[["low",t().low],["med",t().med],["high",t().high]].map(([v,l])=>`<button type="button" data-v="${v}" class="${h.priority===v?"on":""}" onclick="pickSeg(this)">${l}</button>`).join("")}</div>
+ ${featOn("priority")?`<label>⭐ ${ft().priority}</label>
+ <div class="seg glass" id="f-star">${[["0",ft().noStar],["1","⭐ "+ft().starred]].map(([v,l])=>`<button type="button" data-v="${v}" class="${(h.starred?"1":"0")===v?"on":""}" onclick="pickSeg(this)">${l}</button>`).join("")}</div>`:""}
+ ${featOn("recurring")?`<label>🔁 ${ft().recurring}</label>
+ <div class="chips" id="f-repeat">${t().days.map((d,i)=>`<button type="button" data-v="${i}" class="chip ${(h.repeatDays||[]).includes(i)?"on":""}" onclick="this.classList.toggle('on')">${d}</button>`).join("")}</div>
+ <p class="muted" style="line-height:1.6;margin:2px 0 0">${ft().repeatHint}</p>`:""}
  <div class="row" style="margin-top:8px"><button class="btn" onclick="saveHw('${id||""}')">${t().save}</button>
  <button class="btn ghost" onclick="closeSheet()">${t().cancel}</button><div class="spacer"></div>
- ${id?`<button class="btn danger" onclick="delHw('${id}')">${t().del}</button>`:""}</div>`);
+ ${id?`<button class="btn danger" onclick="delHw('${id}')">${t().del}</button>`:""}</div>
+ ${id&&h.seriesId?`<button class="btn danger" style="width:100%;margin-top:10px" onclick="delHwSeries('${id}')">${ft().delSeries}</button>`:""}`);
 }
 function pickSeg(btn){btn.parentElement.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b===btn))}
 function segVal(id){const b=document.querySelector("#"+id+" button.on");return b?b.dataset.v:"med"}
 function saveHw(id){
- const data={subject:$("#f-sub").value.trim(),title:$("#f-title").value.trim(),details:$("#f-det").value.trim(),due:$("#f-due").dataset.v,priority:segVal("f-pr"),photo:featOn("hwPhoto")?(pendingHwPhoto||""):(id?(DB.homework.find(x=>x.id===id)||{}).photo||"":"")};
+ const old=id?DB.homework.find(x=>x.id===id):null;
+ const repeatDays=featOn("recurring")?[...document.querySelectorAll("#f-repeat .chip.on")].map(b=>+b.dataset.v).sort():((old&&old.repeatDays)||[]);
+ const data={subject:$("#f-sub").value.trim(),title:$("#f-title").value.trim(),details:$("#f-det").value.trim(),due:$("#f-due").dataset.v,priority:segVal("f-pr"),
+  starred:featOn("priority")?segVal("f-star")==="1":!!(old&&old.starred),
+  repeatDays,seriesId:repeatDays.length?((old&&old.seriesId)||uid()):undefined};
  if(!data.title||!data.due){toast(t().needTitle);return}
  if(!data.subject)data.subject="—";
  if(id)Object.assign(DB.homework.find(x=>x.id===id),data);
@@ -1089,6 +1150,10 @@ function saveHw(id){
  save();closeSheet();render();toast(t().saved);
 }
 function delHw(id){if(confirm(t().confirmDel)){DB.homework=DB.homework.filter(x=>x.id!==id);save();closeSheet();render();toast(t().deleted)}}
+function delHwSeries(id){
+ const h=DB.homework.find(x=>x.id===id);if(!h||!h.seriesId)return;
+ if(confirm(ft().confirmDelSeries)){DB.homework=DB.homework.filter(x=>x.seriesId!==h.seriesId);save();closeSheet();render();toast(t().deleted)}
+}
 function editSched(id){
  const x=id?DB.schedule.find(v=>v.id===id):{subject:"",day:new Date().getDay(),time:"15:30",color:DB.settings.accent};
  openSheet(`<h2>${id?t().editSched:t().addSched}</h2>
@@ -1131,7 +1196,7 @@ function showWelcome(){
 function welcomeLang(l){DB.settings.lang=l;save();render();showWelcome()}
 function finishWelcome(){
  const n=$("#w-name");if(n)DB.settings.name=n.value.trim();
- DB.onboarded=true;DB.lastSeenVersion="14.0";save();closeSheet();render();
+ DB.onboarded=true;DB.lastSeenVersion="15.0";save();closeSheet();render();
  if(DB.settings.autoUpdate!==false)setTimeout(()=>checkUpdates(false),900);
 }
 
@@ -1151,37 +1216,16 @@ function renderAvatar(){
 function setAvatar(dataUrl){
  DB.settings.avatar=dataUrl||"";save();render();toast(t().saved);
 }
-let photoTarget="avatar";
-window.__photoPicked=function(dataUrl){ if(!dataUrl)return;
- if(photoTarget==="hw"){pendingHwPhoto=dataUrl;editHwRefreshPhoto();photoTarget="avatar"}
- else setAvatar(dataUrl); };
+window.__photoPicked=function(dataUrl){ if(dataUrl)setAvatar(dataUrl); };
 function pickPhoto(){
- photoTarget="avatar";
  if(window.Android&&Android.pickPhoto){try{Android.pickPhoto();return}catch(e){}}
  $("#photoInput").click();
-}
-function pickHwPhoto(){
- photoTarget="hw";
- if(window.Android&&Android.pickPhotoSized){try{Android.pickPhotoSized(900);return}catch(e){}}
- if(window.Android&&Android.pickPhoto){try{Android.pickPhoto();return}catch(e){}}
- $("#photoInput").click();
-}
-function editHwRefreshPhoto(){
- const box=$("#hwPhotoBox");if(!box)return;
- box.innerHTML=(pendingHwPhoto?`<img class="hwPhotoPrev" src="${pendingHwPhoto}" alt="">`:"")+
- `<div class="row"><button type="button" class="btn small ghost" onclick="pickHwPhoto()">${pendingHwPhoto?ft().changeHwPhoto:ft().addHwPhoto}</button>`+
- (pendingHwPhoto?`<button type="button" class="btn small ghost" onclick="pendingHwPhoto='';editHwRefreshPhoto()">${ft().removeHwPhoto}</button>`:"")+"</div>";
-}
-function viewHwPhoto(id){
- const h=DB.homework.find(x=>x.id===id);if(!h||!h.photo)return;
- openSheet(`<h2>${esc(h.title)}</h2><img src="${h.photo}" alt="" style="width:100%;border-radius:20px;border:1px solid var(--border)">
- <button class="btn ghost" style="width:100%;margin-top:14px" onclick="closeSheet()">${t().cancel}</button>`);
 }
 $("#photoInput").addEventListener("change",e=>{
  const f=e.target.files&&e.target.files[0];e.target.value="";
  if(!f)return;
  const url=URL.createObjectURL(f),im=new Image();
- im.onload=()=>{const maxDim=photoTarget==="hw"?900:256;const s=Math.min(1,maxDim/Math.max(im.width,im.height));
+ im.onload=()=>{const maxDim=256;const s=Math.min(1,maxDim/Math.max(im.width,im.height));
   const c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
   c.getContext("2d").drawImage(im,0,0,c.width,c.height);
   URL.revokeObjectURL(url);window.__photoPicked(c.toDataURL("image/jpeg",.82));};
@@ -1336,11 +1380,11 @@ function orbitHTML(){
 }
 function showWhatsNew6(){
  const ar=DB.settings.lang==="ar";
- const items=ar?["تنبيه أذكار الصباح الساعة 6، وآية الصلاة على النبي الساعة 12، وأذكار المساء الساعة 8، ويوم الجمعة صلاة على النبي زيادة","صفحة أذكار صباح ومساء بعدّاد لكل ذكر، دوس على التنبيه هيفتحهالك على طول","المواعيد تقدر تعدلها وتقفل أي تنبيه من الإعدادات","وخليت البرنامج يجبر الموبايل على أعلى سلاسة يقدر عليها، الحركة بقت أنعم بكتير"]
-  :["Morning adhkar reminder at 6, the salawat verse at 12, evening adhkar at 8, and extra salawat on Fridays","Morning and evening adhkar page with a counter for every dhikr — tap the reminder and it opens right there","Edit the times or switch any reminder off in Settings","And I made the app force your phone to its highest smoothness, everything moves way softer"];
+ const items=ar?["شلت صورة الواجب خالص، مبقتش موجودة","بحث شامل يدور في كل حاجة من الرئيسية، وتقويم شهري للواجبات والامتحانات","نجمة للواجب المهم يطلع فوق، وواجب متكرر كل أسبوع يتعاد لوحده","مربعات الرئيسية بقت متساوية ومتجمعة، ومفيش مربع لوحده"]
+   :["Removed the homework photo completely, it's gone","Global search across everything from Home, and a monthly calendar for homework and exams","Star important homework to pin it on top, and weekly recurring homework that repeats itself","Home squares are equal and grouped now, no lone card"];
  openSheet(`${orbitHTML()}
-  <h2 style="margin:18px 0 2px;text-align:center">${ar?"يوه، ابديت الأذكار والسلاسة 🖤":"Yo, the adhkar and smoothness update 🖤"}</h2>
-  <p class="muted" style="text-align:center;margin:0">Glom 14.0</p>
+  <h2 style="margin:18px 0 2px;text-align:center">${ar?"يوه، ابديت جديد 🖤":"Yo, new update 🖤"}</h2>
+  <p class="muted" style="text-align:center;margin:0">Glom 15.0</p>
   <ul style="margin:14px 0 0;padding-inline-start:22px;line-height:1.85;color:var(--muted)">
    ${items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
   <p class="aboutSig" dir="ltr" lang="en" style="margin-top:14px;color:var(--text)">This app made by le Mohamed Alaa for the love of le 67 boii</p>
@@ -1348,11 +1392,13 @@ function showWhatsNew6(){
 }
 
 /* ===== v12: nine features, organized on Home ===== */
-const FEATURE_KEYS=["adhkar","exams","hwPhoto","focusStats","widget","grades","flashcards","notes","achievements"];
+const FEATURE_KEYS=["adhkar","search","calendar","exams","focusStats","widget","grades","flashcards","notes","achievements"];
 const FT={
-ar:{features:"المميزات",featuresHint:"شغّل أو اخفي أي حاجة من دول، بياناتها هتفضل موجودة حتى لو خفيتها.",adhkar:"الأذكار",adhkarMorning:"أذكار الصباح",adhkarEvening:"أذكار المساء",adhkarHint:"ابدأ يومك واختمه بالأذكار، دوس على العدّاد وانت بتقول كل ذكر.",adhkarReset:"من الأول",adhkarDone:"خلصت، تقبل الله 🤍",adhkarProgress:"خلصت",adhkarNext:"التنبيه الجاي",adhkarSettings:"تنبيهات الأذكار",adhkarSettingsHint:"تنبيه كل يوم، دوس عليه هيفتحلك صفحة الأذكار. عدّل الوقت أو اقفل أي واحد براحتك.",salawat:"آية الصلاة على النبي ﷺ",fridaySalawat:"صلاة على النبي زيادة يوم الجمعة",smoothness:"السلاسة القصوى",smoothnessHint:"البرنامج بيطلب من الموبايل أعلى معدل تحديث شاشة يقدر عليه على طول.",exams:"الامتحانات والستريك",hwPhoto:"صورة الواجب",focusStats:"إحصائيات التركيز",widget:"ودجت الشاشة الرئيسية",grades:"درجاتي",flashcards:"فلاش كاردز",notes:"ملاحظات المواد",backup:"النسخة الاحتياطية",achievements:"الإنجازات",
+ar:{features:"المميزات",featuresHint:"شغّل أو اخفي أي حاجة من دول، بياناتها هتفضل موجودة حتى لو خفيتها.",adhkar:"الأذكار",adhkarMorning:"أذكار الصباح",adhkarEvening:"أذكار المساء",adhkarHint:"ابدأ يومك واختمه بالأذكار، دوس على العدّاد وانت بتقول كل ذكر.",adhkarReset:"من الأول",adhkarDone:"خلصت، تقبل الله 🤍",adhkarProgress:"خلصت",adhkarNext:"التنبيه الجاي",adhkarSettings:"تنبيهات الأذكار",adhkarSettingsHint:"تنبيه كل يوم، دوس عليه هيفتحلك صفحة الأذكار. عدّل الوقت أو اقفل أي واحد براحتك.",salawat:"آية الصلاة على النبي ﷺ",fridaySalawat:"صلاة على النبي زيادة يوم الجمعة",smoothness:"السلاسة القصوى",smoothnessHint:"البرنامج بيطلب من الموبايل أعلى معدل تحديث شاشة يقدر عليه على طول.",exams:"الامتحانات والستريك",focusStats:"إحصائيات التركيز",widget:"ودجت الشاشة الرئيسية",grades:"درجاتي",flashcards:"فلاش كاردز",notes:"ملاحظات المواد",backup:"النسخة الاحتياطية",achievements:"الإنجازات",search:"البحث الشامل",calendar:"التقويم الشهري",hubOrganize:"التنظيم",hubProgress:"تقدمي",hubStudy:"أدوات المذاكرة",priority:"نجمة الواجب المهم",recurring:"الواجب المتكرر",
  back:"رجوع للرئيسية",addExam:"ضيف امتحان",editExam:"تعديل الامتحان",examDate:"يوم الامتحان",daysLeft:"يوم فاضل",todayExam:"الامتحان النهاردة، ربنا معاك",tomorrow:"بكرة",passed:"عدّى",noExams:"لسه مفيش امتحانات مسجلة",noExamsSub:"ضيف امتحانك الجاي وهنعدلك الأيام هنا.",streak:"ستريك المذاكرة",streakDays:"يوم ورا بعض",bestStreak:"أحسن ستريك",streakHint:"الستريك بيكبر كل يوم تخلص فيه واجب أو جلسة تركيز.",
- addHwPhoto:"ضيف صورة الواجب",changeHwPhoto:"غيّر الصورة",removeHwPhoto:"شيل الصورة",hwPhotoHint:"صوّر صفحة الواجب وحطها معاه عشان متدورش عليها",hwPhotoCount:"واجب بصورة",openHomework:"افتح الواجبات",
+ searchPh:"دور في كل حاجة…",searchHint:"دور في الواجبات والملاحظات والمواد والامتحانات والفلاش كاردز من مكان واحد.",noResults:"مفيش حاجة مطابقة لبحثك",subjects:"المواد",searchStart:"اكتب أي كلمة وهدورلك في كل حاجة",
+ calendarHint:"الواجبات والامتحانات على أيام الشهر، دوس على أي يوم تشوف اللي فيه.",calItems:"حاجة الشهر ده",noDayItems:"مفيش حاجة في اليوم ده",examWord:"امتحان",
+ starred:"مهم",noStar:"عادي",repeatWeekly:"كل أسبوع",repeatHint:"اختار الأيام، ولما تخلص الواجب هيتعمل اللي بعده لوحده بنفس المعاد.",delSeries:"احذف السلسلة كلها",confirmDelSeries:"تحذف الواجب المتكرر ده كله بكل مراته؟",
  timerSubject:"مادة جلسة التركيز",thisWeek:"الأسبوع ده",totalFocus:"إجمالي التركيز",minutesShort:"دقيقة",hoursShort:"ساعة",noFocus:"لسه مفيش جلسات تركيز مسجلة",noFocusSub:"اختر مادة في المؤقت وخلص جلسة، وهتلاقي إحصائياتك هنا.",focusBySubject:"تركيزك لكل مادة",
  widgetHint:"حط ودجت Glom على الشاشة الرئيسية وهتشوف واجبات النهاردة وأقرب حصة من غير ما تفتح البرنامج. دوس مطول على الشاشة الرئيسية، اختار Widgets، ودور على Glom.",widgetPreview:"الودجت هيقول كده دلوقتي",
  addGrade:"ضيف درجة",editGrade:"تعديل الدرجة",score:"الدرجة",outOf:"من كام",gradeDate:"يوم الامتحان",average:"المتوسط",noGrades:"لسه مفيش درجات مسجلة",noGradesSub:"سجل درجة كل امتحان وتابع مستواك في كل مادة.",gradesCount:"درجة مسجلة",
@@ -1362,9 +1408,11 @@ ar:{features:"المميزات",featuresHint:"شغّل أو اخفي أي حاج
  unlocked:"إنجاز جديد",locked:"لسه مقفول",achHint:"أوسمة صغيرة على مزاجك، كل ما تعمل حاجة حلوة هتفتح واحدة.",achCount:"إنجاز مفتوح",
  needExam:"اكتب المادة ويوم الامتحان",needGrade:"اكتب المادة والدرجة صح",needDeck:"اكتب اسم المجموعة",needCard:"اكتب السؤال والإجابة",needNote:"اكتب عنوان أو ملاحظة",
  widgetHwToday:"واجب النهاردة",widgetNoHw:"مفيش واجبات النهاردة، ارتاح 🖤",widgetNextClass:"أقرب حصة",widgetNoClass:"مفيش حصص جاية مسجلة",widgetExamIn:"امتحان بعد"},
-en:{features:"Features",featuresHint:"Show or hide any of these — your data stays even while one is hidden.",adhkar:"Adhkar",adhkarMorning:"Morning adhkar",adhkarEvening:"Evening adhkar",adhkarHint:"Start and end your day with adhkar — tap the counter as you say each one.",adhkarReset:"Start over",adhkarDone:"Done, may Allah accept it 🤍",adhkarProgress:"done",adhkarNext:"Next reminder",adhkarSettings:"Adhkar reminders",adhkarSettingsHint:"A reminder every day; tapping it opens the adhkar page. Edit a time or switch any of them off.",salawat:"Salawat verse ﷺ",fridaySalawat:"Extra salawat on Fridays",smoothness:"Maximum smoothness",smoothnessHint:"The app always asks your phone for the highest screen refresh rate it can do.",exams:"Exams & streak",hwPhoto:"Homework photo",focusStats:"Focus stats",widget:"Home-screen widget",grades:"My grades",flashcards:"Flashcards",notes:"Subject notes",backup:"Backup",achievements:"Achievements",
+en:{features:"Features",featuresHint:"Show or hide any of these — your data stays even while one is hidden.",adhkar:"Adhkar",adhkarMorning:"Morning adhkar",adhkarEvening:"Evening adhkar",adhkarHint:"Start and end your day with adhkar — tap the counter as you say each one.",adhkarReset:"Start over",adhkarDone:"Done, may Allah accept it 🤍",adhkarProgress:"done",adhkarNext:"Next reminder",adhkarSettings:"Adhkar reminders",adhkarSettingsHint:"A reminder every day; tapping it opens the adhkar page. Edit a time or switch any of them off.",salawat:"Salawat verse ﷺ",fridaySalawat:"Extra salawat on Fridays",smoothness:"Maximum smoothness",smoothnessHint:"The app always asks your phone for the highest screen refresh rate it can do.",exams:"Exams & streak",focusStats:"Focus stats",widget:"Home-screen widget",grades:"My grades",flashcards:"Flashcards",notes:"Subject notes",backup:"Backup",achievements:"Achievements",search:"Global search",calendar:"Monthly calendar",hubOrganize:"Organize",hubProgress:"My progress",hubStudy:"Study tools",priority:"Star important homework",recurring:"Recurring homework",
  back:"Back to Home",addExam:"Add an exam",editExam:"Edit exam",examDate:"Exam day",daysLeft:"days to go",todayExam:"Exam today, you got this",tomorrow:"Tomorrow",passed:"Passed",noExams:"No exams yet",noExamsSub:"Add your next exam and I'll count the days here.",streak:"Study streak",streakDays:"days in a row",bestStreak:"Best streak",streakHint:"Your streak grows every day you finish a homework or a focus session.",
- addHwPhoto:"Attach homework photo",changeHwPhoto:"Change photo",removeHwPhoto:"Remove photo",hwPhotoHint:"Snap the homework page and keep it with the homework",hwPhotoCount:"homework with a photo",openHomework:"Open homework",
+ searchPh:"Search everything…",searchHint:"Search homework, notes, subjects, exams and flashcards from one place.",noResults:"Nothing matches your search",subjects:"Subjects",searchStart:"Type anything and I'll search everywhere",
+ calendarHint:"Your homework and exams on the days of the month — tap a day to see what's on it.",calItems:"things this month",noDayItems:"Nothing on this day",examWord:"Exam",
+ starred:"Important",noStar:"Normal",repeatWeekly:"Weekly",repeatHint:"Pick the days; when you finish it, the next one is created by itself at the same time.",delSeries:"Delete the whole series",confirmDelSeries:"Delete this recurring homework and all its occurrences?",
  timerSubject:"Focus session subject",thisWeek:"This week",totalFocus:"Total focus",minutesShort:"min",hoursShort:"h",noFocus:"No focus sessions logged yet",noFocusSub:"Pick a subject in the timer, finish a session, and your stats show up here.",focusBySubject:"Focus by subject",
  widgetHint:"Put the Glom widget on your home screen to see today's homework and your next class without opening the app. Long-press your home screen, pick Widgets, find Glom.",widgetPreview:"Your widget says this right now",
  addGrade:"Add a grade",editGrade:"Edit grade",score:"Score",outOf:"Out of",gradeDate:"Exam day",average:"Average",noGrades:"No grades yet",noGradesSub:"Record every exam grade and watch each subject move.",gradesCount:"grades recorded",
@@ -1376,11 +1424,15 @@ en:{features:"Features",featuresHint:"Show or hide any of these — your data st
  widgetHwToday:"homework today",widgetNoHw:"No homework today, chill 🖤",widgetNextClass:"Next class",widgetNoClass:"No upcoming classes saved",widgetExamIn:"exam in"}
 };
 const ft=()=>FT[DB.settings.lang]||FT.ar;
-let featureView=null,noteSearch="",fcState=null;
+let featureView=null,noteSearch="",fcState=null,hubView=null;
 function normalizeV12(){
- const keys=["adhkar","exams","hwPhoto","focusStats","widget","grades","flashcards","notes","backup","achievements"];
+ const keys=["adhkar","search","calendar","exams","focusStats","widget","grades","flashcards","notes","backup","achievements","priority","recurring"];
  if(!DB.settings.features||typeof DB.settings.features!=="object")DB.settings.features={};
  keys.forEach(k=>{if(typeof DB.settings.features[k]!=="boolean")DB.settings.features[k]=true});
+ delete DB.settings.features.hwPhoto; /* v15: homework photo removed */
+ if(Array.isArray(DB.homework))DB.homework.forEach(h=>{delete h.photo;
+  h.starred=!!h.starred;
+  h.repeatDays=Array.isArray(h.repeatDays)?h.repeatDays.filter(d=>d>=0&&d<=6):[];});
  ["exams","grades","decks","notes","focusLog","activityDays"].forEach(k=>{if(!Array.isArray(DB[k]))DB[k]=[]});
  if(typeof DB.bestStreak!=="number")DB.bestStreak=0;
  if(!DB.unlocked||typeof DB.unlocked!=="object")DB.unlocked={};
@@ -1391,7 +1443,7 @@ function normalizeV12(){
  if(!DB.adhkar.counts||typeof DB.adhkar.counts!=="object")DB.adhkar.counts={};
 }
 function featOn(k){return !DB.settings.features||DB.settings.features[k]!==false}
-function setFeature(k,v){DB.settings.features[k]=v;if(!v&&featureView===k)featureView=null;save();render()}
+function setFeature(k,v){DB.settings.features[k]=v;if(!v&&featureView===k){featureView=null;hubView=null}save();render()}
 function subjectsList(){return [...new Set([...DB.schedule.map(x=>x.subject),...DB.homework.map(x=>x.subject),...(DB.exams||[]).map(x=>x.subject),...(DB.grades||[]).map(x=>x.subject),...(DB.notes||[]).map(x=>x.subject)].filter(Boolean))]}
 
 const SUBJECT_COLORS=["#7c5cff","#2f7bff","#00b8a9","#34c759","#f5a524","#ff5c7a","#e5488c","#38bdf8","#a3e635","#fb923c"];
@@ -1454,13 +1506,14 @@ function fmtMins(m){
  const h=Math.floor(m/60),r=m%60;
  return h+" "+ft().hoursShort+(r?" "+r+" "+ft().minutesShort:"");
 }
-const FEAT_ICON={adhkar:"📿",exams:"🔥",hwPhoto:"📷",focusStats:"📊",widget:"▦",grades:"🎓",flashcards:"🃏",notes:"📝",backup:"💾",achievements:"🏆"};
+const FEAT_ICON={adhkar:"📿",search:"🔎",calendar:"🗓️",exams:"🔥",focusStats:"📊",widget:"▦",grades:"🎓",flashcards:"🃏",notes:"📝",backup:"💾",achievements:"🏆"};
 function dashSummary(k){
  const f=ft();
  if(k==="adhkar"){const h=new Date().getHours();return (h<12?f.adhkarMorning:f.adhkarEvening)+" · "+adhkarProgress(h<12?"morning":"evening")+"%"}
  if(k==="exams"){const e=nextExam(),st=currentStreak();
   return (e?esc(e.subject)+" · "+(daysUntil(e.date)===0?f.todayExam:daysUntil(e.date)+" "+f.daysLeft):f.noExams)+" · 🔥 "+st}
- if(k==="hwPhoto")return DB.homework.filter(h=>h.photo).length+" "+f.hwPhotoCount;
+ if(k==="search")return f.searchHint;
+ if(k==="calendar"){const n=new Date();return n.toLocaleDateString(DB.settings.lang==="ar"?"ar-EG":"en-GB",{month:"long"})+" · "+calMonthCount(n.getFullYear(),n.getMonth())+" "+f.calItems}
  if(k==="focusStats"){const wk=focusThisWeek();return f.thisWeek+": "+fmtMins(wk.total)}
  if(k==="widget")return widgetLines().join(" · ");
  if(k==="grades")return DB.grades.length+" "+f.gradesCount;
@@ -1480,28 +1533,60 @@ function dashRing(k){
   return `<span class="miniRing">${ringHTML(n/ACHIEVEMENTS.length,`<b style="font-size:.72em">${n}/${ACHIEVEMENTS.length}</b>`,"#f5a524",46)}</span>`}
  return "";
 }
+const HUBS=[
+ {id:"adhkar",icon:"📿",title:()=>ft().adhkar,features:["adhkar"]},
+ {id:"organize",icon:"🧭",title:()=>ft().hubOrganize,features:["search","calendar","widget"]},
+ {id:"progress",icon:"📈",title:()=>ft().hubProgress,features:["exams","grades","focusStats","achievements"]},
+ {id:"study",icon:"🎒",title:()=>ft().hubStudy,features:["flashcards","notes"]}
+];
+function hubEnabled(h){return h.features.filter(featOn)}
 function dashboardHTML(){
- const keys=FEATURE_KEYS.filter(featOn);
- if(!keys.length)return "";
- return `<div class="dashGrid">${keys.map((k,i)=>`
-  <button class="dashCard glass" style="animation-delay:${i*65}ms" onclick="openFeature('${k}')">
-   ${dashRing(k)}<span class="dic">${FEAT_ICON[k]}</span><b>${ft()[k]}</b><span>${dashSummary(k)}</span>
-  </button>`).join("")}</div>`;
+ const hubs=HUBS.filter(h=>hubEnabled(h).length);
+ if(!hubs.length)return "";
+ return `<div class="dashGrid">${hubs.map((h,i)=>{
+  const en=hubEnabled(h);
+  return `<button class="dashCard glass ${hubs.length%2===1&&i===hubs.length-1?"wide":""}" style="animation-delay:${i*65}ms" onclick="openHub('${h.id}')">
+   ${dashRing(en[0])}<span class="dic">${h.icon}</span><b>${h.title()}</b>
+   <span class="dsum">${dashSummary(en[0])}</span>
+   ${en.length>1?`<span class="dfeats">${en.map(k=>ft()[k]).join(" · ")}</span>`:""}
+  </button>`}).join("")}</div>`;
+}
+function openHub(id){
+ const h=HUBS.find(x=>x.id===id);if(!h)return;
+ const en=hubEnabled(h);if(!en.length)return;
+ pageTransition(DB.settings.lang==="ar"?-1:1);
+ hubView=id;featureView=en[0];tab="home";render();$("main").scrollTop=0;
+}
+function hubSelect(k){
+ if(!featOn(k))return;
+ pageTransition(DB.settings.lang==="ar"?-1:1);
+ featureView=k;tab="home";render();$("main").scrollTop=0;
 }
 function openFeature(k){
  if(!featOn(k))return;
  pageTransition(DB.settings.lang==="ar"?-1:1);
- if(k==="hwPhoto"){featureView=null;tab="homework";render();$("main").scrollTop=0;return}
- featureView=k;tab="home";render();$("main").scrollTop=0;
+ hubView=null;featureView=k;tab="home";render();$("main").scrollTop=0;
 }
-function closeFeature(){featureView=null;pageTransition(DB.settings.lang==="ar"?1:-1);render();$("main").scrollTop=0}
+function closeFeature(){featureView=null;hubView=null;pageTransition(DB.settings.lang==="ar"?1:-1);render();$("main").scrollTop=0}
 function featureShell(k,inner){
+ const hub=hubView?HUBS.find(h=>h.id===hubView):null;
+ const en=hub?hubEnabled(hub):[];
+ if(hub&&en.length>1&&en.includes(k)){
+  $("#page-home").innerHTML=`<div class="stagger">
+   <button class="btn small ghost backBtn" onclick="closeFeature()">‹ ${ft().back}</button>
+   <div class="card glass" style="padding-bottom:6px"><h2>${hub.icon} ${hub.title()}</h2>
+   <div class="hubChips">${en.map(x=>`<button class="chip ${x===k?"on":""}" onclick="hubSelect('${x}')">${FEAT_ICON[x]} ${ft()[x]}</button>`).join("")}</div></div>
+   ${inner}</div>`;
+  return;
+ }
  $("#page-home").innerHTML=`<div class="stagger">
   <button class="btn small ghost backBtn" onclick="closeFeature()">‹ ${ft().back}</button>
   ${inner}</div>`;
 }
 function renderFeatureView(k){
  if(k==="adhkar")return renderAdhkar();
+ if(k==="search")return renderSearch();
+ if(k==="calendar")return renderCalendar();
  if(k==="exams")return renderExams();
  if(k==="focusStats")return renderFocusStats();
  if(k==="widget")return renderWidgetView();
@@ -1510,6 +1595,113 @@ function renderFeatureView(k){
  if(k==="notes")return renderNotes();
  if(k==="achievements")return renderAchievements();
  featureView=null;renderHome();
+}
+
+/* ---- v15: global search ---- */
+let globalSearch="";
+function searchMatch(q,...parts){return parts.join(" ").toLowerCase().includes(q)}
+function renderSearch(){
+ const f=ft(),q=globalSearch.trim().toLowerCase();
+ let groups="";
+ if(q){
+  const hw=DB.homework.filter(h=>searchMatch(q,h.title,h.subject,h.details||"")).slice(0,20);
+  const notes=DB.notes.filter(n=>searchMatch(q,n.subject,n.title,n.body)).slice(0,20);
+  const subs=subjectsList().filter(x=>x.toLowerCase().includes(q)).slice(0,20);
+  const exams=DB.exams.filter(e=>searchMatch(q,e.subject)).slice(0,20);
+  const decks=DB.decks.filter(d=>searchMatch(q,d.name,...d.cards.flatMap(c=>[c.q,c.a]))).slice(0,20);
+  const grp=(title,inner)=>inner?`<div class="searchGroup">${title}</div>${inner}`:"";
+  groups=
+   grp(t().homework,hw.map(h=>`<div class="item"><div style="flex:1;min-width:0;cursor:pointer" onclick="searchGoHw('${h.id}')">
+     <b>${h.starred?"⭐ ":""}${esc(h.title)}</b><div class="muted" style="margin-top:4px">${subjTag(h.subject)} ${t().due}: ${fmtDue(h.due)}</div></div></div>`).join(""))+
+   grp(f.notes,notes.map(n=>`<div class="item"><div style="flex:1;min-width:0;cursor:pointer" onclick="searchGoNote('${n.id}')">
+     <b>${esc(n.title||n.subject)}</b> ${subjTag(n.subject)}<div class="muted" style="margin-top:4px">${esc(n.body)}</div></div></div>`).join(""))+
+   grp(f.subjects,subs.map(x=>`<div class="item"><div style="flex:1;min-width:0;cursor:pointer" onclick="searchGoSubject('${esc(x).replace(/'/g,"\\'")}')">
+     ${subjTag(x)}</div></div>`).join(""))+
+   grp(f.exams,exams.map(e=>`<div class="item">${subjDot(e.subject)}<div style="flex:1;min-width:0;cursor:pointer" onclick="searchGoExam('${e.id}')">
+     <b style="color:${subjectColor(e.subject)}">${esc(e.subject)}</b><div class="muted">${fmtDay(e.date)}</div></div></div>`).join(""))+
+   grp(f.flashcards,decks.map(d=>`<div class="item"><div style="flex:1;min-width:0;cursor:pointer" onclick="searchGoDeck('${d.id}')">
+     <b style="color:${subjectColor(d.name)}">${esc(d.name)}</b><div class="muted">${d.cards.length} ${f.cards}</div></div></div>`).join(""));
+  if(!groups)groups=emptyState(ICONS.spark,f.noResults,"","","");
+ }else groups=`<p class="muted" style="line-height:1.65">${f.searchStart}</p>`;
+ featureShell("search",`<div class="card glass"><h2>🔎 ${f.search}</h2>
+ <p class="muted" style="line-height:1.65;margin:2px 0 12px">${f.searchHint}</p>
+ <input id="globalSearchInput" placeholder="${f.searchPh}" value="${esc(globalSearch)}"
+  oninput="globalSearch=this.value;renderSearch();const i=document.querySelector('#globalSearchInput');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
+ ${groups}</div>`);
+}
+function searchGoHw(id){featureView=null;hubView=null;tab="homework";render();editHw(id)}
+function searchGoNote(id){hubView=null;featureView="notes";tab="home";render();editNote(id)}
+function searchGoExam(id){hubView=null;featureView="exams";tab="home";render();editExam(id)}
+function searchGoDeck(id){hubView=null;featureView="flashcards";tab="home";render();const d=DB.decks.find(x=>x.id===id);if(d&&d.cards.length)startStudy(id)}
+function searchGoSubject(name){hwSearch=name;featureView=null;hubView=null;tab="homework";render();$("main").scrollTop=0}
+/* ---- v15: monthly calendar ---- */
+let calCursor=null,calSel=null;
+function calDayItems(key){
+ const hw=DB.homework.filter(h=>dayKey(new Date(h.due))===key).map(h=>({h,projected:false}));
+ /* projected future occurrences of pending recurring homework */
+ DB.homework.filter(h=>!h.done&&h.repeatDays&&h.repeatDays.length).forEach(h=>{
+  const dueKey=dayKey(new Date(h.due));
+  if(key<=dueKey)return;
+  const d=new Date(key+"T12:00");
+  if(!h.repeatDays.includes(d.getDay()))return;
+  if(DB.homework.some(x=>x.seriesId&&x.seriesId===h.seriesId&&dayKey(new Date(x.due))===key))return;
+  hw.push({h,projected:true});
+ });
+ const exams=DB.exams.filter(e=>e.date===key);
+ return {hw,exams};
+}
+function calMonthCount(y,m){
+ const days=new Date(y,m+1,0).getDate();let n=0;
+ for(let d=1;d<=days;d++){
+  const key=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+  const it=calDayItems(key);n+=it.hw.length+it.exams.length;
+ }
+ return n;
+}
+function calMove(dir){
+ if(!calCursor){const n=new Date();calCursor={y:n.getFullYear(),m:n.getMonth()}}
+ calCursor.m+=dir;
+ if(calCursor.m<0){calCursor.m=11;calCursor.y--}
+ if(calCursor.m>11){calCursor.m=0;calCursor.y++}
+ renderCalendar();
+}
+function calPick(key){calSel=key;renderCalendar()}
+function renderCalendar(){
+ const f=ft(),now=new Date();
+ if(!calCursor)calCursor={y:now.getFullYear(),m:now.getMonth()};
+ if(!calSel)calSel=dayKey(now);
+ const {y,m}=calCursor;
+ const first=new Date(y,m,1),startDow=first.getDay(),daysIn=new Date(y,m+1,0).getDate();
+ const monthName=first.toLocaleDateString(DB.settings.lang==="ar"?"ar-EG":"en-GB",{month:"long",year:"numeric"});
+ const dow=DB.settings.lang==="ar"?["أحد","اتنين","تلات","أربع","خميس","جمعة","سبت"]:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+ let cells=dow.map(d=>`<div class="calDow">${d}</div>`).join("");
+ const prevDays=new Date(y,m,0).getDate();
+ for(let i=startDow-1;i>=0;i--)cells+=`<button class="calDay dim" disabled><span>${prevDays-i}</span><span class="calDots"></span></button>`;
+ for(let d=1;d<=daysIn;d++){
+  const key=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+  const it=calDayItems(key);
+  const colors=[...it.hw.map(x=>subjectColor(x.h.subject)),...it.exams.map(e=>subjectColor(e.subject))].slice(0,4);
+  cells+=`<button class="calDay ${key===dayKey(now)?"today":""} ${key===calSel?"sel":""}" onclick="calPick('${key}')">
+   <span>${d}</span><span class="calDots">${colors.map(c=>`<i style="background:${c}"></i>`).join("")}</span></button>`;
+ }
+ const sel=calDayItems(calSel);
+ const selHTML=(sel.hw.length||sel.exams.length)?
+  sel.exams.map(e=>`<div class="item">${subjDot(e.subject)}<div style="flex:1;min-width:0;cursor:pointer" onclick="editExam('${e.id}')">
+    <b style="color:${subjectColor(e.subject)}">${esc(e.subject)}</b> <span class="badge soon">${f.examWord}</span>
+    <div class="muted">${fmtDay(e.date)}</div></div></div>`).join("")+
+  sel.hw.map(x=>x.projected?
+   `<div class="item"><div style="flex:1;min-width:0;cursor:pointer" onclick="editHw('${x.h.id}')">
+     <b>${x.h.starred?"⭐ ":""}${esc(x.h.title)}</b> <span class="badge repeat">🔁 ${f.repeatWeekly}</span>
+     <div class="muted" style="margin-top:4px">${subjTag(x.h.subject)}</div></div></div>`
+   :hwItem(x.h)).join("")
+  :`<p class="muted" style="line-height:1.65">${f.noDayItems}</p>`;
+ featureShell("calendar",`<div class="card glass"><h2>🗓️ ${f.calendar}</h2>
+ <p class="muted" style="line-height:1.65;margin:2px 0 12px">${f.calendarHint}</p>
+ <div class="calHead"><button class="btn small ghost" onclick="calMove(-1)">‹</button>
+  <b>${monthName}</b><button class="btn small ghost" onclick="calMove(1)">›</button></div>
+ <div class="calGrid">${cells}</div>
+ <div class="searchGroup">${fmtDay(calSel)}</div>${selHTML}
+ </div>`);
 }
 /* ---- exams + streak ---- */
 function renderExams(){
@@ -1945,8 +2137,8 @@ $("#themeBtn").onclick=()=>{
  DB.settings.theme=cur==="dark"?"light":"dark";save();render();
 };
 render();save(); /* save() also pushes an (empty on fresh start) reminder list, cancelling any v1 alarms */
-if(!DB.onboarded){DB.lastSeenVersion="14.0";save();setTimeout(showWelcome,450);}
-else if(DB.lastSeenVersion!=="14.0"){DB.lastSeenVersion="14.0";save();
+if(!DB.onboarded){DB.lastSeenVersion="15.0";save();setTimeout(showWelcome,450);}
+else if(DB.lastSeenVersion!=="15.0"){DB.lastSeenVersion="15.0";save();
  setTimeout(()=>{showWhatsNew6();
   if(DB.settings.autoUpdate!==false)setTimeout(()=>checkUpdates(false),1200);},650);}
 else if(DB.settings.autoUpdate!==false)setTimeout(()=>checkUpdates(false),1400);

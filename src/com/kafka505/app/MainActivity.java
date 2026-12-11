@@ -15,7 +15,6 @@ import android.util.Base64;
 public class MainActivity extends Activity {
     private WebView web;
     private String pendingExport;
-    private int photoMaxDim=256;
     static final int REQ_EXPORT=41, REQ_IMPORT=42, REQ_PHOTO=43;
     // ---- in-app updater (GitHub) ----
     static final String UPDATE_URL="https://raw.githubusercontent.com/Kafka505/Luma/main/update.json";
@@ -322,10 +321,6 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void openUrl(String url){
             runOnUiThread(()->{ try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url)));}catch(Exception e){} });
         }
-        @JavascriptInterface public void pickPhotoSized(int maxDim){
-            photoMaxDim=Math.max(128,Math.min(1600,maxDim));
-            pickPhoto();
-        }
         @JavascriptInterface public void updateWidget(String json){
             try{
                 org.json.JSONObject o=new org.json.JSONObject(json);
@@ -375,7 +370,7 @@ public class MainActivity extends Activity {
                 android.graphics.Bitmap bmp=android.graphics.BitmapFactory.decodeStream(is);
                 if(is!=null)is.close();
                 if(bmp==null)throw new IOException("bad image");
-                int max=photoMaxDim;
+                int max=256; /* profile picture only */
                 float scale=Math.min(1f,(float)max/Math.max(bmp.getWidth(),bmp.getHeight()));
                 if(scale<1f)bmp=android.graphics.Bitmap.createScaledBitmap(bmp,
                     Math.max(1,Math.round(bmp.getWidth()*scale)),

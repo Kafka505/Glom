@@ -8,7 +8,7 @@ Liquid-glass study, schedule and homework-reminder Android app by
 Mohamed Alaa (Kafka505) — "This app made by le Mohamed Alaa for the
 love of le 67 boii". Native Java WebView shell (`src/`) + offline
 HTML/CSS/JS UI (`assets/index.html`). Package `com.kafka505.app`,
-current version 14.0 (versionCode 14), min SDK 24, target SDK 34.
+current version 15.0 (versionCode 15), min SDK 24, target SDK 34.
 Arabic/English, light/dark, three UI modes (Liquid Glass, Theme You,
 Space), profile picture, custom in-app date/time pickers, and no
 preloaded content — the user enters everything from scratch.
@@ -245,5 +245,31 @@ installed v4 apps prompt on next launch.
   dock pill animates via `translate3d` instead of `left`, Space
   starfield runs every rAF (30fps cap removed), animations stay on
   transform/opacity with will-change. Settings shows the live Hz.
+- Update message: same four-photo orbit, Mohamed's voice,
+  signature verbatim.
+
+## v15.0 — no homework photo, search/calendar/star/recurring, hub squares
+
+- Homework Photo removed completely: no attach/thumbnail/full view,
+  no Home or Settings entry/toggle, stored homework photo data is
+  stripped on load, and the native sized-photo bridge is gone (the
+  photo picker is for the profile picture only).
+- Global search from Home across homework, notes, subjects, exams
+  and flashcards, grouped results, tap to navigate. Monthly
+  calendar with homework/exam dots in subject colors, day detail,
+  month navigation, today highlighted, recurring occurrences
+  projected. Starred (important) homework pins to the top with a
+  distinct badge; weekly recurring homework (choose weekdays)
+  creates its next occurrence when completed, with delete-series.
+  Search/calendar are Home features; star/recurring live in
+  Homework; all four are hideable in Settings → Features.
+- Home dashboard is now equal squares (aspect-ratio 1/1) grouped
+  into hubs — Adhkar, Organize (search/calendar/widget), My
+  progress (exams/grades/focus/achievements), Study tools
+  (flashcards/notes) — a complete 2x2 grid with no orphan card;
+  if hiding features leaves an odd hub count, the last card spans
+  the full width. Hub views group the related features as chips.
+  Bottom stat squares are equal too, with extra bottom padding so
+  the dock never overlaps them.
 - Update message: same four-photo orbit, Mohamed's voice,
   signature verbatim.
