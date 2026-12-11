@@ -1,9 +1,9 @@
 {
-  "versionCode": 8,
-  "versionName": "8.0",
-  "notes_ar": "يوه، ابديت جديد 🖤\nصلحت صورة الابديت وبقت كاملة، وخليت الدوك بار تقدر تحركه للحتة اللي انت عايزها — دوس عليه مطول وحركه، هيلزق في أقرب جنب لوحده. جرب وقولي رأيك\nThis app made by le Mohamed Alaa for the love of le 67 boii",
-  "notes_en": "Yo, new update 🖤\nFixed my update picture, it's in full now, and the dock moves — long-press it and drag it wherever you want, it snaps to the nearest edge by itself. Try it and tell me what you think\nThis app made by le Mohamed Alaa for the love of le 67 boii",
+  "versionCode": 9,
+  "versionName": "9.0",
+  "notes_ar": "يوه، ابديت جديد 🖤\nعملت الدوك بار زي ما كنت قاصد بالظبط، دوس عليه مطول واسحب صباعك عليه هتتنقل بين الأقسام. جرب وقولي رأيك\nThis app made by le Mohamed Alaa for the love of le 67 boii",
+  "notes_en": "Yo, new update 🖤\nMade the dock the way I meant it all along — long-press it and slide your finger across to move between sections. Try it and tell me what you think\nThis app made by le Mohamed Alaa for the love of le 67 boii",
   "apk_b64_url": "https://raw.githubusercontent.com/Kafka505/Luma/main/Luma.apk.b64",
   "image_b64_url": "https://raw.githubusercontent.com/Kafka505/Luma/main/update-image.jpg.b64",
-  "sha256": "5f33fe7feb66be52828fcd342949a01eb1bc986846118a046dcd9a3734f60a4f"
+  "sha256": "0d55bf00a540ddeae717cbe40b77082ca8aa92e2985235fdf424ae5d9866ba6b"
 }
