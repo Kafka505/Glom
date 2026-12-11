@@ -9,7 +9,7 @@ public class ReminderReceiver extends BroadcastReceiver {
         if(Build.VERSION.SDK_INT>=26){
             NotificationManager nm=(NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE);
             NotificationChannel ch=new NotificationChannel("homework","Homework reminders",NotificationManager.IMPORTANCE_HIGH);
-            ch.setDescription("Luma homework and study reminders");
+            ch.setDescription("Glom homework and study reminders");
             nm.createNotificationChannel(ch);
         }
     }
@@ -43,7 +43,7 @@ public class ReminderReceiver extends BroadcastReceiver {
                 JSONObject o=arr.getJSONObject(i);
                 int id=o.optInt("id",i+1); long at=o.optLong("at",0);
                 Intent in=new Intent(c,ReminderReceiver.class);
-                in.putExtra("id",id); in.putExtra("title",o.optString("title","Luma")); in.putExtra("body",o.optString("body",""));
+                in.putExtra("id",id); in.putExtra("title",o.optString("title","Glom")); in.putExtra("body",o.optString("body",""));
                 PendingIntent pi=PendingIntent.getBroadcast(c,id,in,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
                 am.cancel(pi);
                 if(at>System.currentTimeMillis()+5000){

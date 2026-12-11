@@ -1,10 +1,14 @@
-# Luma
+# Glom
+
+Formerly Luma (renamed in v10.0); the GitHub repo and the
+`Luma.apk.b64` update filename keep their old names so installed
+apps keep updating.
 
 Liquid-glass study, schedule and homework-reminder Android app by
 Mohamed Alaa (Kafka505) — "This app made by le Mohamed Alaa for the
 love of le 67 boii". Native Java WebView shell (`src/`) + offline
 HTML/CSS/JS UI (`assets/index.html`). Package `com.kafka505.app`,
-current version 9.0 (versionCode 9), min SDK 24, target SDK 34.
+current version 10.0 (versionCode 10), min SDK 24, target SDK 34.
 Arabic/English, light/dark, three UI modes (Liquid Glass, Theme You,
 Space), profile picture, custom in-app date/time pickers, and no
 preloaded content — the user enters everything from scratch.
@@ -17,11 +21,11 @@ preloaded content — the user enters everything from scratch.
 - `assets/index.html` — the whole UI (HTML/CSS/JS, offline).
 - `res/` — Android resources (launcher icon XML, file paths).
   The PNG launcher icons are binary and are not in this repo; they
-  are regenerable from the adaptive-icon XML (white L on black with
-  light gray dots). Mohamed's update image is in the repo as
-  `update-image.jpg.b64`.
+  are regenerable from the adaptive-icon XML (smaller white G on
+  black with light gray dots). Mohamed's update image (four-photo
+  orbit composite) is in the repo as `update-image.jpg.b64`.
 - `update.json`, `Luma.apk.b64`, `update-image.jpg.b64` (repo root) —
-  the remote-update files. Installed Luma apps fetch `update.json`
+  the remote-update files. Installed Glom apps fetch `update.json`
   on launch and, if a newer versionCode is published, download and
   decode `Luma.apk.b64`, verify its SHA-256, and open the Android
   installer. A fresh install of the latest APK is already the
@@ -31,11 +35,11 @@ preloaded content — the user enters everything from scratch.
 
 The signing keystore (`debug.keystore`) is intentionally NOT in
 this repo and must never be committed (see `.gitignore`). It stays
-private so nobody else can sign Luma updates. Building a release
+private so nobody else can sign Glom updates. Building a release
 that updates existing installs requires that original keystore.
 
 Build: `PATH=~/workspace/jdk17/bin:$PATH ANDROID_HOME=~/workspace/android-sdk ./build.sh`
--> `Luma.apk`.
+-> `Glom.apk`.
 
 ## Version history
 
@@ -81,10 +85,14 @@ updater jumps straight to the latest version.
    sha256 of the new APK).
 3. Push those two files to the root of `Kafka505/Luma` (main).
    Installed apps will prompt Mohamed automatically on next launch.
-4. ALWAYS include Mohamed's image (`update-image.jpg.b64`, referenced
-   as `image_b64_url` in update.json, and embedded in the What's-new
-   dialog) in every future update message — Mohamed asked for this
-   on 2026-12-11. His favorite UI mode is Space.
+4. ALWAYS include Mohamed's four photos in every future update
+   message: animated orbit (circular photos connected by gray
+   dotted lines, rotating like planets) embedded in the update and
+   What's-new dialogs, plus the composite `update-image.jpg.b64`
+   referenced as `image_b64_url` in update.json for older apps.
+   Update text is always in Mohamed's own casual first-person
+   voice, ending with his signature line. His favorite UI mode
+   is Space. Dock labels are always visible under every icon.
 
 ## v5.0 — new icon, About with soul
 
@@ -150,3 +158,20 @@ installed v4 apps prompt on next launch.
   on Schedule/Homework only.
 - Update / What's-new text stays in Mohamed's own voice, his image
   always shown complete, signature line verbatim.
+
+## v10.0 — renamed to Glom, G icon, dock labels, four-photo orbit
+
+- Renamed Luma -> **Glom** everywhere user-facing (launcher label,
+  header, About, notifications); package `com.kafka505.app` and
+  repo `Kafka505/Luma` unchanged so updates keep working.
+- New icon: smaller, refined white **G** on black with light gray
+  dots (adaptive XML + PNGs all densities, in-app mark matches).
+- Dock: every tab always shows its name under its icon (not only
+  the active tab); floating pill, sliding indicator and long-press
+  scrub kept, all three UI modes, RTL/LTR.
+- Update + What's-new dialogs show Mohamed's four photos in a
+  circle, each in a circular frame, connected by gray dotted
+  lines, slowly orbiting like planets (photos stay upright,
+  reduced-motion respected). Older apps see the same design as a
+  composite image via `image_b64_url` (`update-image.jpg.b64`).
+- Fresh update text in Mohamed's own voice, signature verbatim.

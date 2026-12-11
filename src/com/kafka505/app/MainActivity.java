@@ -90,7 +90,7 @@ public class MainActivity extends Activity {
     private String httpGet(String url, boolean progress) throws Exception{
         HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();
         c.setConnectTimeout(12000); c.setReadTimeout(30000);
-        c.setRequestProperty("User-Agent","Luma-Updater");
+        c.setRequestProperty("User-Agent","Glom-Updater");
         c.setRequestProperty("Cache-Control","no-cache");
         int code=c.getResponseCode();
         if(code!=200) throw new IOException("HTTP "+code);
@@ -174,7 +174,7 @@ public class MainActivity extends Activity {
                     updCallback(o);
                     return;
                 }
-                File out=new File(getCacheDir(),"Luma-update.apk");
+                File out=new File(getCacheDir(),"Glom-update.apk");
                 FileOutputStream fos=new FileOutputStream(out);
                 fos.write(apk); fos.close();
                 runOnUiThread(()->installApk(out));
@@ -312,7 +312,7 @@ public class MainActivity extends Activity {
             if(req==REQ_EXPORT&&pendingExport!=null){
                 OutputStream os=getContentResolver().openOutputStream(uri);
                 os.write(pendingExport.getBytes(StandardCharsets.UTF_8)); os.close();
-                Toast.makeText(this,"Luma backup saved ✓",Toast.LENGTH_SHORT).show();
+                Toast.makeText(this,"Glom backup saved ✓",Toast.LENGTH_SHORT).show();
             }else if(req==REQ_IMPORT){
                 InputStream is=getContentResolver().openInputStream(uri);
                 ByteArrayOutputStream bos=new ByteArrayOutputStream(); byte[] buf=new byte[8192]; int n;
