@@ -1,9 +1,9 @@
 {
-  "versionCode": 9,
-  "versionName": "9.0",
-  "notes_ar": "يوه، ابديت جديد 🖤\nعملت الدوك بار زي ما كنت قاصد بالظبط، دوس عليه مطول واسحب صباعك عليه هتتنقل بين الأقسام. جرب وقولي رأيك\nThis app made by le Mohamed Alaa for the love of le 67 boii",
-  "notes_en": "Yo, new update 🖤\nMade the dock the way I meant it all along — long-press it and slide your finger across to move between sections. Try it and tell me what you think\nThis app made by le Mohamed Alaa for the love of le 67 boii",
+  "versionCode": 10,
+  "versionName": "10.0",
+  "notes_ar": "يوه، غيرت الاسم وبقى Glom 🖤\nالدوك بقى مكتوب تحت كل حتة اسمها، والأيقونة بقت G صغيرة كده على مزاجي. جرب وقولي\nThis app made by le Mohamed Alaa for the love of le 67 boii",
+  "notes_en": "Yo, renamed it to Glom 🖤\nEvery dock tab has its name under it now, and the icon is a little G, just how I like it. Try it and tell me\nThis app made by le Mohamed Alaa for the love of le 67 boii",
   "apk_b64_url": "https://raw.githubusercontent.com/Kafka505/Luma/main/Luma.apk.b64",
   "image_b64_url": "https://raw.githubusercontent.com/Kafka505/Luma/main/update-image.jpg.b64",
-  "sha256": "0d55bf00a540ddeae717cbe40b77082ca8aa92e2985235fdf424ae5d9866ba6b"
+  "sha256": "23059011bdf7614386c9e1fa6e27c0ba448619d1c1a4aab8c1ed19b48ef8e057"
 }
