@@ -1,8 +1,8 @@
 {
-  "versionCode": 4,
-  "versionName": "4.0",
-  "notes_ar": "دلوقتي Luma بيحدث نفسه من جوه التطبيق. لما تنزل نسخة جديدة هيجيلك تنبيه هنا وتحدث بضغطة واحدة. كمان ضفنا قسم عن التطبيق وسجل الإصدارات.",
-  "notes_en": "Luma now updates itself from inside the app. When a new version is released you'll get a prompt here and update in one tap. We also added an About section and a changelog.",
+  "versionCode": 5,
+  "versionName": "5.0",
+  "notes_ar": "أيقونة جديدة: حرف L أبيض على أسود مع نقط رمادي هادية. وقسم «عن Luma» اتعمل من الأول وبقى له روح. This app made by le Mohamed Alaa for the love of le 67 boii",
+  "notes_en": "New icon: a white L on black with quiet gray dots. The About section was rebuilt from scratch and has a soul now. This app made by le Mohamed Alaa for the love of le 67 boii",
   "apk_b64_url": "https://raw.githubusercontent.com/Kafka505/Luma/main/Luma.apk.b64",
-  "sha256": "883f510e7b570574d6f1702e4ad6f462480eba2a2b972b363c737b030efda5f6"
+  "sha256": "201cb374f34981a26320bb8bcda1587ae293cde8bcc7bbd595bff54c6d2ceccd"
 }
