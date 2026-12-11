@@ -1,8 +1,9 @@
 {
-  "versionCode": 5,
-  "versionName": "5.0",
-  "notes_ar": "أيقونة جديدة: حرف L أبيض على أسود مع نقط رمادي هادية. وقسم «عن Luma» اتعمل من الأول وبقى له روح. This app made by le Mohamed Alaa for the love of le 67 boii",
-  "notes_en": "New icon: a white L on black with quiet gray dots. The About section was rebuilt from scratch and has a soul now. This app made by le Mohamed Alaa for the love of le 67 boii",
+  "versionCode": 6,
+  "versionName": "6.0",
+  "notes_ar": "النسخة دي مختلفة بجد 🖤\nصورة شخصية ليك، وشكلين جداد: Theme You زي بيكسل وSpace أسود بشهب بتتحرك، واختيار اليوم والوقت بقى بشكلنا احنا من جوه التطبيق. أخف وأسرع، ولسه حي زي ما هو.\nThis app made by le Mohamed Alaa for the love of le 67 boii",
+  "notes_en": "This one is different 🖤\nYour own profile picture, two new looks — Theme You, Pixel-style, and Space, black with moving shooting stars — and day/time picking in our own in-app style. Lighter and faster, still just as alive.\nThis app made by le Mohamed Alaa for the love of le 67 boii",
   "apk_b64_url": "https://raw.githubusercontent.com/Kafka505/Luma/main/Luma.apk.b64",
-  "sha256": "201cb374f34981a26320bb8bcda1587ae293cde8bcc7bbd595bff54c6d2ceccd"
+  "image_b64_url": "https://raw.githubusercontent.com/Kafka505/Luma/main/update-image.jpg.b64",
+  "sha256": "4c07179199e8a32bff789c2fb0d272f3122293d41fbf738bd146eb606c11a6e6"
 }
