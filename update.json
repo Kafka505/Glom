@@ -1,9 +1,9 @@
 {
-  "versionCode": 14,
-  "versionName": "14.0",
-  "notes_ar": "يوه، ابديت الأذكار والسلاسة 🖤\nبقى بيجيلك تنبيه بأذكار الصباح الساعة 6، وآية الصلاة على النبي الساعة 12، وأذكار المساء الساعة 8، ويوم الجمعة صلاة على النبي زيادة. دوس على التنبيه هيفتحلك صفحة الأذكار بعدّاد لكل ذكر، والمواعيد تقدر تعدلها من الإعدادات.\nوخليت البرنامج يجبر الموبايل يشتغل على أعلى سلاسة يقدر عليها، الحركة بقت أنعم بكتير. جرب وقولي رأيك\nThis app made by le Mohamed Alaa for the love of le 67 boii",
-  "notes_en": "Yo, the adhkar and smoothness update 🖤\nYou get a morning adhkar reminder at 6, the salawat verse at 12, evening adhkar at 8, and extra salawat on Fridays. Tap the reminder and it opens the adhkar page with a counter for every dhikr, and you can edit the times in Settings.\nAnd I made the app force your phone to its highest smoothness, everything moves way softer. Try it and tell me\nThis app made by le Mohamed Alaa for the love of le 67 boii",
+  "versionCode": 15,
+  "versionName": "15.0",
+  "notes_ar": "يوه، ابديت جديد 🖤\nشلت صورة الواجب خالص، وضفت بحث شامل يدور في كل حاجة، وتقويم شهري للواجبات والامتحانات، ونجمة للواجب المهم يطلع فوق، وواجب متكرر كل أسبوع يتعاد لوحده لما تخلصه.\nومربعات الرئيسية بقت متساوية ومتجمعة: التنظيم، تقدمي، أدوات المذاكرة، والأذكار، ومفيش مربع لوحده. وأي حاجة مش عايزها تقدر تخفيها من الإعدادات. جرب وقولي رأيك\nThis app made by le Mohamed Alaa for the love of le 67 boii",
+  "notes_en": "Yo, new update 🖤\nRemoved the homework photo completely, and added global search across everything, a monthly calendar for homework and exams, a star for important homework to pin it on top, and weekly recurring homework that repeats itself when you finish it.\nHome squares are equal and grouped now: Organize, My progress, Study tools, and Adhkar — no lone card. Anything you don't want, hide it in Settings. Try it and tell me\nThis app made by le Mohamed Alaa for the love of le 67 boii",
   "apk_b64_url": "https://raw.githubusercontent.com/Kafka505/Luma/main/Luma.apk.b64",
   "image_b64_url": "https://raw.githubusercontent.com/Kafka505/Luma/main/update-image.jpg.b64",
-  "sha256": "ecbf3f99f328ca7d6842dec6420a1969ddfed4c3383c25b8ebd623a62734b2eb"
+  "sha256": "98cf088ffacad2de39229a49f5408ebe4297d7842d82c252abbc5e1f4c2ddf22"
 }
