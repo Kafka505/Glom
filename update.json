@@ -1,9 +1,9 @@
 {
-  "versionCode": 6,
-  "versionName": "6.0",
-  "notes_ar": "النسخة دي مختلفة بجد 🖤\nصورة شخصية ليك، وشكلين جداد: Theme You زي بيكسل وSpace أسود بشهب بتتحرك، واختيار اليوم والوقت بقى بشكلنا احنا من جوه التطبيق. أخف وأسرع، ولسه حي زي ما هو.\nThis app made by le Mohamed Alaa for the love of le 67 boii",
-  "notes_en": "This one is different 🖤\nYour own profile picture, two new looks — Theme You, Pixel-style, and Space, black with moving shooting stars — and day/time picking in our own in-app style. Lighter and faster, still just as alive.\nThis app made by le Mohamed Alaa for the love of le 67 boii",
+  "versionCode": 7,
+  "versionName": "7.0",
+  "notes_ar": "الصورة بقت كاملة 🖤\nصورة التحديث بتظهر كاملة دلوقتي، من غير ما يتقص منها أي حاجة، في رسالة التحديث وفي إيه الجديد دايماً.\nThis app made by le Mohamed Alaa for the love of le 67 boii",
+  "notes_en": "The picture is complete now 🖤\nThe update image is shown in full, with nothing cut off, in the update message and What's new, always.\nThis app made by le Mohamed Alaa for the love of le 67 boii",
   "apk_b64_url": "https://raw.githubusercontent.com/Kafka505/Luma/main/Luma.apk.b64",
   "image_b64_url": "https://raw.githubusercontent.com/Kafka505/Luma/main/update-image.jpg.b64",
-  "sha256": "4c07179199e8a32bff789c2fb0d272f3122293d41fbf738bd146eb606c11a6e6"
+  "sha256": "65349f0bcaf181af294b85ffd312574af3ac6fffbda0356c92807f307692873d"
 }
