@@ -15,6 +15,7 @@ import android.util.Base64;
 public class MainActivity extends Activity {
     private WebView web;
     private String pendingExport;
+    private int photoMaxDim=256;
     static final int REQ_EXPORT=41, REQ_IMPORT=42, REQ_PHOTO=43;
     // ---- in-app updater (GitHub) ----
     static final String UPDATE_URL="https://raw.githubusercontent.com/Kafka505/Luma/main/update.json";
@@ -85,7 +86,7 @@ public class MainActivity extends Activity {
     }
     private String installedVersionName(){
         try{ return getPackageManager().getPackageInfo(getPackageName(),0).versionName; }
-        catch(Exception e){ return "7.0"; }
+        catch(Exception e){ return "12.0"; }
     }
     private String httpGet(String url, boolean progress) throws Exception{
         HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();
@@ -230,7 +231,7 @@ public class MainActivity extends Activity {
             pendingExport=json;
             Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);
             i.addCategory(Intent.CATEGORY_OPENABLE); i.setType("application/json");
-            i.putExtra(Intent.EXTRA_TITLE,"luma-backup.json");
+            i.putExtra(Intent.EXTRA_TITLE,"glom-backup.json");
             runOnUiThread(()->{ try{startActivityForResult(i,REQ_EXPORT);}catch(Exception e){Toast.makeText(MainActivity.this,"Export not available",Toast.LENGTH_SHORT).show();} });
         }
         @JavascriptInterface public void importData(){
@@ -257,6 +258,19 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void openUrl(String url){
             runOnUiThread(()->{ try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url)));}catch(Exception e){} });
+        }
+        @JavascriptInterface public void pickPhotoSized(int maxDim){
+            photoMaxDim=Math.max(128,Math.min(1600,maxDim));
+            pickPhoto();
+        }
+        @JavascriptInterface public void updateWidget(String json){
+            try{
+                org.json.JSONObject o=new org.json.JSONObject(json);
+                getSharedPreferences("widget",MODE_PRIVATE).edit()
+                    .putString("lines",o.optJSONArray("lines")==null?"[]":o.optJSONArray("lines").toString())
+                    .apply();
+                GlomWidgetProvider.refreshAll(MainActivity.this);
+            }catch(Exception ignored){}
         }
         @JavascriptInterface public void pickPhoto(){
             runOnUiThread(()->{
@@ -298,7 +312,7 @@ public class MainActivity extends Activity {
                 android.graphics.Bitmap bmp=android.graphics.BitmapFactory.decodeStream(is);
                 if(is!=null)is.close();
                 if(bmp==null)throw new IOException("bad image");
-                int max=256;
+                int max=photoMaxDim;
                 float scale=Math.min(1f,(float)max/Math.max(bmp.getWidth(),bmp.getHeight()));
                 if(scale<1f)bmp=android.graphics.Bitmap.createScaledBitmap(bmp,
                     Math.max(1,Math.round(bmp.getWidth()*scale)),

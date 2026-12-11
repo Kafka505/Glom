@@ -8,7 +8,7 @@ Liquid-glass study, schedule and homework-reminder Android app by
 Mohamed Alaa (Kafka505) — "This app made by le Mohamed Alaa for the
 love of le 67 boii". Native Java WebView shell (`src/`) + offline
 HTML/CSS/JS UI (`assets/index.html`). Package `com.kafka505.app`,
-current version 11.0 (versionCode 11), min SDK 24, target SDK 34.
+current version 12.0 (versionCode 12), min SDK 24, target SDK 34.
 Arabic/English, light/dark, three UI modes (Liquid Glass, Theme You,
 Space), profile picture, custom in-app date/time pickers, and no
 preloaded content — the user enters everything from scratch.
@@ -185,3 +185,20 @@ installed v4 apps prompt on next launch.
   foreground + PNGs at all densities, in-app header mark matches).
 - Update message: same four-photo orbit as v10; the text is exactly
   "🪲Fixed The Icon Bug" and nothing else.
+
+## v12.0 — nine new features, organized on Home
+
+- Exam countdown + study streak (activity = finished homework or a
+  focus session), homework photo attach (photo picker, thumbnail,
+  full view), focus stats per subject (timer subject + weekly bars),
+  a real Android home-screen widget (today's homework, next class,
+  next exam/streak; refreshed from the WebView on every save and
+  every 30 minutes), grades tracker with per-subject trend, flashcards
+  (decks, tap-to-flip study, shuffle, known/still-learning), notes per
+  subject with search, backup export/import with validation +
+  confirmation, and achievements with unlock toasts.
+- All nine live as dashboard cards on Home (dock unchanged: 5 tabs,
+  labels always visible, long-press scrub). Each can be hidden in
+  Settings → Features without deleting its data.
+- Update message: same four-photo orbit, text lists all the new
+  stuff in Mohamed's voice, signature verbatim.
