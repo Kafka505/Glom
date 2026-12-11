@@ -8,7 +8,7 @@ Liquid-glass study, schedule and homework-reminder Android app by
 Mohamed Alaa (Kafka505) — "This app made by le Mohamed Alaa for the
 love of le 67 boii". Native Java WebView shell (`src/`) + offline
 HTML/CSS/JS UI (`assets/index.html`). Package `com.kafka505.app`,
-current version 12.0 (versionCode 12), min SDK 24, target SDK 34.
+current version 13.0 (versionCode 13), min SDK 24, target SDK 34.
 Arabic/English, light/dark, three UI modes (Liquid Glass, Theme You,
 Space), profile picture, custom in-app date/time pickers, and no
 preloaded content — the user enters everything from scratch.
@@ -202,3 +202,21 @@ installed v4 apps prompt on next launch.
   Settings → Features without deleting its data.
 - Update message: same four-photo orbit, text lists all the new
   stuff in Mohamed's voice, signature verbatim.
+
+## v13.0 — backup to Settings, visual effects, subject colors
+
+- Backup card removed from Home; backup export/import lives in
+  Settings only (no feature toggle for it anymore).
+- Visual effects: slide+fade transitions between sections and
+  feature views, Home dashboard cards stagger in with press
+  scale/ripple feedback, animated progress rings for the exam
+  countdown, study streak and focus stats (plus mini rings on the
+  Home cards), and an achievement-unlock celebration overlay with
+  shine/scale (unlocked badges shine in the grid too).
+  Reduced-motion and effects-off are respected.
+- A color per subject across the whole app (schedule color wins,
+  otherwise a stable palette hash): schedule, homework, exams,
+  grades (tags, average, sparkline), flashcards, notes and focus
+  bars all use it, in all three UI modes, RTL/LTR.
+- Update message: same four-photo orbit, Mohamed's voice,
+  signature verbatim.
