@@ -1,9 +1,9 @@
 {
-  "versionCode": 12,
-  "versionName": "12.0",
-  "notes_ar": "يوه، ابديت كبير 🖤\nضفت تسع حاجات مرة واحدة: عداد امتحانات وستريك مذاكرة 🔥، وصورة لكل واجب، وإحصائيات تركيز لكل مادة، وودجت للشاشة الرئيسية، ودرجاتك، وفلاش كاردز، وملاحظات لكل مادة، ونسخة احتياطية، وإنجازات.\nكلهم متظبطين في الرئيسية عشان الدوك ميزحمش، وأي حاجة مش عايزها تقدر تخفيها من الإعدادات. جرب وقولي رأيك\nThis app made by le Mohamed Alaa for the love of le 67 boii",
-  "notes_en": "Yo, big update 🖤\nAdded nine things at once: exam countdown + study streak 🔥, a photo on every homework, focus stats per subject, a home-screen widget, your grades, flashcards, notes per subject, a backup, and achievements.\nThey all live on Home so the dock stays clean, and anything you don't want you can hide in Settings. Try it and tell me\nThis app made by le Mohamed Alaa for the love of le 67 boii",
+  "versionCode": 13,
+  "versionName": "13.0",
+  "notes_ar": "يوه، ابديت الشكل 🖤\nنقلت النسخة الاحتياطية للإعدادات بس، الرئيسية بقت أنضف. والتنقل بين الأقسام بقى بينزلق بنعومة، وكروت الرئيسية بتدخل واحدة ورا التانية، وحلقات بتتملى حوالين عداد الامتحان والستريك والتركيز.\nوكل مادة بقى ليها لونها في البرنامج كله، والإنجاز لما يفتح بيحتفل بيك. جرب وقولي رأيك\nThis app made by le Mohamed Alaa for the love of le 67 boii",
+  "notes_en": "Yo, the looks update 🖤\nMoved the backup into Settings only, Home is cleaner now. Sections slide smoothly, the Home cards come in one after another, and rings fill up around the exam countdown, your streak and focus.\nEvery subject has its own color all over the app now, and unlocking an achievement celebrates you. Try it and tell me\nThis app made by le Mohamed Alaa for the love of le 67 boii",
   "apk_b64_url": "https://raw.githubusercontent.com/Kafka505/Luma/main/Luma.apk.b64",
   "image_b64_url": "https://raw.githubusercontent.com/Kafka505/Luma/main/update-image.jpg.b64",
-  "sha256": "c6d7de3ce7a5a4d9bf9fe96fd7b2afcc0d55ee8f63a4fdc08a0887119085fdf4"
+  "sha256": "5bf207dbbc9075e3eb88391994c2821d6a3d28a4d6c6a9aa6e9ff7f71f0ade9a"
 }
