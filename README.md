@@ -8,7 +8,7 @@ Liquid-glass study, schedule and homework-reminder Android app by
 Mohamed Alaa (Kafka505) — "This app made by le Mohamed Alaa for the
 love of le 67 boii". Native Java WebView shell (`src/`) + offline
 HTML/CSS/JS UI (`assets/index.html`). Package `com.kafka505.app`,
-current version 10.0 (versionCode 10), min SDK 24, target SDK 34.
+current version 11.0 (versionCode 11), min SDK 24, target SDK 34.
 Arabic/English, light/dark, three UI modes (Liquid Glass, Theme You,
 Space), profile picture, custom in-app date/time pickers, and no
 preloaded content — the user enters everything from scratch.
@@ -21,8 +21,8 @@ preloaded content — the user enters everything from scratch.
 - `assets/index.html` — the whole UI (HTML/CSS/JS, offline).
 - `res/` — Android resources (launcher icon XML, file paths).
   The PNG launcher icons are binary and are not in this repo; they
-  are regenerable from the adaptive-icon XML (smaller white G on
-  black with light gray dots). Mohamed's update image (four-photo
+  are regenerable from the adaptive-icon XML (realistic white G —
+  Liberation Sans Bold glyph outline — on black with light gray dots). Mohamed's update image (four-photo
   orbit composite) is in the repo as `update-image.jpg.b64`.
 - `update.json`, `Luma.apk.b64`, `update-image.jpg.b64` (repo root) —
   the remote-update files. Installed Glom apps fetch `update.json`
@@ -175,3 +175,13 @@ installed v4 apps prompt on next launch.
   reduced-motion respected). Older apps see the same design as a
   composite image via `image_b64_url` (`update-image.jpg.b64`).
 - Fresh update text in Mohamed's own voice, signature verbatim.
+
+## v11.0 — 🪲Fixed The Icon Bug
+
+- Icon only: the hand-drawn arc G from v10 didn't read as a G, so it
+  was replaced with a realistic capital **G** — the actual glyph
+  outline from Liberation Sans Bold, white on black with light gray
+  dots, slightly smaller than full-bleed (adaptive-icon vector
+  foreground + PNGs at all densities, in-app header mark matches).
+- Update message: same four-photo orbit as v10; the text is exactly
+  "🪲Fixed The Icon Bug" and nothing else.
