@@ -1,9 +1,9 @@
 {
-  "versionCode": 13,
-  "versionName": "13.0",
-  "notes_ar": "يوه، ابديت الشكل 🖤\nنقلت النسخة الاحتياطية للإعدادات بس، الرئيسية بقت أنضف. والتنقل بين الأقسام بقى بينزلق بنعومة، وكروت الرئيسية بتدخل واحدة ورا التانية، وحلقات بتتملى حوالين عداد الامتحان والستريك والتركيز.\nوكل مادة بقى ليها لونها في البرنامج كله، والإنجاز لما يفتح بيحتفل بيك. جرب وقولي رأيك\nThis app made by le Mohamed Alaa for the love of le 67 boii",
-  "notes_en": "Yo, the looks update 🖤\nMoved the backup into Settings only, Home is cleaner now. Sections slide smoothly, the Home cards come in one after another, and rings fill up around the exam countdown, your streak and focus.\nEvery subject has its own color all over the app now, and unlocking an achievement celebrates you. Try it and tell me\nThis app made by le Mohamed Alaa for the love of le 67 boii",
+  "versionCode": 14,
+  "versionName": "14.0",
+  "notes_ar": "يوه، ابديت الأذكار والسلاسة 🖤\nبقى بيجيلك تنبيه بأذكار الصباح الساعة 6، وآية الصلاة على النبي الساعة 12، وأذكار المساء الساعة 8، ويوم الجمعة صلاة على النبي زيادة. دوس على التنبيه هيفتحلك صفحة الأذكار بعدّاد لكل ذكر، والمواعيد تقدر تعدلها من الإعدادات.\nوخليت البرنامج يجبر الموبايل يشتغل على أعلى سلاسة يقدر عليها، الحركة بقت أنعم بكتير. جرب وقولي رأيك\nThis app made by le Mohamed Alaa for the love of le 67 boii",
+  "notes_en": "Yo, the adhkar and smoothness update 🖤\nYou get a morning adhkar reminder at 6, the salawat verse at 12, evening adhkar at 8, and extra salawat on Fridays. Tap the reminder and it opens the adhkar page with a counter for every dhikr, and you can edit the times in Settings.\nAnd I made the app force your phone to its highest smoothness, everything moves way softer. Try it and tell me\nThis app made by le Mohamed Alaa for the love of le 67 boii",
   "apk_b64_url": "https://raw.githubusercontent.com/Kafka505/Luma/main/Luma.apk.b64",
   "image_b64_url": "https://raw.githubusercontent.com/Kafka505/Luma/main/update-image.jpg.b64",
-  "sha256": "5bf207dbbc9075e3eb88391994c2821d6a3d28a4d6c6a9aa6e9ff7f71f0ade9a"
+  "sha256": "ecbf3f99f328ca7d6842dec6420a1969ddfed4c3383c25b8ebd623a62734b2eb"
 }
