@@ -4,7 +4,7 @@ Liquid-glass study, schedule and homework-reminder Android app by
 Mohamed Alaa (Kafka505) — "This app made by le Mohamed Alaa for the
 love of le 67 boii". Native Java WebView shell (`src/`) + offline
 HTML/CSS/JS UI (`assets/index.html`). Package `com.kafka505.app`,
-current version 6.0 (versionCode 6), min SDK 24, target SDK 34.
+current version 7.0 (versionCode 7), min SDK 24, target SDK 34.
 Arabic/English, light/dark, three UI modes (Liquid Glass, Theme You,
 Space), profile picture, custom in-app date/time pickers, and no
 preloaded content — the user enters everything from scratch.
@@ -113,3 +113,13 @@ installed v4 apps prompt on next launch.
 - "What's new in 6.0" dialog on first launch after updating, featuring
   Mohamed's image (embedded). Updater also supports optional
   `image_b64_url` in update.json for future update dialogs.
+
+## v7.0 — update image shown in full, never cropped
+- Mohamed's update image is always displayed complete: `.wnImgWrap`
+  (dark dotted backdrop) + `.wnImg{width:100%;height:auto;
+  max-height:54dvh;object-fit:contain}` in both the update dialog
+  and the What's-new dialog. No `object-fit:cover` cropping anywhere
+  for this image (profile avatars remain circular by design).
+- Changelog 7.0 (Arabic + English). Published remotely via
+  `update.json` + `Luma.apk.b64` + `update-image.jpg.b64` on
+  `Kafka505/Luma` main, with his image in the update message as always.

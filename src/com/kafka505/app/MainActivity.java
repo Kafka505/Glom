@@ -85,7 +85,7 @@ public class MainActivity extends Activity {
     }
     private String installedVersionName(){
         try{ return getPackageManager().getPackageInfo(getPackageName(),0).versionName; }
-        catch(Exception e){ return "6.0"; }
+        catch(Exception e){ return "7.0"; }
     }
     private String httpGet(String url, boolean progress) throws Exception{
         HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();
