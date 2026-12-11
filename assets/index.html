@@ -406,8 +406,31 @@ nav button.on span{max-width:100%;opacity:1;margin:0}
 .dashCard .dfeats{margin-top:auto;padding-top:8px;font-size:.8em;color:var(--muted);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .stat{aspect-ratio:1/1;display:flex;flex-direction:column;justify-content:center;align-items:center}
 .dashCard.wide{grid-column:1/-1;aspect-ratio:auto;min-height:132px}
-.hubChips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
-.hubChips .chip{flex:1 1 auto;text-align:center}
+.hubChips{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin:10px 0 14px}
+.hubChips .chip{min-width:0;text-align:center;white-space:normal;overflow-wrap:anywhere;line-height:1.4;padding:10px 8px;display:flex;align-items:center;justify-content:center;gap:5px}
+/* v16: hub squares — text must never overlap/clip into itself (Organize fix) */
+.dashCard{min-width:0;overflow:hidden;gap:2px}
+.dashCard .dic{flex:none;width:38px;height:38px;margin-bottom:7px}
+.dashCard b{line-height:1.35;overflow-wrap:anywhere;flex:none}
+.dashCard .dsum{line-height:1.55;font-size:.84em;-webkit-line-clamp:2;min-height:0;flex:none;overflow-wrap:anywhere}
+.dashCard .dfeats{line-height:1.55;font-size:.76em;-webkit-line-clamp:2;padding-top:6px;overflow-wrap:anywhere}
+@media(max-width:360px){.dashCard{padding:13px}.dashCard .dic{width:34px;height:34px;margin-bottom:6px}.dashCard .dsum{font-size:.8em}.dashCard .dfeats{font-size:.72em}.hubChips{grid-template-columns:repeat(auto-fit,minmax(82px,1fr))}}
+/* v16: app lock + local account */
+.lockOverlay{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:22px;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}
+.lockCard{width:min(360px,100%);text-align:center;padding:28px 22px;border-radius:30px}
+.pinDots{display:flex;gap:12px;justify-content:center;margin:20px 0 6px;direction:ltr}
+.pinDots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--muted);transition:all .15s}
+.pinDots i.on{background:var(--accent);border-color:var(--accent);transform:scale(1.15)}
+.pinPad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px;direction:ltr}
+.pinPad button{min-height:58px;border-radius:20px;border:1px solid var(--border);background:var(--input);color:var(--text);font-family:inherit;font-size:1.25em;font-weight:800;cursor:pointer;transition:transform .1s}
+.pinPad button:active{transform:scale(.93)}
+.pinPad button:disabled{opacity:.45}
+.lockShake{animation:lockShake .4s}
+@keyframes lockShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+.acctStats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}
+.acctStat{border:1px solid var(--border);border-radius:18px;padding:11px 6px;text-align:center;background:var(--input);min-width:0}
+.acctStat b{display:block;font-size:1.12em;line-height:1.3}
+.acctStat span{color:var(--muted);font-size:.76em;line-height:1.4;display:block;overflow-wrap:anywhere}
 .dashCard:active{transform:scale(.97)}
 .dashCard .dic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(140deg,color-mix(in srgb,var(--accent) 75%,white),var(--accent2));color:#fff;margin-bottom:10px;font-size:20px}
 .dashCard .dic svg{width:22px;height:22px}
@@ -551,7 +574,7 @@ ar:{home:"الرئيسية",schedule:"الجدول",homework:"الواجبات",
  confirmReset:"متأكد؟ كل الجدول والواجبات والإعدادات هتتمسح وتبدأ من الصفر.",confirmDel:"تحذف ده؟",saved:"اتحفظ",deleted:"اتحذف",imported:"تم الاستيراد",badFile:"الملف ده مش نسخة Glom صحيحة",
  focusDone:"خلصت جلسة التركيز، خد راحة",breakDone:"خلصت الراحة، يلا نذاكر",remindTitle:"تذكير واجب",at:"الساعة",
  getStarted:"ابدأ من هنا",getStartedSub:"البرنامج فاضي تماماً ومستنيك. ضيف جدولك وواجباتك، وكل حاجة هتتحفظ على موبايلك.",addHwCta:"ضيف واجب",addSchedCta:"ضيف حصة",
- appearance:"الشكل",personal:"بياناتك",dataSec:"البيانات",version:"Glom 15.0 — بياناتك على موبايلك بس، أنا مش بشوفها أصلاً.",updates:"التحديثات",curVersion:"الإصدار الحالي",checkUpd:"التحقق من وجود تحديث",autoUpd:"فحص التحديثات تلقائياً",on:"شغال",off:"مقفول",checking:"بشوف لو في ابديت…",upToDate:"انت على آخر نسخة خلاص 🖤",updErr:"النت مش راضي يوصل، جرب تاني كده",updAvail:"يوه، ابديت جديد 🖤",updNow:"يلا حدّث",later:"بعدين",downloading:"بينزل اهو…",installing:"دوس Install وخلاص",needPerm:"اسمح لـ Glom يثبت التطبيقات من الإعدادات وارجع، هيكمل لوحده",updShaErr:"الملف اللي نزل مش سليم، وقفت الابديت",about:"عن Glom",devBy:"تطوير Kafka505",aboutDesc:"عملت Glom عشان جدولك وواجباتك ومؤقت تركيزك يبقوا في حتة واحدة هادية، من غير حسابات ولا زحمة. ظبطه على مزاجك وخلاص.",privacyNote:"بياناتك على موبايلك بس، أنا مش بشوفها ولا بتتبعت لحد. النت هنا بس عشان أشوف لو في ابديت جديد.",whatsNew:"إيه الجديد؟",changelog:"سجل الإصدارات",build:"رقم البناء",sourceCode:"الكود على GitHub",needTitle:"اكتب عنوان ومعاد تسليم",needSubject:"اكتب اسم المادة",greatJob:"برافو، خلصته",uiMode:"شكل الواجهة",modeGlass:"Liquid Glass",modeYou:"Theme You",modeSpace:"Space",profile:"صورتك الشخصية",changePhoto:"غيّر الصورة",removePhoto:"شيل الصورة",addPhoto:"حط صورة شخصية",photoHint:"الصورة بتفضل على موبايلك بس",pickDate:"اختار اليوم",pickTime:"اختار الوقت",confirm:"تمام",am:"صباحاً",pm:"مساءً",hour:"الساعة",minute:"الدقيقة",whatsNew6:"يوه، بقى اسمه Glom 🖤",wnBtn:"يلا بينا",wn1:"غيرت الاسم وبقى Glom، والأيقونة بقت حرف G أصغر وأنضف",wn2:"الدوك بقى مكتوب تحت كل حتة اسمها على طول، مش اللي انت فيها بس",wn3:"والأربع صور دول بقوا يلفوا حوالين بعض كده، شكله عجبني",wn4:"جرب وقولي، لو حاجة مش على مزاجك قولي وأنا أظبطها"},
+ appearance:"الشكل",personal:"بياناتك",dataSec:"البيانات",version:"Glom 16.0 — بياناتك على موبايلك بس، أنا مش بشوفها أصلاً.",updates:"التحديثات",curVersion:"الإصدار الحالي",checkUpd:"التحقق من وجود تحديث",autoUpd:"فحص التحديثات تلقائياً",on:"شغال",off:"مقفول",checking:"بشوف لو في ابديت…",upToDate:"انت على آخر نسخة خلاص 🖤",updErr:"النت مش راضي يوصل، جرب تاني كده",updAvail:"يوه، ابديت جديد 🖤",updNow:"يلا حدّث",later:"بعدين",downloading:"بينزل اهو…",installing:"دوس Install وخلاص",needPerm:"اسمح لـ Glom يثبت التطبيقات من الإعدادات وارجع، هيكمل لوحده",updShaErr:"الملف اللي نزل مش سليم، وقفت الابديت",about:"عن Glom",devBy:"تطوير Kafka505",aboutDesc:"عملت Glom عشان جدولك وواجباتك ومؤقت تركيزك يبقوا في حتة واحدة هادية، من غير حسابات ولا زحمة. ظبطه على مزاجك وخلاص.",privacyNote:"بياناتك على موبايلك بس، أنا مش بشوفها ولا بتتبعت لحد. النت هنا بس عشان أشوف لو في ابديت جديد.",whatsNew:"إيه الجديد؟",changelog:"سجل الإصدارات",build:"رقم البناء",sourceCode:"الكود على GitHub",needTitle:"اكتب عنوان ومعاد تسليم",needSubject:"اكتب اسم المادة",greatJob:"برافو، خلصته",uiMode:"شكل الواجهة",modeGlass:"Liquid Glass",modeYou:"Theme You",modeSpace:"Space",profile:"صورتك الشخصية",changePhoto:"غيّر الصورة",removePhoto:"شيل الصورة",addPhoto:"حط صورة شخصية",photoHint:"الصورة بتفضل على موبايلك بس",pickDate:"اختار اليوم",pickTime:"اختار الوقت",confirm:"تمام",am:"صباحاً",pm:"مساءً",hour:"الساعة",minute:"الدقيقة",whatsNew6:"يوه، بقى اسمه Glom 🖤",wnBtn:"يلا بينا",wn1:"غيرت الاسم وبقى Glom، والأيقونة بقت حرف G أصغر وأنضف",wn2:"الدوك بقى مكتوب تحت كل حتة اسمها على طول، مش اللي انت فيها بس",wn3:"والأربع صور دول بقوا يلفوا حوالين بعض كده، شكله عجبني",wn4:"جرب وقولي، لو حاجة مش على مزاجك قولي وأنا أظبطها"},
 en:{home:"Home",schedule:"Schedule",homework:"Homework",timer:"Timer",settings:"Settings",
  hello:"Welcome",welcome:"Welcome to Glom",welcomeSub:"Your study app, entirely your way. Start from scratch and add everything yourself.",yourName:"Your name (optional)",namePh:"Type your name",startNow:"Get started",chooseLang:"Language",chooseTheme:"Appearance",
  today:"Today's study",noToday:"No classes scheduled today",noTodaySub:"Once you add your schedule, today's classes will appear here.",addClass:"Add a class",upcoming:"Upcoming homework",progress:"Homework progress",done:"done",of:"of",
@@ -567,24 +590,111 @@ en:{home:"Home",schedule:"Schedule",homework:"Homework",timer:"Timer",settings:"
  confirmReset:"Are you sure? Schedule, homework and settings will be erased and you'll start from scratch.",confirmDel:"Delete this?",saved:"Saved",deleted:"Deleted",imported:"Imported",badFile:"That file is not a valid Glom backup",
  focusDone:"Focus session done — take a break",breakDone:"Break over — back to studying",remindTitle:"Homework reminder",at:"at",
  getStarted:"Start here",getStartedSub:"The app is completely empty and waiting for you. Add your schedule and homework; everything stays on your phone.",addHwCta:"Add homework",addSchedCta:"Add a class",
- appearance:"Appearance",personal:"Personal",dataSec:"Data",version:"Glom 15.0 — your stuff stays on your phone, I never see it.",updates:"Updates",curVersion:"Current version",checkUpd:"Check for updates",autoUpd:"Check for updates automatically",on:"On",off:"Off",checking:"Checking if there's an update…",upToDate:"You're on the latest one already 🖤",updErr:"No internet, try again in a bit",updAvail:"Yo, new update 🖤",updNow:"Update it",later:"Later",downloading:"Downloading it now…",installing:"Tap Install and you're done",needPerm:"Let Glom install apps in Settings, come back, it'll carry on by itself",updShaErr:"That download wasn't right, so I stopped the update",about:"About Glom",devBy:"Developed by Kafka505",aboutDesc:"I made Glom so your schedule, homework and focus timer live in one quiet place. No accounts, no clutter — set it up your way and that's it.",privacyNote:"Your stuff stays on your phone. I don't see it and it isn't sent anywhere. Internet here is only for checking if I dropped a new update.",whatsNew:"What's new",changelog:"Changelog",build:"Build",sourceCode:"Source on GitHub",needTitle:"Add a title and a due date",needSubject:"Add a subject name",greatJob:"Nice, done",uiMode:"Interface style",modeGlass:"Liquid Glass",modeYou:"Theme You",modeSpace:"Space",profile:"Profile picture",changePhoto:"Change photo",removePhoto:"Remove photo",addPhoto:"Add a profile photo",photoHint:"Your photo stays on your phone only",pickDate:"Pick a day",pickTime:"Pick a time",confirm:"Done",am:"AM",pm:"PM",hour:"Hour",minute:"Minute",whatsNew6:"Yo, it's Glom now 🖤",wnBtn:"Let's go",wn1:"Renamed it to Glom, and the icon is a smaller, cleaner G now",wn2:"Every dock tab has its name under it all the time, not just the one you're on",wn3:"And these four photos orbit each other now, I like how it looks",wn4:"Try it and tell me, if something's off just say so"}
+ appearance:"Appearance",personal:"Personal",dataSec:"Data",version:"Glom 16.0 — your stuff stays on your phone, I never see it.",updates:"Updates",curVersion:"Current version",checkUpd:"Check for updates",autoUpd:"Check for updates automatically",on:"On",off:"Off",checking:"Checking if there's an update…",upToDate:"You're on the latest one already 🖤",updErr:"No internet, try again in a bit",updAvail:"Yo, new update 🖤",updNow:"Update it",later:"Later",downloading:"Downloading it now…",installing:"Tap Install and you're done",needPerm:"Let Glom install apps in Settings, come back, it'll carry on by itself",updShaErr:"That download wasn't right, so I stopped the update",about:"About Glom",devBy:"Developed by Kafka505",aboutDesc:"I made Glom so your schedule, homework and focus timer live in one quiet place. No accounts, no clutter — set it up your way and that's it.",privacyNote:"Your stuff stays on your phone. I don't see it and it isn't sent anywhere. Internet here is only for checking if I dropped a new update.",whatsNew:"What's new",changelog:"Changelog",build:"Build",sourceCode:"Source on GitHub",needTitle:"Add a title and a due date",needSubject:"Add a subject name",greatJob:"Nice, done",uiMode:"Interface style",modeGlass:"Liquid Glass",modeYou:"Theme You",modeSpace:"Space",profile:"Profile picture",changePhoto:"Change photo",removePhoto:"Remove photo",addPhoto:"Add a profile photo",photoHint:"Your photo stays on your phone only",pickDate:"Pick a day",pickTime:"Pick a time",confirm:"Done",am:"AM",pm:"PM",hour:"Hour",minute:"Minute",whatsNew6:"Yo, it's Glom now 🖤",wnBtn:"Let's go",wn1:"Renamed it to Glom, and the icon is a smaller, cleaner G now",wn2:"Every dock tab has its name under it all the time, not just the one you're on",wn3:"And these four photos orbit each other now, I like how it looks",wn4:"Try it and tell me, if something's off just say so"}
 };
 /* ---- state: v2 starts completely empty; v1 data is wiped on first launch ---- */
 function defaults(){return{dataVersion:2,onboarded:false,
- settings:{lang:"ar",theme:"auto",accent:"#7c5cff",font:16,name:"",avatar:"",uiMode:"glass",radius:26,density:"cozy",startTab:"home",lead:60,focus:25,brk:5,glass:14,effects:"full",bgStyle:"aurora",autoUpdate:true,timerSubject:"",adhkar:{morningOn:true,morningTime:"06:00",salawatOn:true,salawatTime:"12:00",eveningOn:true,eveningTime:"20:00",fridayOn:true},features:{adhkar:true,search:true,calendar:true,exams:true,focusStats:true,widget:true,grades:true,flashcards:true,notes:true,backup:true,achievements:true,priority:true,recurring:true}},lastSeenVersion:"",
+ settings:{lang:"ar",theme:"auto",accent:"#7c5cff",font:16,name:"",avatar:"",uiMode:"glass",radius:26,density:"cozy",startTab:"home",lead:60,focus:25,brk:5,glass:14,effects:"full",bgStyle:"aurora",autoUpdate:true,timerSubject:"",adhkar:{morningOn:true,morningTime:"06:00",salawatOn:true,salawatTime:"12:00",eveningOn:true,eveningTime:"20:00",fridayOn:true},features:{adhkar:true,search:true,calendar:true,exams:true,focusStats:true,widget:true,grades:true,flashcards:true,notes:true,backup:true,achievements:true,priority:true,recurring:true},security:{pinHash:"",pinSalt:"",biometric:false,lockTimeout:0},account:{createdAt:0}},lastSeenVersion:"",
  schedule:[],homework:[],sessions:0,exams:[],grades:[],decks:[],notes:[],focusLog:[],activityDays:[],bestStreak:0,unlocked:{},adhkar:{day:"",counts:{}}};}
 let DB;
-(function load(){
+/* ===== v16: data protection — NEVER overwrite stored data with defaults =====
+   Copies of the data, newest valid one wins on load:
+   - dual localStorage slots kafka505_v2_a/_b (wrapper: seq + checksum),
+     written alternately so a corrupt/interrupted write can never destroy
+     the last good copy;
+   - legacy kafka505_v2, still written every save as a mirror;
+   - a native mirror file in the app's private storage (Android bridge),
+     plus the previous mirror and daily snapshots (see MainActivity);
+   - a recovery scan of every other localStorage key.
+   Anything unreadable is quarantined verbatim, never overwritten. If no
+   valid copy exists we run on in-memory defaults and persist NOTHING
+   until the user actually sets the app up / imports / changes something. */
+let DB_SEQ=0, DB_SLOT=null, DB_VALID=false, DB_RECOVERED="";
+function dbChecksum(str){let h=0x811c9dc5;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16)}
+function isGlomDB(o){return !!o&&typeof o==="object"&&!!o.settings&&typeof o.settings==="object"&&Array.isArray(o.schedule)&&Array.isArray(o.homework)}
+function dbHasRealData(o){
+ if(!isGlomDB(o))return false;
+ if(o.onboarded)return true;
+ const st=o.settings||{};
+ if(st.name||st.avatar)return true;
+ return ["schedule","homework","exams","grades","decks","notes","focusLog","activityDays"].some(k=>Array.isArray(o[k])&&o[k].length>0)||(typeof o.sessions==="number"&&o.sessions>0);
+}
+function salvageParse(raw){
+ // Best-effort repair of a truncated/corrupt JSON string. Returns a
+ // Glom-shaped object or null. Never throws.
+ const tries=[raw];
+ const cut=raw.lastIndexOf("}");
+ if(cut>0)tries.push(raw.slice(0,cut+1));
+ // balance braces/brackets (rough, string-aware) for a mid-write truncation
+ let depth=0,inStr=false,esc=false,lastGood=-1;
+ for(let i=0;i<raw.length;i++){const c=raw[i];
+  if(inStr){if(esc)esc=false;else if(c==="\\")esc=true;else if(c==='"')inStr=false;continue}
+  if(c==='"')inStr=true;else if(c==="{"||c==="[")depth++;else if(c==="}"||c==="]"){depth--;if(depth===0)lastGood=i}}
+ if(lastGood>0)tries.push(raw.slice(0,lastGood+1));
+ for(const t of tries){try{const o=JSON.parse(t);if(isGlomDB(o))return o}catch(e){}}
+ return null;
+}
+function parseCandidate(raw){
+ // Returns {db,seq} for a slot wrapper or a plain DB, else null.
+ if(!raw||typeof raw!=="string")return null;
  try{
-  const raw2=localStorage.getItem("kafka505_v2");
-  if(raw2){DB=JSON.parse(raw2);if(!DB||DB.dataVersion!==2)throw 0;}
-  else{
-   // First launch of v2 (fresh install OR update over v1): wipe everything old.
-   localStorage.removeItem("kafka505_v1");
-   DB=defaults();
-   localStorage.setItem("kafka505_v2",JSON.stringify(DB));
+  const o=JSON.parse(raw);
+  if(o&&o.glomSlot===1&&isGlomDB(o.data)){
+   if(o.sum&&o.sum!==dbChecksum(JSON.stringify(o.data)))return null; // corrupt slot
+   return{db:o.data,seq:typeof o.seq==="number"?o.seq:(o.data._seq||0)};
   }
- }catch(e){DB=defaults();try{localStorage.removeItem("kafka505_v1");localStorage.setItem("kafka505_v2",JSON.stringify(DB))}catch(_){}}
+  if(isGlomDB(o))return{db:o,seq:typeof o._seq==="number"?o._seq:0};
+ }catch(e){}
+ const salv=salvageParse(raw);
+ if(salv)return{db:salv,seq:typeof salv._seq==="number"?salv._seq:0,salvaged:true};
+ return null;
+}
+function quarantineRaw(key,raw){
+ try{
+  const qk="kafka505_v2_quarantine_"+Date.now()+"_"+String(key).replace(/[^a-z0-9_]/gi,"_");
+  if(localStorage.getItem(qk)!==raw)localStorage.setItem(qk,raw);
+ }catch(e){}
+}
+(function load(){
+ const candidates=[];
+ const consider=(raw,src,slot)=>{
+  if(!raw)return;
+  const c=parseCandidate(raw);
+  if(c){c.src=src;c.slot=slot||null;candidates.push(c)}
+  else if(src.indexOf("quarantine")<0)quarantineRaw(src,raw); // keep the unreadable original, untouched
+ };
+ try{
+  consider(localStorage.getItem("kafka505_v2_a"),"slot_a","a");
+  consider(localStorage.getItem("kafka505_v2_b"),"slot_b","b");
+  consider(localStorage.getItem("kafka505_v2"),"legacy",null);
+ }catch(e){}
+ try{
+  if(window.Android&&Android.readDataMirror)consider(Android.readDataMirror(),"mirror",null);
+  if(window.Android&&Android.readDataMirrorPrev)consider(Android.readDataMirrorPrev(),"mirror_prev",null);
+ }catch(e){}
+ // recovery scan: anything else in localStorage that looks like Glom data
+ try{
+  for(let i=0;i<localStorage.length;i++){
+   const k=localStorage.key(i);
+   if(!k||k==="kafka505_v2"||k==="kafka505_v2_a"||k==="kafka505_v2_b")continue;
+   consider(localStorage.getItem(k),"scan:"+k,null);
+  }
+ }catch(e){}
+ if(candidates.length){
+  // real data beats empty defaults; then newest sequence wins
+  candidates.sort((x,y)=>{
+   const rx=dbHasRealData(x.db)?1:0,ry=dbHasRealData(y.db)?1:0;
+   if(rx!==ry)return ry-rx;
+   return (y.seq||0)-(x.seq||0);
+  });
+  const best=candidates[0];
+  DB=best.db;DB_SEQ=best.seq||0;DB_SLOT=best.slot;DB_VALID=true;
+  if(best.src!=="slot_a"&&best.src!=="slot_b")DB_RECOVERED=best.src;
+ }else{
+  // Fresh install, or everything unreadable (quarantined above).
+  // In-memory defaults only — persist nothing, overwrite nothing.
+  DB=defaults();DB_VALID=false;
+ }
  // fill any missing keys from future/partial data without adding content
  const d=defaults();DB.settings=Object.assign({},d.settings,DB.settings||{});
  delete DB.settings.dockPos;delete DB.settings.dockOff; /* v9: dock is fixed bottom-center; ignore any v8 saved position */
@@ -598,7 +708,33 @@ let navDir=1,navAnim=false;
 function pageTransition(dir){navDir=dir;navAnim=true}
 const t=()=>T[DB.settings.lang]||T.ar;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function save(){try{localStorage.setItem("kafka505_v2",JSON.stringify(DB))}catch(e){}scheduleReminders();try{scheduleAdhkarSync()}catch(e){}try{updateWidgetData()}catch(e){}}
+let saveWarnedAt=0;
+function protStr(){return DB.settings.lang==="ar"
+ ?{saveFail:"⚠️ معرفتش أحفظ البيانات، مساحة التخزين مليانة غالباً. اعمل نسخة احتياطية من الإعدادات دلوقتي عشان بياناتك متضيعش.",snapshots:"نسخ تلقائية محفوظة",snapHint:"البرنامج بيحفظ نسخة من بياناتك لوحده كل يوم هنا، لو حاجة ضاعت ارجع لأي نسخة من دول.",restore:"استرجع",confirmRestore:"ترجع بياناتك للنسخة دي؟ البيانات الحالية هتتبدل بيها.",noSnap:"لسه مفيش نسخ محفوظة، هتظهر هنا بعد أول يوم استخدام.",importOnWelcome:"عندي نسخة احتياطية، استوردها",recovered:"رجعت بياناتك من نسخة محفوظة 🖤"}
+ :{saveFail:"⚠️ Couldn't save your data — storage is probably full. Export a backup from Settings now so nothing gets lost.",snapshots:"Automatic saved copies",snapHint:"Glom keeps a copy of your data here by itself every day. If anything ever goes missing, restore from one of these.",restore:"Restore",confirmRestore:"Restore your data from this copy? Your current data will be replaced.",noSnap:"No saved copies yet — they'll show up here after your first day of use.",importOnWelcome:"I have a backup, import it",recovered:"Got your data back from a saved copy 🖤"}}
+function warnSaveFailed(){
+ const now=Date.now();if(now-saveWarnedAt<300000)return;saveWarnedAt=now;
+ try{toast(protStr().saveFail)}catch(e){}
+}
+function persistDB(){
+ // The one and only write path. Refuses to persist untouched empty
+ // defaults over whatever may still be stored (fresh/protected state).
+ if(!DB_VALID&&!DB.onboarded&&!dbHasRealData(DB))return false;
+ DB_SEQ+=1;DB._seq=DB_SEQ;
+ let json;try{json=JSON.stringify(DB)}catch(e){warnSaveFailed();return false}
+ const wrapper=JSON.stringify({glomSlot:1,seq:DB_SEQ,sum:dbChecksum(json),savedAt:Date.now(),data:DB});
+ const nextSlot=DB_SLOT==="a"?"b":"a";
+ let slotOk=false,legacyOk=false,mirrorOk=false;
+ try{localStorage.setItem("kafka505_v2_"+nextSlot,wrapper);slotOk=true;DB_SLOT=nextSlot}catch(e){}
+ try{localStorage.setItem("kafka505_v2",json);legacyOk=true}catch(e){}
+ try{if(window.Android&&Android.saveDataMirror){Android.saveDataMirror(json);mirrorOk=true}}catch(e){}
+ if(slotOk||legacyOk||mirrorOk){DB_VALID=true;return true}
+ warnSaveFailed();return false;
+}
+function save(){
+ if(!persistDB())return; // empty/protected state: touch nothing, push no mirrors
+ scheduleReminders();try{scheduleAdhkarSync()}catch(e){}try{updateWidgetData()}catch(e){}
+}
 function scheduleAdhkarSync(){if(!window.Android||!Android.scheduleAdhkar)return;const a=DB.settings.adhkar||{};try{Android.scheduleAdhkar(JSON.stringify(Object.assign({},a,{lang:DB.settings.lang})))}catch(e){}}
 function toast(m){const e=$("#toast");e.textContent=m;e.classList.add("show");clearTimeout(e._h);e._h=setTimeout(()=>e.classList.remove("show"),2300)}
 function fmtDue(d){const x=new Date(d),loc=DB.settings.lang==="ar"?"ar-EG":"en-GB";
@@ -874,7 +1010,7 @@ function resetTimer(){clearInterval(timer.int);timer.running=false;timer.left=ti
 
 /* ---- in-app updates (GitHub) ---- */
 let updState={msg:"",busy:false,info:null};
-function appVer(){try{if(window.Android&&Android.appVersion)return Android.appVersion()}catch(e){}return "15.0"}
+function appVer(){try{if(window.Android&&Android.appVersion)return Android.appVersion()}catch(e){}return "16.0"}
 function setUpdMsg(m){updState.msg=m;const e=$("#updStatus");if(e)e.textContent=m}
 function openRepo(){const u='https://github.com/Kafka505/Luma';if(window.Android&&Android.openUrl)try{Android.openUrl(u);return}catch(e){}window.open(u,'_blank')}
 function checkUpdates(manual){
@@ -921,6 +1057,8 @@ window.__updateResult=function(txt){
 
 /* ---- changelog (human notes, newest first) ---- */
 const CHANGELOG=[
+ {v:"16.0",ar:["صلحت غلطة كانت ممكن تمسح البيانات، وحقك عليا لو حصلت معاك","بياناتك بقت محفوظة في أكتر من مكان، ونسخة بتتحفظ لوحدها كل يوم","ضفت قفل للبرنامج برقم سري أو بصمة، لو حابب تشغله من الإعدادات","وحسابك بقى في الإعدادات: اسمك وصورتك وبياناتك ونسخك الاحتياطية، ونسخة احتياطية بكلمة سر لو عايز","وصلحت الكلام اللي كان داخل في بعضه في مربع التنظيم"],
+       en:["Fixed a bug that could wipe your data — sorry if it ever hit you","Your data is kept in more than one place now, with a copy saved by itself every day","Added an app lock with a PIN or your fingerprint, switch it on in Settings if you want","Your account lives in Settings now: your name, photo, your stuff and your backups, plus a password-protected backup if you like","And I fixed the text that was overlapping in the Organize square"]},
  {v:"15.0",ar:["شلت صورة الواجب خالص، مبقتش موجودة","ضفت بحث شامل يدور في الواجبات والملاحظات والمواد والامتحانات والفلاش كاردز","تقويم شهري تشوف فيه الواجبات والامتحانات على أيام الشهر","نجمة للواجب المهم يطلع فوق على طول، وواجب متكرر كل أسبوع يتعاد لوحده لما تخلصه","مربعات الرئيسية بقت متساوية ومتجمعة: التنظيم، تقدمي، أدوات المذاكرة، والأذكار","كل حاجة من دول تقدر تخفيها من الإعدادات"],
        en:["Removed the homework photo completely, it's gone","Added global search across homework, notes, subjects, exams and flashcards","A monthly calendar with your homework and exams on their days","Star an important homework to pin it on top, and weekly recurring homework that repeats itself when you finish it","Home squares are equal now and grouped: Organize, My progress, Study tools, and Adhkar","Hide any of them in Settings"]},
  {v:"14.0",ar:["تنبيهات أذكار كل يوم: الصباح الساعة 6، وآية الصلاة على النبي الساعة 12، والمساء الساعة 8، ويوم الجمعة صلاة على النبي زيادة","صفحة أذكار صباح ومساء بعدّاد لكل ذكر، والمواعيد تقدر تعدلها أو تقفل أي تنبيه من الإعدادات","خليت البرنامج يجبر الموبايل يشتغل على أعلى سلاسة يقدر عليها، الحركة بقت أنعم بكتير"],
@@ -969,6 +1107,8 @@ function seg(key,opts){const s=DB.settings;
 function renderSettings(){
  const s=DB.settings;
  $("#page-settings").innerHTML=`<div class="stagger">
+ ${accountCardHTML()}
+ ${securityCardHTML()}
  <div class="card glass"><h2>${ICONS.settings}${t().appearance}</h2>
   <div class="setrow"><label>${t().uiMode}</label>${seg("uiMode",[["glass",t().modeGlass],["you",t().modeYou],["space",t().modeSpace]])}</div>
   <div class="setrow"><label>${t().language}</label>${seg("lang",[["ar","العربية"],["en","English"]])}</div>
@@ -1024,7 +1164,7 @@ function renderSettings(){
   <div class="aboutHero">
    ${s.avatar?`<div style="display:flex;justify-content:center;margin-bottom:6px">${avatarHTML("big")}</div>`:'<div class="aboutL" dir="ltr">G</div>'}
    <div class="aboutName" dir="ltr">GLOM</div>
-   <div class="aboutVer" dir="ltr">v${appVer()} · build 15</div>
+   <div class="aboutVer" dir="ltr">v${appVer()} · build 16</div>
    <p class="aboutSig" dir="ltr" lang="en">This app made by le Mohamed Alaa for the love of le 67 boii</p>
   </div>
   <p style="line-height:1.75;margin:18px 2px 8px">${t().aboutDesc}</p>
@@ -1034,10 +1174,7 @@ function renderSettings(){
   <p class="muted" style="text-align:center;margin:18px 0 0" dir="ltr">© 2026 Kafka505</p>
  </div>
  <div class="card glass"><h2>${ICONS.homework}${t().dataSec}</h2>
-  <p class="muted" style="line-height:1.65;margin:2px 0 12px">💾 ${ft().backupHint}</p>
-  <div class="row">
-   <button class="btn ghost" onclick="doExport()">${t().export}</button>
-   <button class="btn ghost" onclick="doImport()">${t().import}</button></div>
+  <p class="muted" style="line-height:1.65;margin:2px 0 0">🛡️ ${secStr().dataMoved}</p>
   <div style="margin-top:20px"><button class="btn danger" onclick="resetAll()">${t().resetAll}</button></div>
   <p class="muted" style="margin-top:16px;line-height:1.6">${t().version}</p>
  </div></div>`;
@@ -1046,14 +1183,41 @@ function doExport(){const j=JSON.stringify(DB,null,2);
  if(window.Android&&Android.exportData)Android.exportData(j);
  else{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([j],{type:"application/json"}));a.download="glom-backup.json";a.click()}}
 function doImport(){if(window.Android&&Android.importData)Android.importData();else toast(t().badFile)}
-window.__importData=function(txt){try{const d=JSON.parse(txt);
+function applyImportedData(txt,skipConfirm){
+ const d=JSON.parse(txt);
  if(!d||typeof d!=="object"||!d.settings||typeof d.settings!=="object"||!Array.isArray(d.schedule)||!Array.isArray(d.homework))throw 0;
  ["exams","grades","decks","notes","focusLog","activityDays"].forEach(k=>{if(d[k]!==undefined&&!Array.isArray(d[k]))throw 0});
- if(!confirm(ft().confirmImport))return;
+ if(!skipConfirm&&!confirm(ft().confirmImport))return false;
  const base=defaults();d.settings=Object.assign({},base.settings,d.settings);
- d.dataVersion=2;d.onboarded=true;DB=d;normalizeV12();featureView=null;save();tab="home";render();toast(t().imported)}catch(e){toast(t().badFile)}};
+ d.dataVersion=2;d.onboarded=true;DB=d;DB_VALID=true;normalizeV12();featureView=null;hubView=null;
+ save();tab="home";try{closeSheet()}catch(e){}render();toast(t().imported);return true;
+}
+window.__importData=function(txt){
+ try{
+  const o=JSON.parse(txt);
+  if(o&&o.glomEncryptedBackup===1){importEncryptedBackup(o);return}
+ }catch(e){}
+ try{applyImportedData(txt,false)}catch(e){toast(t().badFile)}
+};
+function listSnapshots(){
+ try{
+  if(window.Android&&Android.listSnapshots){
+   const arr=JSON.parse(Android.listSnapshots()||"[]");
+   if(Array.isArray(arr))return arr.filter(x=>x&&x.name);
+  }
+ }catch(e){}
+ return [];
+}
+function restoreSnapshot(name){
+ try{
+  if(!confirm(protStr().confirmRestore))return;
+  const txt=Android.readSnapshot(name);
+  if(!txt)throw 0;
+  applyImportedData(txt,true);
+ }catch(e){toast(t().badFile)}
+}
 function resetAll(){if(confirm(t().confirmReset)){
- const lang=DB.settings.lang;DB=defaults();DB.settings.lang=lang;DB.onboarded=true;DB.lastSeenVersion="15.0";
+ const lang=DB.settings.lang;DB=defaults();DB.settings.lang=lang;DB.onboarded=true;DB_VALID=true;DB.lastSeenVersion="16.0";DB.settings.account.createdAt=Date.now();
  clearInterval(timer.int);timer={mode:"focus",left:null,running:false,int:null};
  save();tab="home";render();toast(t().saved)}}
 /* ---- confetti burst ---- */
@@ -1191,12 +1355,13 @@ function showWelcome(){
  <label>${t().chooseTheme}</label>
  <div class="seg glass" id="w-theme">${[["light",t().light],["dark",t().dark],["auto",t().auto]].map(([v,l])=>`<button type="button" data-v="${v}" class="${DB.settings.theme===v?"on":""}" onclick="DB.settings.theme='${v}';pickSeg(this);applySettings()">${l}</button>`).join("")}</div>
  <label>${t().yourName}</label><input id="w-name" placeholder="${t().namePh}" value="${esc(DB.settings.name)}">
- <button class="btn" style="width:100%;margin-top:6px" onclick="finishWelcome()">${t().startNow}</button>`);
+ <button class="btn" style="width:100%;margin-top:6px" onclick="finishWelcome()">${t().startNow}</button>
+ <button class="btn ghost" style="width:100%;margin-top:10px" onclick="doImport()">💾 ${protStr().importOnWelcome}</button>`);
 }
 function welcomeLang(l){DB.settings.lang=l;save();render();showWelcome()}
 function finishWelcome(){
  const n=$("#w-name");if(n)DB.settings.name=n.value.trim();
- DB.onboarded=true;DB.lastSeenVersion="15.0";save();closeSheet();render();
+ DB.onboarded=true;DB_VALID=true;DB.lastSeenVersion="16.0";if(!DB.settings.account.createdAt)DB.settings.account.createdAt=Date.now();save();closeSheet();render();
  if(DB.settings.autoUpdate!==false)setTimeout(()=>checkUpdates(false),900);
 }
 
@@ -1380,11 +1545,11 @@ function orbitHTML(){
 }
 function showWhatsNew6(){
  const ar=DB.settings.lang==="ar";
- const items=ar?["شلت صورة الواجب خالص، مبقتش موجودة","بحث شامل يدور في كل حاجة من الرئيسية، وتقويم شهري للواجبات والامتحانات","نجمة للواجب المهم يطلع فوق، وواجب متكرر كل أسبوع يتعاد لوحده","مربعات الرئيسية بقت متساوية ومتجمعة، ومفيش مربع لوحده"]
-   :["Removed the homework photo completely, it's gone","Global search across everything from Home, and a monthly calendar for homework and exams","Star important homework to pin it on top, and weekly recurring homework that repeats itself","Home squares are equal and grouped now, no lone card"];
+ const items=ar?["صلحت غلطة كانت ممكن تمسح البيانات، وحقك عليا لو حصلت معاك","بياناتك بقت محفوظة في أكتر من مكان، ونسخة بتتحفظ لوحدها كل يوم","ضفت قفل برقم سري أو بصمة، وحسابك في الإعدادات باسمك وصورتك ونسخك","وتقدر تعمل نسخة احتياطية بكلمة سر، وصلحت كلام مربع التنظيم اللي كان داخل في بعضه"]
+   :["Fixed a bug that could wipe your data — sorry if it ever hit you","Your data is kept in more than one place now, with a copy saved by itself every day","Added a PIN / fingerprint lock, and your account in Settings with your name, photo and backups","You can make a password-protected backup now, and I fixed the overlapping Organize text"];
  openSheet(`${orbitHTML()}
-  <h2 style="margin:18px 0 2px;text-align:center">${ar?"يوه، ابديت جديد 🖤":"Yo, new update 🖤"}</h2>
-  <p class="muted" style="text-align:center;margin:0">Glom 15.0</p>
+  <h2 style="margin:18px 0 2px;text-align:center">${ar?"يوه، ابديت الأمان والحساب 🖤":"Yo, the security and account update 🖤"}</h2>
+  <p class="muted" style="text-align:center;margin:0">Glom 16.0</p>
   <ul style="margin:14px 0 0;padding-inline-start:22px;line-height:1.85;color:var(--muted)">
    ${items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
   <p class="aboutSig" dir="ltr" lang="en" style="margin-top:14px;color:var(--text)">This app made by le Mohamed Alaa for the love of le 67 boii</p>
@@ -1441,6 +1606,16 @@ function normalizeV12(){
  DB.settings.adhkar=Object.assign({},ad,(DB.settings.adhkar&&typeof DB.settings.adhkar==="object")?DB.settings.adhkar:{});
  if(!DB.adhkar||typeof DB.adhkar!=="object")DB.adhkar={day:"",counts:{}};
  if(!DB.adhkar.counts||typeof DB.adhkar.counts!=="object")DB.adhkar.counts={};
+ /* v16 security + local account (opt-in PIN, default OFF) */
+ const sec={pinHash:"",pinSalt:"",biometric:false,lockTimeout:0};
+ DB.settings.security=Object.assign({},sec,(DB.settings.security&&typeof DB.settings.security==="object")?DB.settings.security:{});
+ if(typeof DB.settings.security.pinHash!=="string")DB.settings.security.pinHash="";
+ if(typeof DB.settings.security.pinSalt!=="string")DB.settings.security.pinSalt="";
+ DB.settings.security.biometric=!!DB.settings.security.biometric;
+ if(![0,1,5,15].includes(DB.settings.security.lockTimeout))DB.settings.security.lockTimeout=0;
+ if(!DB.settings.account||typeof DB.settings.account!=="object")DB.settings.account={createdAt:0};
+ if(typeof DB.settings.account.createdAt!=="number"||DB.settings.account.createdAt<0)DB.settings.account.createdAt=0;
+ if(DB.onboarded&&!DB.settings.account.createdAt)DB.settings.account.createdAt=Date.now();
 }
 function featOn(k){return !DB.settings.features||DB.settings.features[k]!==false}
 function setFeature(k,v){DB.settings.features[k]=v;if(!v&&featureView===k){featureView=null;hubView=null}save();render()}
@@ -1540,6 +1715,19 @@ const HUBS=[
  {id:"study",icon:"🎒",title:()=>ft().hubStudy,features:["flashcards","notes"]}
 ];
 function hubEnabled(h){return h.features.filter(featOn)}
+function hubSummary(h,en){
+ const f=ft(),ar=DB.settings.lang==="ar";
+ if(h.id==="organize"){
+  const pend=DB.homework.filter(x=>!x.done).length;
+  const n=new Date(),mon=n.toLocaleDateString(ar?"ar-EG":"en-GB",{month:"long"});
+  return pend+" "+(ar?"واجب لسه":"homework left")+" · "+mon;
+ }
+ if(h.id==="study"){
+  const cards=DB.decks.reduce((a,d)=>a+d.cards.length,0);
+  return cards+" "+f.cards+" · "+DB.notes.length+" "+f.notesCount;
+ }
+ return dashSummary(en[0]);
+}
 function dashboardHTML(){
  const hubs=HUBS.filter(h=>hubEnabled(h).length);
  if(!hubs.length)return "";
@@ -1547,7 +1735,7 @@ function dashboardHTML(){
   const en=hubEnabled(h);
   return `<button class="dashCard glass ${hubs.length%2===1&&i===hubs.length-1?"wide":""}" style="animation-delay:${i*65}ms" onclick="openHub('${h.id}')">
    ${dashRing(en[0])}<span class="dic">${h.icon}</span><b>${h.title()}</b>
-   <span class="dsum">${dashSummary(en[0])}</span>
+   <span class="dsum">${hubSummary(h,en)}</span>
    ${en.length>1?`<span class="dfeats">${en.map(k=>ft()[k]).join(" · ")}</span>`:""}
   </button>`}).join("")}</div>`;
 }
@@ -2055,14 +2243,14 @@ function tapDhikr(i,el){
  const left=adhkarRemaining(adhkarMode,i);
  if(left<=0)return;
  adhkarToday().counts[adhkarMode+":"+i]=left-1;
- try{localStorage.setItem("kafka505_v2",JSON.stringify(DB))}catch(e){}
+ persistDB();
  if(navigator.vibrate)try{navigator.vibrate(left-1===0?[40,40,40]:12)}catch(e){}
  renderAdhkar();
  if(adhkarProgress(adhkarMode)===100)toast(ft().adhkarDone);
 }
 function resetAdhkar(){
  Object.keys(adhkarToday().counts).forEach(k=>{if(k.indexOf(adhkarMode+":")===0)delete adhkarToday().counts[k]});
- try{localStorage.setItem("kafka505_v2",JSON.stringify(DB))}catch(e){}
+ persistDB();
  renderAdhkar();
 }
 function setAdhkarMode(m){adhkarMode=m;pageTransition(m==="morning"?-1:1);renderAdhkar()}
@@ -2123,6 +2311,254 @@ window.__openAdhkar=function(which){
 };
 
 
+
+/* ===== v16: security (opt-in PIN/biometric lock) + local account =====
+   No server, no online account: the account is local (name, photo,
+   created date, data summary, backups/snapshots). PIN is stored only
+   as a salted iterated hash, never in plain text, and the lock is
+   OFF by default so nobody can be locked out by an update. */
+function secStr(){return DB.settings.lang==="ar"
+ ?{account:"حسابك",accountHint:"حسابك ده على موبايلك بس، من غير سيرفر ولا تسجيل دخول. بياناتك محفوظة في أكتر من مكان ونسخة بتتحفظ لوحدها كل يوم.",since:"حسابك المحلي من",localUser:"مستخدم Glom",classes:"حصة",hwLeft:"واجب لسه",hwDone:"واجب خلص",exams:"امتحان",notes:"ملاحظة",cards:"كارت",grades:"درجة",sessions:"جلسة تركيز",streak:"ستريك",
+   encExport:"نسخة بكلمة سر 🔐",encPass:"اكتب كلمة سر للنسخة الاحتياطية",encPass2:"اكتبها تاني للتأكيد",encMismatch:"كلمتين السر مش زي بعض",encNeedPass:"النسخة دي مقفولة بكلمة سر، اكتبها",encBad:"كلمة السر غلط أو الملف مش سليم",encNoCrypto:"الموبايل ده مش داعم التشفير هنا، اعمل نسخة عادية",dataMoved:"النسخ الاحتياطية والنسخ التلقائية بقوا في حسابك فوق.",
+   security:"الأمان والقفل",secHint:"القفل اختياري ومقفول أصلاً. لو شغلته، البرنامج هيطلب رقم سري أو بصمتك وانت بتفتحه.",pinOff:"القفل مقفول",pinOn:"القفل شغال 🔒",setPin:"حط رقم سري",changePin:"غيّر الرقم السري",removePin:"شيل القفل",biometric:"الفتح بالبصمة",bioUnavailable:"البصمة مش متاحة على الموبايل ده",lockAfter:"اقفل بعد ما أسيب البرنامج",immediate:"على طول",min:"دقيقة",mins:"دقايق",
+   enterPin:"اكتب الرقم السري",newPin:"اكتب رقم سري جديد (4 لـ 8 أرقام)",confirmPin:"اكتبه تاني للتأكيد",currentPin:"اكتب رقمك السري الحالي",wrongPin:"الرقم غلط، جرب تاني",pinMismatch:"الرقمين مش زي بعض، ابدأ من الأول",pinSaved:"اتحفظ القفل 🔒",pinRemoved:"اتشال القفل",tooMany:"استنى شوية وجرب تاني",unlockBio:"افتح بالبصمة",lockedTitle:"Glom مقفول",lockedSub:"اكتب رقمك السري عشان تكمل",confirm:"تمام",cancel:"إلغاء",delete:"مسح"}
+ :{account:"Your account",accountHint:"Your account lives on your phone only — no server, no sign-in. Your data is kept in more than one place, with a copy saved by itself every day.",since:"Local account since",localUser:"Glom user",classes:"classes",hwLeft:"homework left",hwDone:"homework done",exams:"exams",notes:"notes",cards:"cards",grades:"grades",sessions:"focus sessions",streak:"streak",
+   encExport:"Password backup 🔐",encPass:"Type a password for this backup",encPass2:"Type it again to confirm",encMismatch:"Those passwords don't match",encNeedPass:"This backup is locked with a password — type it",encBad:"Wrong password, or that file isn't right",encNoCrypto:"Encryption isn't available here — make a plain backup instead",dataMoved:"Backups and automatic copies live in your account above now.",
+   security:"Security & lock",secHint:"The lock is optional and off by default. Turn it on and Glom asks for your PIN or fingerprint when you open it.",pinOff:"Lock is off",pinOn:"Lock is on 🔒",setPin:"Set a PIN",changePin:"Change PIN",removePin:"Remove lock",biometric:"Fingerprint unlock",bioUnavailable:"Fingerprint isn't available on this phone",lockAfter:"Lock after I leave the app",immediate:"Immediately",min:"min",mins:"mins",
+   enterPin:"Enter your PIN",newPin:"New PIN (4 to 8 digits)",confirmPin:"Enter it again to confirm",currentPin:"Enter your current PIN",wrongPin:"Wrong PIN, try again",pinMismatch:"Those PINs don't match — start over",pinSaved:"Lock saved 🔒",pinRemoved:"Lock removed",tooMany:"Wait a bit and try again",unlockBio:"Unlock with fingerprint",lockedTitle:"Glom is locked",lockedSub:"Enter your PIN to continue",confirm:"Done",cancel:"Cancel",delete:"Delete"}};
+function pinHashCompute(pin,salt){
+ // Salted, iterated FNV-1a (64-bit) — stored value only, never the PIN.
+ let h=0xcbf29ce484222325n;const prime=0x100000001b3n,mask=(1n<<64n)-1n;
+ const str=salt+"::"+pin+"::glom";
+ for(let round=0;round<20000;round++){
+  for(let i=0;i<str.length;i++){h^=BigInt(str.charCodeAt(i)+round%251);h=(h*prime)&mask}
+ }
+ return "v1$20000$"+h.toString(16).padStart(16,"0");
+}
+function pinSaltNew(){
+ try{const a=new Uint8Array(12);crypto.getRandomValues(a);
+  return [...a].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){}
+ return Math.random().toString(36).slice(2)+Date.now().toString(36);
+}
+function pinIsSet(){return !!(DB.settings.security&&DB.settings.security.pinHash)}
+function pinVerify(pin){
+ const sec=DB.settings.security||{};
+ if(!sec.pinHash)return false;
+ return pinHashCompute(pin,sec.pinSalt||"")===sec.pinHash;
+}
+let pinState=null,appLocked=false,lockHiddenAt=0,postUnlockDone=false;
+function pinTitle(){
+ const L=secStr();if(!pinState)return L.enterPin;
+ if(pinState.mode==="unlock")return L.lockedTitle;
+ if(pinState.step==="current")return L.currentPin;
+ if(pinState.step==="confirm")return L.confirmPin;
+ return L.newPin;
+}
+function renderPinPad(){
+ const L=secStr(),entry=pinState?pinState.entry:"";
+ const dots=Array.from({length:Math.max(4,entry.length)},(_,i)=>`<i class="${i<entry.length?"on":""}"></i>`).join("");
+ const dis=pinState&&pinState.disabledUntil>Date.now();
+ const keys=["1","2","3","4","5","6","7","8","9","","0","⌫"];
+ return `<div class="lockCard glass" id="lockCard">
+  <div style="font-size:2em">🔒</div>
+  <h2 style="margin:8px 0 4px">${pinTitle()}</h2>
+  <p class="muted" style="margin:0;line-height:1.6">${pinState&&pinState.mode==="unlock"?L.lockedSub:""}</p>
+  <div class="pinDots">${dots}</div>
+  <p class="muted" id="pinMsg" style="min-height:1.4em;margin:4px 0 0">${esc(pinState&&pinState.msg||"")}</p>
+  <div class="pinPad">${keys.map(k=>k?`<button type="button" ${dis?"disabled":""} onclick="pinKey('${k}')">${k}</button>`:"<span></span>").join("")}</div>
+  <button class="btn" style="width:100%;margin-top:14px" ${dis||entry.length<4?"disabled":""} onclick="pinSubmit()">${L.confirm}</button>
+  ${pinState&&pinState.mode==="unlock"&&DB.settings.security.biometric&&biometricAvailableJS()
+    ?`<button class="btn ghost" style="width:100%;margin-top:10px" onclick="biometricUnlock()">👆 ${L.unlockBio}</button>`:""}
+  ${pinState&&pinState.mode!=="unlock"
+    ?`<button class="btn ghost" style="width:100%;margin-top:10px" onclick="closePinFlow()">${L.cancel}</button>`:""}
+ </div>`;
+}
+function showPinOverlay(){
+ let ov=$("#lockOverlay");
+ if(!ov){ov=document.createElement("div");ov.id="lockOverlay";ov.className="lockOverlay";document.body.appendChild(ov)}
+ ov.innerHTML=renderPinPad();
+}
+function closePinFlow(){
+ pinState=null;const ov=$("#lockOverlay");if(ov)ov.remove();
+}
+function openPinFlow(mode){
+ pinState={mode,step:mode==="set"?"new":"current",entry:"",first:"",fails:0,disabledUntil:0,msg:""};
+ showPinOverlay();
+}
+function lockApp(){
+ if(!pinIsSet()||appLocked)return;
+ appLocked=true;
+ pinState={mode:"unlock",step:"current",entry:"",first:"",fails:0,disabledUntil:0,msg:""};
+ showPinOverlay();
+ if(DB.settings.security.biometric&&biometricAvailableJS())
+  setTimeout(()=>{if(appLocked)biometricUnlock()},450);
+}
+function unlockApp(){
+ appLocked=false;pinState=null;
+ const ov=$("#lockOverlay");if(ov)ov.remove();
+ if(!postUnlockDone){postUnlockDone=true;postUnlockInit()}
+}
+function pinKey(k){
+ if(!pinState||pinState.disabledUntil>Date.now())return;
+ if(k==="⌫")pinState.entry=pinState.entry.slice(0,-1);
+ else if(pinState.entry.length<8)pinState.entry+=k;
+ pinState.msg="";showPinOverlay();
+}
+function pinWrong(){
+ const L=secStr();pinState.fails+=1;pinState.entry="";
+ pinState.msg=pinState.fails>=3?L.tooMany:L.wrongPin;
+ if(pinState.fails>=3)pinState.disabledUntil=Date.now()+Math.min(60000,5000*Math.pow(2,pinState.fails-3));
+ showPinOverlay();
+ const card=$("#lockCard");if(card){card.classList.remove("lockShake");void card.offsetWidth;card.classList.add("lockShake")}
+ if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}
+ if(pinState.disabledUntil>Date.now())
+  setTimeout(()=>{if(pinState&&pinState.disabledUntil<=Date.now()){pinState.msg="";showPinOverlay()}},pinState.disabledUntil-Date.now()+60);
+}
+function pinSubmit(){
+ if(!pinState||pinState.entry.length<4||pinState.disabledUntil>Date.now())return;
+ const L=secStr(),pin=pinState.entry;
+ if(pinState.mode==="unlock"){
+  if(pinVerify(pin))unlockApp();else pinWrong();
+  return;
+ }
+ if(pinState.step==="current"){
+  if(!pinVerify(pin)){pinWrong();return}
+  if(pinState.mode==="remove"){
+   DB.settings.security.pinHash="";DB.settings.security.pinSalt="";
+   DB.settings.security.biometric=false;save();closePinFlow();render();toast(L.pinRemoved);return;
+  }
+  pinState.step="new";pinState.entry="";pinState.msg="";showPinOverlay();return;
+ }
+ if(pinState.step==="new"){
+  pinState.first=pin;pinState.step="confirm";pinState.entry="";pinState.msg="";showPinOverlay();return;
+ }
+ if(pinState.step==="confirm"){
+  if(pin!==pinState.first){
+   pinState.step="new";pinState.first="";pinState.entry="";pinState.msg=L.pinMismatch;showPinOverlay();return;
+  }
+  const salt=pinSaltNew();
+  DB.settings.security.pinSalt=salt;
+  DB.settings.security.pinHash=pinHashCompute(pin,salt);
+  save();closePinFlow();render();toast(L.pinSaved);
+ }
+}
+function biometricAvailableJS(){
+ try{return !!(window.Android&&Android.biometricAvailable&&Android.biometricAvailable())}catch(e){return false}
+}
+function biometricUnlock(){
+ const L=secStr();
+ try{if(window.Android&&Android.biometricUnlock)Android.biometricUnlock(L.lockedTitle,L.unlockBio)}catch(e){}
+}
+window.__biometricResult=function(ok){
+ if(ok&&appLocked)unlockApp();
+};
+function setBiometric(v){
+ if(v&&!biometricAvailableJS()){toast(secStr().bioUnavailable);render();return}
+ DB.settings.security.biometric=!!v;save();render();
+}
+function setLockTimeout(v){DB.settings.security.lockTimeout=v;save();render()}
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden){lockHiddenAt=Date.now();return}
+ if(!pinIsSet()||appLocked||!DB.onboarded)return;
+ const mins=DB.settings.security.lockTimeout||0;
+ if(mins===0||Date.now()-lockHiddenAt>=mins*60000)lockApp();
+});
+function accountCardHTML(){
+ const L=secStr(),s=DB.settings;
+ const created=s.account&&s.account.createdAt
+  ?new Date(s.account.createdAt).toLocaleDateString(s.lang==="ar"?"ar-EG":"en-GB",{day:"numeric",month:"long",year:"numeric"}):"—";
+ const cards=DB.decks.reduce((a,d)=>a+d.cards.length,0);
+ const stats=[
+  [DB.schedule.length,L.classes],
+  [DB.homework.filter(h=>!h.done).length,L.hwLeft],
+  [DB.homework.filter(h=>h.done).length,L.hwDone],
+  [DB.exams.length,L.exams],[DB.notes.length,L.notes],[cards,L.cards],
+  [DB.grades.length,L.grades],[DB.sessions||0,L.sessions],
+  [typeof currentStreak==="function"?currentStreak():0,"🔥 "+L.streak]];
+ const snaps=listSnapshots();
+ return `<div class="card glass"><h2>👤 ${L.account}</h2>
+  <div class="row" style="align-items:center;margin-top:6px">${avatarHTML("big")}
+   <div style="flex:1;min-width:150px">
+    <div style="font-weight:900;font-size:1.12em;overflow-wrap:anywhere">${esc(s.name||L.localUser)}</div>
+    <p class="muted" style="margin:4px 0 0;line-height:1.6">${L.since}: ${esc(created)}</p>
+   </div></div>
+  <p class="muted" style="line-height:1.65;margin:12px 0 0">${L.accountHint}</p>
+  <div class="acctStats">${stats.map(([n,l])=>`<div class="acctStat"><b>${n}</b><span>${l}</span></div>`).join("")}</div>
+  <p class="muted" style="line-height:1.65;margin:2px 0 12px">💾 ${ft().backupHint}</p>
+  <div class="row">
+   <button class="btn ghost" onclick="doExport()">${t().export}</button>
+   <button class="btn ghost" onclick="doExportEncrypted()">${L.encExport}</button>
+   <button class="btn ghost" onclick="doImport()">${t().import}</button></div>
+  <div class="setrow"><label>🛡️ ${protStr().snapshots}</label>
+   <p class="muted" style="line-height:1.65;margin:4px 0 8px">${protStr().snapHint}</p>
+   ${snaps.length?snaps.map(sn=>`<div class="row" style="align-items:center;justify-content:space-between;margin-top:6px"><span dir="ltr">${esc(sn.date||sn.name)}</span><button class="btn small ghost" onclick="restoreSnapshot('${esc(sn.name)}')">${protStr().restore}</button></div>`).join(""):`<p class="muted" style="margin:0">${protStr().noSnap}</p>`}
+  </div></div>`;
+}
+function securityCardHTML(){
+ const L=secStr(),sec=DB.settings.security||{},on=pinIsSet(),bio=biometricAvailableJS();
+ const segBtn=(v,l)=>`<button class="${(sec.lockTimeout||0)===v?"on":""}" onclick="setLockTimeout(${v})">${l}</button>`;
+ return `<div class="card glass"><h2>🔐 ${L.security}</h2>
+  <p class="muted" style="line-height:1.65;margin:2px 0 6px">${L.secHint}</p>
+  <div class="setrow"><label>${on?L.pinOn:L.pinOff}</label>
+   <div class="row" style="margin-top:8px">
+    ${on?`<button class="btn small" onclick="openPinFlow('change')">${L.changePin}</button>
+          <button class="btn small ghost" onclick="openPinFlow('remove')">${L.removePin}</button>`
+        :`<button class="btn small" onclick="openPinFlow('set')">${L.setPin}</button>`}
+   </div></div>
+  ${on?`<div class="setrow"><label>👆 ${L.biometric}</label>
+   ${bio?`<div class="seg glass"><button class="${sec.biometric?"on":""}" onclick="setBiometric(true)">${t().on}</button><button class="${!sec.biometric?"on":""}" onclick="setBiometric(false)">${t().off}</button></div>`
+        :`<p class="muted" style="margin:4px 0 0;line-height:1.6">${L.bioUnavailable}</p>`}</div>
+  <div class="setrow"><label>${L.lockAfter}</label>
+   <div class="seg glass">${segBtn(0,L.immediate)}${segBtn(1,"1 "+L.min)}${segBtn(5,"5 "+L.mins)}${segBtn(15,"15 "+L.mins)}</div></div>`:""}
+ </div>`;
+}
+/* ---- password-protected backup (WebCrypto AES-GCM + PBKDF2) ---- */
+function b64Of(buf){let bin="";const a=new Uint8Array(buf);
+ for(let i=0;i<a.length;i+=8192)bin+=String.fromCharCode.apply(null,a.subarray(i,i+8192));
+ return btoa(bin)}
+function bufOfB64(b64){const bin=atob(b64),a=new Uint8Array(bin.length);
+ for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a}
+async function backupKey(password,salt){
+ const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveKey"]);
+ return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:150000,hash:"SHA-256"},
+  base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+}
+async function encryptBackupText(plain,password){
+ const salt=crypto.getRandomValues(new Uint8Array(16));
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const key=await backupKey(password,salt);
+ const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(plain));
+ return JSON.stringify({glomEncryptedBackup:1,kdf:"PBKDF2-SHA256",iterations:150000,
+  salt:b64Of(salt),iv:b64Of(iv),data:b64Of(ct)},null,2);
+}
+async function decryptBackupText(envelope,password){
+ const key=await backupKey(password,bufOfB64(envelope.salt));
+ const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:bufOfB64(envelope.iv)},key,bufOfB64(envelope.data));
+ return new TextDecoder().decode(pt);
+}
+async function doExportEncrypted(){
+ const L=secStr();
+ if(!window.crypto||!crypto.subtle){toast(L.encNoCrypto);return}
+ const pw=prompt(L.encPass);if(!pw)return;
+ const pw2=prompt(L.encPass2);if(pw2!==pw){toast(L.encMismatch);return}
+ try{
+  const j=await encryptBackupText(JSON.stringify(DB,null,2),pw);
+  if(window.Android&&Android.exportData)Android.exportData(j);
+  else{const a=document.createElement("a");
+   a.href=URL.createObjectURL(new Blob([j],{type:"application/json"}));
+   a.download="glom-backup.json";a.click()}
+ }catch(e){toast(L.encNoCrypto)}
+}
+async function importEncryptedBackup(envelope){
+ const L=secStr();
+ if(!window.crypto||!crypto.subtle){toast(L.encNoCrypto);return}
+ const pw=prompt(L.encNeedPass);if(!pw)return;
+ try{
+  const plain=await decryptBackupText(envelope,pw);
+  applyImportedData(plain,false);
+ }catch(e){toast(L.encBad)}
+}
+
 /* ---- render / init ---- */
 function render(){
  applySettings();renderNav();
@@ -2136,10 +2572,19 @@ $("#themeBtn").onclick=()=>{
  const cur=resolvedTheme();
  DB.settings.theme=cur==="dark"?"light":"dark";save();render();
 };
-render();save(); /* save() also pushes an (empty on fresh start) reminder list, cancelling any v1 alarms */
-if(!DB.onboarded){DB.lastSeenVersion="15.0";save();setTimeout(showWelcome,450);}
-else if(DB.lastSeenVersion!=="15.0"){DB.lastSeenVersion="15.0";save();
- setTimeout(()=>{showWhatsNew6();
-  if(DB.settings.autoUpdate!==false)setTimeout(()=>checkUpdates(false),1200);},650);}
-else if(DB.settings.autoUpdate!==false)setTimeout(()=>checkUpdates(false),1400);
+render();
+/* v16: never blind-save at init. Only a valid loaded DB gets persisted
+   (migrating it into the dual slots + native mirror) and pushed to the
+   reminder/widget mirrors. Fresh/protected state touches nothing. */
+if(DB_VALID&&(DB.onboarded||dbHasRealData(DB)))save();
+function postUnlockInit(){
+ if(DB_RECOVERED)setTimeout(()=>{try{toast(protStr().recovered)}catch(e){}},900);
+ if(!DB.onboarded){setTimeout(showWelcome,450);}
+ else if(DB.lastSeenVersion!=="16.0"){DB.lastSeenVersion="16.0";save();
+  setTimeout(()=>{showWhatsNew6();
+   if(DB.settings.autoUpdate!==false)setTimeout(()=>checkUpdates(false),1200);},650);}
+ else if(DB.settings.autoUpdate!==false)setTimeout(()=>checkUpdates(false),1400);
+}
+if(DB.onboarded&&pinIsSet())lockApp();
+else{postUnlockDone=true;postUnlockInit()}
 </script></body></html>

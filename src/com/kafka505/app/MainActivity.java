@@ -138,7 +138,7 @@ public class MainActivity extends Activity {
     }
     private String installedVersionName(){
         try{ return getPackageManager().getPackageInfo(getPackageName(),0).versionName; }
-        catch(Exception e){ return "14.0"; }
+        catch(Exception e){ return "16.0"; }
     }
     private String httpGet(String url, boolean progress) throws Exception{
         HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();
@@ -348,6 +348,155 @@ public class MainActivity extends Activity {
                         i.addCategory(Intent.CATEGORY_OPENABLE); i.setType("image/*");
                         startActivityForResult(i,REQ_PHOTO);
                     }catch(Exception x){ Toast.makeText(MainActivity.this,"No photo picker",Toast.LENGTH_SHORT).show(); }
+                }
+            });
+        }
+
+        // ===== v16: data protection — native mirror + daily snapshots =====
+        // The JS side keeps dual localStorage slots; this native copy lives
+        // in filesDir so even a wiped/corrupt WebView storage can be
+        // restored from it on load. Writes are atomic (temp + rename), the
+        // previous mirror is kept, and one snapshot per day is retained
+        // (last 7) for Settings -> restore.
+        private File mirrorFile(){ return new File(getFilesDir(),"glom-data-mirror.json"); }
+        private File mirrorPrevFile(){ return new File(getFilesDir(),"glom-data-mirror-prev.json"); }
+        private String readFileUtf8(File f){
+            try{
+                if(f==null||!f.exists()||f.length()==0)return "";
+                FileInputStream is=new FileInputStream(f);
+                ByteArrayOutputStream bos=new ByteArrayOutputStream();
+                byte[] buf=new byte[8192]; int n;
+                while((n=is.read(buf))>0)bos.write(buf,0,n);
+                is.close();
+                return new String(bos.toByteArray(),StandardCharsets.UTF_8);
+            }catch(Exception e){ return ""; }
+        }
+        private boolean writeFileAtomic(File target,String content){
+            try{
+                File tmp=new File(target.getParentFile(),target.getName()+".tmp");
+                FileOutputStream fos=new FileOutputStream(tmp);
+                fos.write(content.getBytes(StandardCharsets.UTF_8));
+                fos.getFD().sync(); fos.close();
+                if(target.exists()&&!target.delete())return false;
+                return tmp.renameTo(target);
+            }catch(Exception e){ return false; }
+        }
+        private void dailySnapshot(String json){
+            try{
+                String day=new java.text.SimpleDateFormat("yyyy-MM-dd",java.util.Locale.US)
+                    .format(new java.util.Date());
+                File snap=new File(getFilesDir(),"glom-snapshot-"+day+".json");
+                if(!snap.exists())writeFileAtomic(snap,json);
+                // keep the last 7 daily snapshots
+                File[] files=getFilesDir().listFiles((d,name)->
+                    name.startsWith("glom-snapshot-")&&name.endsWith(".json"));
+                if(files!=null&&files.length>7){
+                    java.util.Arrays.sort(files,(a,b)->a.getName().compareTo(b.getName()));
+                    for(int i=0;i<files.length-7;i++)files[i].delete();
+                }
+            }catch(Exception ignored){}
+        }
+        @JavascriptInterface public void saveDataMirror(String json){
+            try{
+                if(json==null||json.length()<2)return;
+                // never let an empty/defaults payload replace a real mirror
+                JSONObject incoming=new JSONObject(json);
+                boolean incomingReal=incoming.optBoolean("onboarded",false)
+                    ||(incoming.optJSONArray("schedule")!=null&&incoming.optJSONArray("schedule").length()>0)
+                    ||(incoming.optJSONArray("homework")!=null&&incoming.optJSONArray("homework").length()>0);
+                String current=readFileUtf8(mirrorFile());
+                if(!incomingReal&&current.length()>2){
+                    try{
+                        JSONObject cur=new JSONObject(current);
+                        boolean curReal=cur.optBoolean("onboarded",false)
+                            ||(cur.optJSONArray("schedule")!=null&&cur.optJSONArray("schedule").length()>0)
+                            ||(cur.optJSONArray("homework")!=null&&cur.optJSONArray("homework").length()>0);
+                        if(curReal)return; // protect the real mirror from an empty overwrite
+                    }catch(Exception ignored){}
+                }
+                if(current.length()>2&&!current.equals(json))
+                    writeFileAtomic(mirrorPrevFile(),current);
+                if(writeFileAtomic(mirrorFile(),json)&&incomingReal)dailySnapshot(json);
+            }catch(Exception ignored){}
+        }
+        @JavascriptInterface public String readDataMirror(){ return readFileUtf8(mirrorFile()); }
+        @JavascriptInterface public String readDataMirrorPrev(){ return readFileUtf8(mirrorPrevFile()); }
+        @JavascriptInterface public String listSnapshots(){
+            try{
+                JSONArray out=new JSONArray();
+                File[] files=getFilesDir().listFiles((d,name)->
+                    name.startsWith("glom-snapshot-")&&name.endsWith(".json"));
+                if(files!=null){
+                    java.util.Arrays.sort(files,(a,b)->b.getName().compareTo(a.getName()));
+                    for(File f:files){
+                        JSONObject o=new JSONObject();
+                        o.put("name",f.getName());
+                        o.put("date",f.getName().replace("glom-snapshot-","").replace(".json",""));
+                        out.put(o);
+                    }
+                }
+                return out.toString();
+            }catch(Exception e){ return "[]"; }
+        }
+        @JavascriptInterface public String readSnapshot(String name){
+            try{
+                if(name==null||!name.startsWith("glom-snapshot-")||name.contains("/")||name.contains(".."))return "";
+                return readFileUtf8(new File(getFilesDir(),name));
+            }catch(Exception e){ return ""; }
+        }
+        // ===== v16: biometric unlock (PIN fallback stays in the WebView) =====
+        @JavascriptInterface public boolean biometricAvailable(){
+            try{
+                if(Build.VERSION.SDK_INT>=30){
+                    android.hardware.biometrics.BiometricManager bm=
+                        getSystemService(android.hardware.biometrics.BiometricManager.class);
+                    return bm!=null&&bm.canAuthenticate(
+                        android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK)
+                        ==android.hardware.biometrics.BiometricManager.BIOMETRIC_SUCCESS;
+                }
+                if(Build.VERSION.SDK_INT>=28){
+                    android.hardware.fingerprint.FingerprintManager fm=
+                        getSystemService(android.hardware.fingerprint.FingerprintManager.class);
+                    return fm!=null&&fm.isHardwareDetected()&&fm.hasEnrolledFingerprints();
+                }
+            }catch(Exception ignored){}
+            return false;
+        }
+        @JavascriptInterface public void biometricUnlock(final String title,final String subtitle){
+            runOnUiThread(()->{
+                try{
+                    if(Build.VERSION.SDK_INT<28||!biometricAvailable()){
+                        web.evaluateJavascript("window.__biometricResult&&window.__biometricResult(false)",null);
+                        return;
+                    }
+                    android.hardware.biometrics.BiometricPrompt prompt=
+                        new android.hardware.biometrics.BiometricPrompt.Builder(MainActivity.this)
+                            .setTitle(title==null?"Glom":title)
+                            .setSubtitle(subtitle==null?"":subtitle)
+                            .setNegativeButton("PIN",getMainExecutor(),(d,w)->{
+                                try{web.evaluateJavascript(
+                                    "window.__biometricResult&&window.__biometricResult(false)",null);}
+                                catch(Exception ignored){}
+                            })
+                            .build();
+                    prompt.authenticate(new android.os.CancellationSignal(),getMainExecutor(),
+                        new android.hardware.biometrics.BiometricPrompt.AuthenticationCallback(){
+                            @Override public void onAuthenticationSucceeded(
+                                    android.hardware.biometrics.BiometricPrompt.AuthenticationResult r){
+                                try{web.evaluateJavascript(
+                                    "window.__biometricResult&&window.__biometricResult(true)",null);}
+                                catch(Exception ignored){}
+                            }
+                            @Override public void onAuthenticationError(int code,CharSequence msg){
+                                try{web.evaluateJavascript(
+                                    "window.__biometricResult&&window.__biometricResult(false)",null);}
+                                catch(Exception ignored){}
+                            }
+                        });
+                }catch(Exception e){
+                    try{web.evaluateJavascript(
+                        "window.__biometricResult&&window.__biometricResult(false)",null);}
+                    catch(Exception ignored){}
                 }
             });
         }

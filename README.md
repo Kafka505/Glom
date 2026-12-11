@@ -8,7 +8,7 @@ Liquid-glass study, schedule and homework-reminder Android app by
 Mohamed Alaa (Kafka505) — "This app made by le Mohamed Alaa for the
 love of le 67 boii". Native Java WebView shell (`src/`) + offline
 HTML/CSS/JS UI (`assets/index.html`). Package `com.kafka505.app`,
-current version 15.0 (versionCode 15), min SDK 24, target SDK 34.
+current version 16.0 (versionCode 16), min SDK 24, target SDK 34.
 Arabic/English, light/dark, three UI modes (Liquid Glass, Theme You,
 Space), profile picture, custom in-app date/time pickers, and no
 preloaded content — the user enters everything from scratch.
@@ -273,3 +273,58 @@ installed v4 apps prompt on next launch.
   the dock never overlaps them.
 - Update message: same four-photo orbit, Mohamed's voice,
   signature verbatim.
+
+
+## v16.0 — data protection, never again
+
+Mohamed briefly lost all his data updating to v15 (it came back, but
+the bug was real): the old load path kept everything in one
+localStorage key (`kafka505_v2`) and, if that JSON was missing or
+unreadable at launch, silently replaced it with empty defaults and
+pushed the empty state to the reminder/widget mirrors. v16 makes that
+impossible:
+
+- Dual rotating localStorage slots (`kafka505_v2_a`/`_b`, wrapper with
+  sequence number + checksum), written alternately; load picks the
+  newest valid copy, real data always beats empty defaults.
+- Legacy `kafka505_v2` still written every save as a mirror, so
+  v15-format data migrates in place and downgrades stay safe.
+- Native mirror file in `filesDir` via the Android bridge
+  (`saveDataMirror`/`readDataMirror`), atomic temp+rename writes,
+  previous mirror kept, and an empty payload can never replace a real
+  mirror. One automatic snapshot per day, last 7 kept, restorable
+  from Settings → Data.
+- Unreadable data is quarantined verbatim
+  (`kafka505_v2_quarantine_<ts>_…`), never overwritten; salvage/repair
+  is attempted, and a recovery scan checks every other localStorage
+  key plus both native mirrors.
+- No blind init `save()`: fresh/protected state persists nothing and
+  pushes nothing to reminder/widget mirrors until the user sets the
+  app up, imports, or changes something.
+- Save failures (e.g. storage quota) toast a warning telling the user
+  to export a backup — never silent.
+- Prominent "import backup" button on the welcome screen.
+
+Verified with jsdom recovery tests (31/31): v15-format data → v16
+preserved and migrated to slots+mirror, corrupt newest slot recovers
+from the older slot, empty localStorage restores from the native
+mirror, corrupt data is quarantined and originals untouched, fresh
+install persists nothing, quota failure warns, snapshot restore works.
+
+### v16 security + account (same 16.0, before publishing)
+
+- Organize hub text overlap fixed: hub summaries are short counts,
+  summaries/feature lists clamp to 2 lines with proper line-height,
+  hub chips are a wrapping grid — no overlapping text in any hub
+  square or hub view (Arabic/English, 320-412px).
+- Optional app lock (OFF by default, opt-in only): 4-8 digit PIN
+  stored only as a salted iterated hash, set/change/remove in
+  Settings, wrong-PIN shake + escalating delay, lock on open and
+  after leaving the app (immediately / 1 / 5 / 15 min), biometric
+  unlock via Android BiometricPrompt bridge with PIN fallback.
+- Local account in Settings (no server, no sign-in): name, profile
+  photo, local-account-since date, data counts, plain backup
+  export/import, optional password-protected backup
+  (WebCrypto AES-GCM + PBKDF2, plain import still works), and the
+  automatic daily snapshots restore list.
+- No chat between users (Mohamed agreed to skip it).
