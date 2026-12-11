@@ -1,0 +1,8 @@
+{
+  "versionCode": 4,
+  "versionName": "4.0",
+  "notes_ar": "دلوقتي Luma بيحدث نفسه من جوه التطبيق. لما تنزل نسخة جديدة هيجيلك تنبيه هنا وتحدث بضغطة واحدة. كمان ضفنا قسم عن التطبيق وسجل الإصدارات.",
+  "notes_en": "Luma now updates itself from inside the app. When a new version is released you'll get a prompt here and update in one tap. We also added an About section and a changelog.",
+  "apk_b64_url": "https://raw.githubusercontent.com/Kafka505/Luma/main/Luma.apk.b64",
+  "sha256": "883f510e7b570574d6f1702e4ad6f462480eba2a2b972b363c737b030efda5f6"
+}
