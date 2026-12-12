@@ -8,7 +8,7 @@ Liquid-glass study, schedule and homework-reminder Android app by
 Mohamed Alaa (Kafka505) — "This app made by le Mohamed Alaa for the
 love of le 67 boii". Native Java WebView shell (`src/`) + offline
 HTML/CSS/JS UI (`assets/index.html`). Package `com.kafka505.app`,
-current version 17.0 (versionCode 17), min SDK 24, target SDK 34.
+current version 18.0 (versionCode 18), min SDK 24, target SDK 34.
 Arabic/English, light/dark, three UI modes (Liquid Glass, Theme You,
 Space), profile picture, custom in-app date/time pickers, and no
 preloaded content — the user enters everything from scratch.
@@ -362,3 +362,48 @@ app, and done homework still sent its reminder. Root causes + fixes:
   Pause/resume/reset persist and sync the alarm.
 - Update message: same four-photo orbit; text is exactly
   "🪲Squashed sum bugs" in both languages.
+
+## v18.0 — visual glow-up (16 effects)
+
+Mohamed approved all 16 suggested visual/UI effects. All are
+transform/opacity only, rAF-throttled, pause when hidden, and respect
+the effects setting (off/subtle/full) + prefers-reduced-motion.
+v16 data protections and v17 bug fixes untouched.
+
+1. Glass shine follows the finger on cards/dock (pointer-tracked
+   radial highlight, one reusable node per card).
+2. Magnetic dock: icon near the finger scales up and pulls toward
+   the touch, neighbors shift; labels always visible, long-press
+   scrub + taps intact.
+3. Background parallax from device tilt (`deviceorientation`, no
+   permission prompt) with pointer-parallax fallback; lerped.
+4. Liquid/morph section transitions (slide + scale + slight
+   rotateX, springy staggered cards).
+5. Count-up numbers on Home stats, progress %, streak and exam
+   countdown (ends exactly on the real value).
+6. Press ripple wave in the subject color on cards/homework rows.
+7. Floating focus pill while the timer runs outside the Timer
+   section; tap returns to the timer. Updated in place per tick.
+8. Bigger celebrations: star/confetti burst + confetti rain on
+   achievement unlock and when all of today's homework is done.
+9. Animated dock icons on tap (home bounce, schedule flip, book
+   rotateY, timer hand spins, settings sliders shift).
+10. Colored shadows: card/homework/hub shadows tinted by subject
+    (or hub) color via `--sc`.
+11. Breathing background: slow color glow pulse in all modes
+    (Space stays black-dominant).
+12. Swipe homework: right = done (again = undo), left = delete
+    behind the existing confirm dialog; elastic rubber-band,
+    direction-locked so vertical scrolling is never hijacked.
+13. Long-press a card: it lifts/scales above a dimmed blurred
+    scrim; release drops it; the tap is suppressed.
+14. Liquid progress bars: animated wave crest + sheen inside
+    `.bar i` / `.barFill` / update progress.
+15. Space: brighter twinkling stars with sparkle crosses on bright
+    stars, occasional bigger shooting star.
+16. Animated greeting on Home: time-of-day greeting, name assembles
+    letter by letter (word by word for Arabic so joining stays
+    intact), plays once per session.
+
+Update message: same four-photo orbit, Mohamed's casual first-person
+voice (Arabic + English), signature line in What's-new.
