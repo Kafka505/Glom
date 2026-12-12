@@ -1,9 +1,9 @@
 {
-  "versionCode": 20,
-  "versionName": "20.0",
-  "notes_ar": "صلحت دوسة الكارد الطويلة ✨ دلوقتي كل حاجة حواليه بتبقى بلور والكارد نفسه بس اللي واضح وطافي فوق، ومفيش قائمة نسخ ومشاركة بتطلع في وشك. وكمان عملت التحية في الرئيسية زي الصورة اللي بعتها: أيقونة صغيرة والتحية واسمك كبير تحتها، والاسم بييجي من الإعدادات وبيتغير حسب الوقت. جرب وقولي 🖤\nThis app made by le Mohamed Alaa for the love of le 67 boii",
-  "notes_en": "Fixed the long-press ✨ now everything around the card blurs and the card alone stays sharp, floating on top, and no Copy/Share menu pops up in your face. I also made the Home greeting like the screenshot you sent: a little icon, the greeting, and your name huge under it — the name comes from Settings and it changes with the time of day. Try it and tell me 🖤\nThis app made by le Mohamed Alaa for the love of le 67 boii",
+  "versionCode": 21,
+  "versionName": "21.0",
+  "notes_ar": "بقى أقدر أبعتلك رسالة مني توصلك تنبيه وتلاقيها لما تفتح البرنامج، باسمك وبلغة البرنامج بتاعتك ✨ ومش هتحتاج ابديت جديد كل مرة عشان توصلك رسالة، أنا بغيرها من عندي وخلاص. خليك محدث على طول وقولي رأيك 🖤\nThis app made by le Mohamed Alaa for the love of le 67 boii",
+  "notes_en": "I can send you a message now — it reaches you as a notification and you'll find it when you open the app, with your name, in your app language ✨ And no new update needed each time for a message to reach you, I just change it from my side. Stay updated and tell me what you think 🖤\nThis app made by le Mohamed Alaa for the love of le 67 boii",
   "apk_b64_url": "https://raw.githubusercontent.com/Kafka505/Luma/main/Luma.apk.b64",
   "image_b64_url": "https://raw.githubusercontent.com/Kafka505/Luma/main/update-image.jpg.b64",
-  "sha256": "15a04da0c0139aada3dd6e7918562bf520d77cb14582f4a12696be44cd24d77e"
+  "sha256": "d75b58d6d234b4b5a11421d7c8fe570313517afbc5e950f40c04f50c97918539"
 }
