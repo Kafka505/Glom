@@ -131,6 +131,32 @@ public class AnnouncementReceiver extends BroadcastReceiver {
             if(cb!=null)cb.onResult(result);
         }).start();
     }
+    /** v22: fetch the latest announcement regardless of seen state
+     *  (Settings -> Messages from Mohamed). Never marks anything seen
+     *  and never notifies; the dialog dismiss path owns seen-marking. */
+    static void fetchLatest(final Context ctx,final Callback cb){
+        final Context c=ctx.getApplicationContext();
+        new Thread(()->{
+            JSONObject result=null;
+            try{
+                HttpURLConnection conn=(HttpURLConnection)
+                    new URL(URL+"?t="+System.currentTimeMillis()).openConnection();
+                conn.setConnectTimeout(12000); conn.setReadTimeout(20000);
+                conn.setRequestProperty("User-Agent","Glom-Announcements");
+                conn.setRequestProperty("Cache-Control","no-cache");
+                if(conn.getResponseCode()!=200)throw new IOException("HTTP "+conn.getResponseCode());
+                InputStream is=conn.getInputStream();
+                ByteArrayOutputStream bos=new ByteArrayOutputStream();
+                byte[] buf=new byte[8192]; int n;
+                while((n=is.read(buf))>0)bos.write(buf,0,n);
+                is.close(); conn.disconnect();
+                result=new JSONObject(new String(bos.toByteArray(),StandardCharsets.UTF_8));
+            }catch(Exception ignored){
+                result=pending(c);
+            }
+            if(cb!=null)cb.onResult(result);
+        }).start();
+    }
     static JSONObject pending(Context c){
         try{
             String p=prefs(c).getString("pending","");

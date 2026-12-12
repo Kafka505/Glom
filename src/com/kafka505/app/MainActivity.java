@@ -65,6 +65,7 @@ public class MainActivity extends Activity {
         web.setInitialScale(100);
         web.setWebViewClient(new WebViewClient(){
             @Override public void onPageFinished(WebView v,String url){
+                pageLoaded=true;
                 deliverOpenAdhkar(); deliverOpenAnnouncement();
             }
         });
@@ -108,8 +109,17 @@ public class MainActivity extends Activity {
         setContentView(web);
         if(b!=null) web.restoreState(b); else web.loadUrl("file:///android_asset/index.html");
     }
+    private boolean pageLoaded=false;
     @Override protected void onResume(){
         super.onResume();
+        // v22: reopening from recents does not reload the page, so the
+        // launch announcement check never re-ran and new messages were
+        // missed. Re-check on every resume once the page is up.
+        if(pageLoaded&&web!=null){
+            try{ web.evaluateJavascript(
+              "window.__resumeAnnouncementCheck&&window.__resumeAnnouncementCheck()",null);
+            }catch(Exception ignored){}
+        }
         if(pendingInstallFile!=null && pendingInstallFile.exists()
            && (Build.VERSION.SDK_INT<26 || getPackageManager().canRequestPackageInstalls())){
             File f=pendingInstallFile; pendingInstallFile=null;
@@ -197,7 +207,7 @@ public class MainActivity extends Activity {
     }
     private String installedVersionName(){
         try{ return getPackageManager().getPackageInfo(getPackageName(),0).versionName; }
-        catch(Exception e){ return "21.0"; }
+        catch(Exception e){ return "22.0"; }
     }
     private String httpGet(String url, boolean progress) throws Exception{
         HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();
@@ -578,6 +588,15 @@ public class MainActivity extends Activity {
                 runOnUiThread(()->{ try{
                     web.evaluateJavascript(
                       "window.__announcementResult&&window.__announcementResult("+payload+")",null);
+                }catch(Exception ignored){} });
+            });
+        }
+        @JavascriptInterface public void fetchLatestAnnouncement(){
+            AnnouncementReceiver.fetchLatest(MainActivity.this,o->{
+                final String payload=o==null?"null":JSONObject.quote(o.toString());
+                runOnUiThread(()->{ try{
+                    web.evaluateJavascript(
+                      "window.__latestAnnouncementResult&&window.__latestAnnouncementResult("+payload+")",null);
                 }catch(Exception ignored){} });
             });
         }

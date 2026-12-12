@@ -8,7 +8,7 @@ Liquid-glass study, schedule and homework-reminder Android app by
 Mohamed Alaa (Kafka505) — "This app made by le Mohamed Alaa for the
 love of le 67 boii". Native Java WebView shell (`src/`) + offline
 HTML/CSS/JS UI (`assets/index.html`). Package `com.kafka505.app`,
-current version 21.0 (versionCode 21), min SDK 24, target SDK 34.
+current version 22.0 (versionCode 22), min SDK 24, target SDK 34.
 Arabic/English, light/dark, three UI modes (Liquid Glass, Theme You,
 Space), profile picture, custom in-app date/time pickers, and no
 preloaded content — the user enters everything from scratch.
@@ -492,3 +492,18 @@ main. Users on 21.0+ get the notification within ~6 hours (or the
 dialog on next launch). Same `id` = never shown twice, so always
 bump the `id` for a new message. First announcement shipped with
 21.0: id `2026-12-12-glom20` (Mohamed's Glom 20 message, verbatim).
+
+
+## v22.0 — announcement delivery fix
+
+v21 only checked for announcements on a fresh page load, so a message
+sent while Glom sat open/in the background never appeared when Mohamed
+returned from recents. v22 re-checks on every app resume
+(`MainActivity.onResume` -> `__resumeAnnouncementCheck`, plus
+visibility/focus in JS, throttled), marks an announcement seen only
+after its dialog is actually shown and dismissed (button or backdrop
+tap; a notification alone never marks it seen), and adds a manual
+"Messages from Mohamed / رسايل من محمد" button in Settings -> Updates
+that fetches and shows the latest announcement anytime, even if
+already seen (`fetchLatestAnnouncement` bridge; never marks seen or
+notifies by itself).

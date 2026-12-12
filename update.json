@@ -1,9 +1,9 @@
 {
-  "versionCode": 21,
-  "versionName": "21.0",
-  "notes_ar": "بقى أقدر أبعتلك رسالة مني توصلك تنبيه وتلاقيها لما تفتح البرنامج، باسمك وبلغة البرنامج بتاعتك ✨ ومش هتحتاج ابديت جديد كل مرة عشان توصلك رسالة، أنا بغيرها من عندي وخلاص. خليك محدث على طول وقولي رأيك 🖤\nThis app made by le Mohamed Alaa for the love of le 67 boii",
-  "notes_en": "I can send you a message now — it reaches you as a notification and you'll find it when you open the app, with your name, in your app language ✨ And no new update needed each time for a message to reach you, I just change it from my side. Stay updated and tell me what you think 🖤\nThis app made by le Mohamed Alaa for the love of le 67 boii",
+  "versionCode": 22,
+  "versionName": "22.0",
+  "notes_ar": "صلحت الرسايل يا جماعة ✨ كانت ممكن متوصلكش لو البرنامج كان مفتوح أصلاً، دلوقتي أول ما ترجع للبرنامج هتلاقي رسالتي قدامك باسمك. ولو عايز تشوف آخر رسالة في أي وقت هتلاقيها في الإعدادات: رسايل من محمد 💌 حدث وقولي وصلتك ولا لا 🖤\nThis app made by le Mohamed Alaa for the love of le 67 boii",
+  "notes_en": "Fixed the messages ✨ they could miss you if the app was already open, now the second you're back in Glom you'll find my message waiting with your name on it. And my latest message lives in Settings anytime: Messages from Mohamed 💌 Update and tell me if it reached you 🖤\nThis app made by le Mohamed Alaa for the love of le 67 boii",
   "apk_b64_url": "https://raw.githubusercontent.com/Kafka505/Luma/main/Luma.apk.b64",
   "image_b64_url": "https://raw.githubusercontent.com/Kafka505/Luma/main/update-image.jpg.b64",
-  "sha256": "d75b58d6d234b4b5a11421d7c8fe570313517afbc5e950f40c04f50c97918539"
+  "sha256": "9383e8b451feccd343e3773e47157da90f6a9dfaee74430064b21c85eb7ecba5"
 }
