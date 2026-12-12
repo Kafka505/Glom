@@ -8,7 +8,7 @@ Liquid-glass study, schedule and homework-reminder Android app by
 Mohamed Alaa (Kafka505) — "This app made by le Mohamed Alaa for the
 love of le 67 boii". Native Java WebView shell (`src/`) + offline
 HTML/CSS/JS UI (`assets/index.html`). Package `com.kafka505.app`,
-current version 18.0 (versionCode 18), min SDK 24, target SDK 34.
+current version 19.0 (versionCode 19), min SDK 24, target SDK 34.
 Arabic/English, light/dark, three UI modes (Liquid Glass, Theme You,
 Space), profile picture, custom in-app date/time pickers, and no
 preloaded content — the user enters everything from scratch.
@@ -404,6 +404,40 @@ v16 data protections and v17 bug fixes untouched.
 16. Animated greeting on Home: time-of-day greeting, name assembles
     letter by letter (word by word for Arabic so joining stays
     intact), plays once per session.
+
+Update message: same four-photo orbit, Mohamed's casual first-person
+voice (Arabic + English), signature line in What's-new.
+
+## v19.0 — performance pass (dock lag + heavy Settings)
+
+Mohamed sent a screen recording: dragging/scrubbing the dock hung, and
+Settings scrolled with difficulty; card glow was fine on Home but heavy
+in Settings. Root causes + fixes (Home stays lively):
+
+- `render()` rebuilt **all five pages** on every navigation (Settings
+  alone is a huge template), so each dock-scrub tab crossing paid for
+  every page; stale hidden pages also ghosted through transitions.
+  Now only the active page renders and inactive pages are emptied.
+- Card shine/ripple/long-press lift are **Home only** (Mohamed's
+  instruction); colored glow shadows scoped to Home; Settings cards
+  get plain shadows, no glass-sheen layer, and
+  `content-visibility:auto` so offscreen cards skip rendering.
+- Dock scrub + magnetic: geometry (button centers/widths) cached on
+  press, pointermove coalesced through rAF, transform-only; the SVG
+  `transition:transform` that fought the magnet is gone; dock/pill
+  backdrop blur reduced. Live section switching kept, but page/stagger
+  entrance animations are disabled while scrubbing.
+- Transitions: killed the double page animation (`pageIn` + morph),
+  stagger only on section entry (not every render/scroll), count-ups
+  only on entry, scroll position resets before render.
+- Focus pill: content bottom padding grows while the pill is shown
+  (`body.pill-on`), so buttons (Export backup, Add homework, schedule
+  rows) always scroll clear of it; pill blur reduced.
+- Background: breathing/blobs/liquid bars/badge shine pause while
+  scrolling and in Settings; parallax is mouse-pointer/tilt only and
+  pauses while scrolling/scrubbing; Space starfield capped at 30fps,
+  DPR 1.25, 80 stars, no `shadowBlur` (wide faint stroke instead),
+  skips redraws while scrolling. Blanket `will-change` removed.
 
 Update message: same four-photo orbit, Mohamed's casual first-person
 voice (Arabic + English), signature line in What's-new.

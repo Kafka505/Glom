@@ -616,6 +616,50 @@ body[data-uimode=space] #focusPill .fpDot{background:#fff;box-shadow:0 0 12px #f
 .particle.starP{clip-path:polygon(50% 0,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%);border-radius:0}
 @media (prefers-reduced-motion:reduce){.bg::after,.bar i::after,.barFill::after,.uprog i::after,.heroGreet.play .hgL,#focusPill .fpDot{animation:none}.bg{transform:none}}
 body[data-effects=off] .bg{transform:none}
+
+/* ===== v19: performance pass (Mohamed's video: dock lag, heavy Settings) =====
+   Glow/shine/ripple/lift live on Home only; Settings is deliberately cheap:
+   no colored shadows, no glass sheen layer, offscreen cards skipped.
+   Blanket will-change removed (it kept dozens of layers alive). */
+.stagger>*,.dashCard,#nav button,#nav button svg,#nav button span,.bg,.hwItem{will-change:auto}
+.hwItem.swiping{will-change:transform}
+.page.on{animation:none}
+.page.pageAnim{animation:pageMorph .34s cubic-bezier(.22,1.15,.36,1) both;will-change:transform,opacity}
+@keyframes pageMorph{from{opacity:0;transform:translateX(calc(var(--dir,1)*30px)) translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+.stagger>*{animation:none}
+.page.pageAnim .stagger>*{animation:cardMorph .4s cubic-bezier(.34,1.3,.4,1) both}
+.page.pageAnim .stagger>*:nth-child(1){animation-delay:0s}
+.page.pageAnim .stagger>*:nth-child(2){animation-delay:.04s}
+.page.pageAnim .stagger>*:nth-child(3){animation-delay:.08s}
+.page.pageAnim .stagger>*:nth-child(4){animation-delay:.12s}
+.page.pageAnim .stagger>*:nth-child(n+5){animation-delay:.16s}
+body.scrubbing .page.pageAnim,body.scrubbing .page.pageAnim .stagger>*{animation:none}
+main{perspective:none}
+/* colored glow shadows: Home only */
+.card{box-shadow:var(--shadow),inset 0 1px 0 var(--sheen)}
+#page-home .card{box-shadow:var(--shadow),0 20px 42px color-mix(in srgb,var(--sc,var(--accent)) 15%,transparent),inset 0 1px 0 var(--sheen)}
+body[data-uimode=space] .card{box-shadow:0 14px 32px rgba(0,0,0,.55),inset 0 1px 0 var(--sheen)}
+body[data-uimode=space] #page-home .card,body[data-uimode=space] .dashCard{box-shadow:0 18px 40px rgba(0,0,0,.65),0 16px 36px color-mix(in srgb,var(--sc,#fff) 10%,transparent),inset 0 1px 0 var(--sheen)}
+.hwItem{box-shadow:0 6px 16px color-mix(in srgb,var(--sc,var(--accent)) 10%,transparent),inset 0 1px 0 var(--sheen)}
+/* Settings: cheap cards, skip offscreen work while scrolling */
+#page-settings .stagger>*{content-visibility:auto;contain-intrinsic-size:auto 320px}
+#page-settings .card{box-shadow:0 8px 20px rgba(0,0,0,.26),inset 0 1px 0 var(--sheen)}
+#page-settings .glass::before{display:none}
+body[data-uimode=space] #page-settings .card{box-shadow:0 8px 20px rgba(0,0,0,.5),inset 0 1px 0 var(--sheen)}
+/* dock + pill: lighter backdrop blur over scrolling content */
+#nav{-webkit-backdrop-filter:blur(10px) saturate(140%);backdrop-filter:blur(10px) saturate(140%)}
+body[data-uimode=you] #nav{-webkit-backdrop-filter:none;backdrop-filter:none}
+#nav button svg{transition:none}
+#focusPill{background:color-mix(in srgb,var(--bg) 84%,var(--glass2));-webkit-backdrop-filter:blur(8px) saturate(140%);backdrop-filter:blur(8px) saturate(140%)}
+body[data-uimode=space] #focusPill{background:rgba(16,16,22,.92)}
+/* content can always scroll clear of dock + focus pill */
+main{padding-bottom:calc(148px + env(safe-area-inset-bottom))}
+body.pill-on main{padding-bottom:calc(204px + env(safe-area-inset-bottom))}
+/* background + decorative loops pause while scrolling / in Settings */
+body.scrolling .bg::after,body.scrolling .blob,body.scrolling .bar i::after,body.scrolling .barFill::after,
+body.scrolling .bar i::before,body.scrolling .barFill::before,body.scrolling .badgeCard.unlocked::after,
+body.scrolling .badgeCard.unlocked .bic,body[data-tab=settings] .bg::after,body[data-tab=settings] .blob{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.page.pageAnim,.page.pageAnim .stagger>*{animation:none}}
 </style></head><body data-theme="dark" data-effects="full" data-bgstyle="aurora" data-uimode="glass">
 <div class="bg" aria-hidden="true"><canvas id="spaceCanvas"></canvas><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="grain"></div></div>
 <div id="app">
@@ -676,7 +720,7 @@ ar:{home:"الرئيسية",schedule:"الجدول",homework:"الواجبات",
  confirmReset:"متأكد؟ كل الجدول والواجبات والإعدادات هتتمسح وتبدأ من الصفر.",confirmDel:"تحذف ده؟",saved:"اتحفظ",deleted:"اتحذف",imported:"تم الاستيراد",badFile:"الملف ده مش نسخة Glom صحيحة",
  focusDone:"خلصت جلسة التركيز، خد راحة",breakDone:"خلصت الراحة، يلا نذاكر",remindTitle:"تذكير واجب",at:"الساعة",
  getStarted:"ابدأ من هنا",getStartedSub:"البرنامج فاضي تماماً ومستنيك. ضيف جدولك وواجباتك، وكل حاجة هتتحفظ على موبايلك.",addHwCta:"ضيف واجب",addSchedCta:"ضيف حصة",
- appearance:"الشكل",personal:"بياناتك",dataSec:"البيانات",version:"Glom 18.0 — بياناتك على موبايلك بس، أنا مش بشوفها أصلاً.",updates:"التحديثات",curVersion:"الإصدار الحالي",checkUpd:"التحقق من وجود تحديث",autoUpd:"فحص التحديثات تلقائياً",on:"شغال",off:"مقفول",checking:"بشوف لو في ابديت…",upToDate:"انت على آخر نسخة خلاص 🖤",updErr:"النت مش راضي يوصل، جرب تاني كده",updAvail:"يوه، ابديت جديد 🖤",updNow:"يلا حدّث",later:"بعدين",downloading:"بينزل اهو…",installing:"دوس Install وخلاص",needPerm:"اسمح لـ Glom يثبت التطبيقات من الإعدادات وارجع، هيكمل لوحده",updShaErr:"الملف اللي نزل مش سليم، وقفت الابديت",about:"عن Glom",devBy:"تطوير Kafka505",aboutDesc:"عملت Glom عشان جدولك وواجباتك ومؤقت تركيزك يبقوا في حتة واحدة هادية، من غير حسابات ولا زحمة. ظبطه على مزاجك وخلاص.",privacyNote:"بياناتك على موبايلك بس، أنا مش بشوفها ولا بتتبعت لحد. النت هنا بس عشان أشوف لو في ابديت جديد.",whatsNew:"إيه الجديد؟",changelog:"سجل الإصدارات",build:"رقم البناء",sourceCode:"الكود على GitHub",needTitle:"اكتب عنوان ومعاد تسليم",needSubject:"اكتب اسم المادة",greatJob:"برافو، خلصته",uiMode:"شكل الواجهة",modeGlass:"Liquid Glass",modeYou:"Theme You",modeSpace:"Space",profile:"صورتك الشخصية",changePhoto:"غيّر الصورة",removePhoto:"شيل الصورة",addPhoto:"حط صورة شخصية",photoHint:"الصورة بتفضل على موبايلك بس",pickDate:"اختار اليوم",pickTime:"اختار الوقت",confirm:"تمام",am:"صباحاً",pm:"مساءً",hour:"الساعة",minute:"الدقيقة",whatsNew6:"يوه، بقى اسمه Glom 🖤",wnBtn:"يلا بينا",wn1:"غيرت الاسم وبقى Glom، والأيقونة بقت حرف G أصغر وأنضف",wn2:"الدوك بقى مكتوب تحت كل حتة اسمها على طول، مش اللي انت فيها بس",wn3:"والأربع صور دول بقوا يلفوا حوالين بعض كده، شكله عجبني",wn4:"جرب وقولي، لو حاجة مش على مزاجك قولي وأنا أظبطها"},
+ appearance:"الشكل",personal:"بياناتك",dataSec:"البيانات",version:"Glom 19.0 — بياناتك على موبايلك بس، أنا مش بشوفها أصلاً.",updates:"التحديثات",curVersion:"الإصدار الحالي",checkUpd:"التحقق من وجود تحديث",autoUpd:"فحص التحديثات تلقائياً",on:"شغال",off:"مقفول",checking:"بشوف لو في ابديت…",upToDate:"انت على آخر نسخة خلاص 🖤",updErr:"النت مش راضي يوصل، جرب تاني كده",updAvail:"يوه، ابديت جديد 🖤",updNow:"يلا حدّث",later:"بعدين",downloading:"بينزل اهو…",installing:"دوس Install وخلاص",needPerm:"اسمح لـ Glom يثبت التطبيقات من الإعدادات وارجع، هيكمل لوحده",updShaErr:"الملف اللي نزل مش سليم، وقفت الابديت",about:"عن Glom",devBy:"تطوير Kafka505",aboutDesc:"عملت Glom عشان جدولك وواجباتك ومؤقت تركيزك يبقوا في حتة واحدة هادية، من غير حسابات ولا زحمة. ظبطه على مزاجك وخلاص.",privacyNote:"بياناتك على موبايلك بس، أنا مش بشوفها ولا بتتبعت لحد. النت هنا بس عشان أشوف لو في ابديت جديد.",whatsNew:"إيه الجديد؟",changelog:"سجل الإصدارات",build:"رقم البناء",sourceCode:"الكود على GitHub",needTitle:"اكتب عنوان ومعاد تسليم",needSubject:"اكتب اسم المادة",greatJob:"برافو، خلصته",uiMode:"شكل الواجهة",modeGlass:"Liquid Glass",modeYou:"Theme You",modeSpace:"Space",profile:"صورتك الشخصية",changePhoto:"غيّر الصورة",removePhoto:"شيل الصورة",addPhoto:"حط صورة شخصية",photoHint:"الصورة بتفضل على موبايلك بس",pickDate:"اختار اليوم",pickTime:"اختار الوقت",confirm:"تمام",am:"صباحاً",pm:"مساءً",hour:"الساعة",minute:"الدقيقة",whatsNew6:"يوه، بقى اسمه Glom 🖤",wnBtn:"يلا بينا",wn1:"غيرت الاسم وبقى Glom، والأيقونة بقت حرف G أصغر وأنضف",wn2:"الدوك بقى مكتوب تحت كل حتة اسمها على طول، مش اللي انت فيها بس",wn3:"والأربع صور دول بقوا يلفوا حوالين بعض كده، شكله عجبني",wn4:"جرب وقولي، لو حاجة مش على مزاجك قولي وأنا أظبطها"},
 en:{home:"Home",schedule:"Schedule",homework:"Homework",timer:"Timer",settings:"Settings",
  hello:"Welcome",welcome:"Welcome to Glom",welcomeSub:"Your study app, entirely your way. Start from scratch and add everything yourself.",yourName:"Your name (optional)",namePh:"Type your name",startNow:"Get started",chooseLang:"Language",chooseTheme:"Appearance",
  today:"Today's study",noToday:"No classes scheduled today",noTodaySub:"Once you add your schedule, today's classes will appear here.",addClass:"Add a class",upcoming:"Upcoming homework",progress:"Homework progress",done:"done",of:"of",
@@ -692,7 +736,7 @@ en:{home:"Home",schedule:"Schedule",homework:"Homework",timer:"Timer",settings:"
  confirmReset:"Are you sure? Schedule, homework and settings will be erased and you'll start from scratch.",confirmDel:"Delete this?",saved:"Saved",deleted:"Deleted",imported:"Imported",badFile:"That file is not a valid Glom backup",
  focusDone:"Focus session done — take a break",breakDone:"Break over — back to studying",remindTitle:"Homework reminder",at:"at",
  getStarted:"Start here",getStartedSub:"The app is completely empty and waiting for you. Add your schedule and homework; everything stays on your phone.",addHwCta:"Add homework",addSchedCta:"Add a class",
- appearance:"Appearance",personal:"Personal",dataSec:"Data",version:"Glom 18.0 — your stuff stays on your phone, I never see it.",updates:"Updates",curVersion:"Current version",checkUpd:"Check for updates",autoUpd:"Check for updates automatically",on:"On",off:"Off",checking:"Checking if there's an update…",upToDate:"You're on the latest one already 🖤",updErr:"No internet, try again in a bit",updAvail:"Yo, new update 🖤",updNow:"Update it",later:"Later",downloading:"Downloading it now…",installing:"Tap Install and you're done",needPerm:"Let Glom install apps in Settings, come back, it'll carry on by itself",updShaErr:"That download wasn't right, so I stopped the update",about:"About Glom",devBy:"Developed by Kafka505",aboutDesc:"I made Glom so your schedule, homework and focus timer live in one quiet place. No accounts, no clutter — set it up your way and that's it.",privacyNote:"Your stuff stays on your phone. I don't see it and it isn't sent anywhere. Internet here is only for checking if I dropped a new update.",whatsNew:"What's new",changelog:"Changelog",build:"Build",sourceCode:"Source on GitHub",needTitle:"Add a title and a due date",needSubject:"Add a subject name",greatJob:"Nice, done",uiMode:"Interface style",modeGlass:"Liquid Glass",modeYou:"Theme You",modeSpace:"Space",profile:"Profile picture",changePhoto:"Change photo",removePhoto:"Remove photo",addPhoto:"Add a profile photo",photoHint:"Your photo stays on your phone only",pickDate:"Pick a day",pickTime:"Pick a time",confirm:"Done",am:"AM",pm:"PM",hour:"Hour",minute:"Minute",whatsNew6:"Yo, it's Glom now 🖤",wnBtn:"Let's go",wn1:"Renamed it to Glom, and the icon is a smaller, cleaner G now",wn2:"Every dock tab has its name under it all the time, not just the one you're on",wn3:"And these four photos orbit each other now, I like how it looks",wn4:"Try it and tell me, if something's off just say so"}
+ appearance:"Appearance",personal:"Personal",dataSec:"Data",version:"Glom 19.0 — your stuff stays on your phone, I never see it.",updates:"Updates",curVersion:"Current version",checkUpd:"Check for updates",autoUpd:"Check for updates automatically",on:"On",off:"Off",checking:"Checking if there's an update…",upToDate:"You're on the latest one already 🖤",updErr:"No internet, try again in a bit",updAvail:"Yo, new update 🖤",updNow:"Update it",later:"Later",downloading:"Downloading it now…",installing:"Tap Install and you're done",needPerm:"Let Glom install apps in Settings, come back, it'll carry on by itself",updShaErr:"That download wasn't right, so I stopped the update",about:"About Glom",devBy:"Developed by Kafka505",aboutDesc:"I made Glom so your schedule, homework and focus timer live in one quiet place. No accounts, no clutter — set it up your way and that's it.",privacyNote:"Your stuff stays on your phone. I don't see it and it isn't sent anywhere. Internet here is only for checking if I dropped a new update.",whatsNew:"What's new",changelog:"Changelog",build:"Build",sourceCode:"Source on GitHub",needTitle:"Add a title and a due date",needSubject:"Add a subject name",greatJob:"Nice, done",uiMode:"Interface style",modeGlass:"Liquid Glass",modeYou:"Theme You",modeSpace:"Space",profile:"Profile picture",changePhoto:"Change photo",removePhoto:"Remove photo",addPhoto:"Add a profile photo",photoHint:"Your photo stays on your phone only",pickDate:"Pick a day",pickTime:"Pick a time",confirm:"Done",am:"AM",pm:"PM",hour:"Hour",minute:"Minute",whatsNew6:"Yo, it's Glom now 🖤",wnBtn:"Let's go",wn1:"Renamed it to Glom, and the icon is a smaller, cleaner G now",wn2:"Every dock tab has its name under it all the time, not just the one you're on",wn3:"And these four photos orbit each other now, I like how it looks",wn4:"Try it and tell me, if something's off just say so"}
 };
 /* ---- state: v2 starts completely empty; v1 data is wiped on first launch ---- */
 function defaults(){return{dataVersion:2,onboarded:false,
@@ -917,36 +961,51 @@ if(window.visualViewport)visualViewport.addEventListener("resize",()=>requestAni
 (function initDockScrub(){
  const nav=$("#nav");if(!nav)return;
  let timer=null,pid=null,sx=0,sy=0,suppressClick=false;
+ /* v19: geometry cached on press; pointermove only records x and the
+    pill moves once per frame — no layout reads per move, no fighting
+    with the magnetic transform. Live section switch kept. */
+ let geo=null,scrubRaf=0,pendingX=null;
+ function cacheGeo(){
+  const nr=nav.getBoundingClientRect();
+  geo={left:nr.left,width:nr.width,btns:[...nav.querySelectorAll("button")].map(b=>{
+   const r=b.getBoundingClientRect();
+   return{tab:b.dataset.tab,center:r.left+r.width/2,w:b.offsetWidth};
+  })};
+ }
  function tabAt(x){
   let best=null,bd=1e9;
-  nav.querySelectorAll("button").forEach(b=>{
-   const r=b.getBoundingClientRect(),c=r.left+r.width/2,d=Math.abs(x-c);
-   if(d<bd){bd=d;best=b}
-  });
+  for(const b of geo.btns){const d=Math.abs(x-b.center);if(d<bd){bd=d;best=b}}
   return best;
  }
+ function placePill(x,b){
+  const pill=$("#navPill");if(!pill||!b)return;
+  pill.style.width=b.w+"px";
+  pill.style.transform="translate3d("+Math.min(Math.max(x-geo.left-b.w/2,6),geo.width-b.w-6)+"px,0,0)";
+ }
  function scrubTo(x){
-  const pill=$("#navPill"),nr=nav.getBoundingClientRect(),b=tabAt(x);
-  if(!pill||!b)return;
-  const w=b.offsetWidth;
-  pill.style.width=w+"px";
-  pill.style.transform="translate3d("+Math.min(Math.max(x-nr.left-w/2,6),nr.width-w-6)+"px,0,0)";
-  if(b.dataset.tab!==tab){
+  if(!geo)cacheGeo();
+  const b=tabAt(x);if(!b)return;
+  placePill(x,b);
+  if(b.tab!==tab){
    if(navigator.vibrate)try{navigator.vibrate(12)}catch(_){}
-   go(b.dataset.tab);
-   /* go() re-renders nav buttons; keep the pill under the finger */
-   const p2=$("#navPill"),b2=tabAt(x);
-   if(p2&&b2){const w2=b2.offsetWidth;p2.style.width=w2+"px";
-    p2.style.transform="translate3d("+Math.min(Math.max(x-nr.left-w2/2,6),nr.width-w2-6)+"px,0,0)"}
+   go(b.tab);
+   /* go() re-renders nav buttons (same geometry); keep pill under finger */
+   placePill(x,b);
   }
+ }
+ function queueScrub(x){
+  pendingX=x;
+  if(scrubRaf)return;
+  scrubRaf=requestAnimationFrame(()=>{scrubRaf=0;if(pendingX!==null&&dockScrubbing)scrubTo(pendingX)});
  }
  nav.addEventListener("pointerdown",e=>{
   if(e.button!==undefined&&e.button!==0)return;
   pid=e.pointerId;sx=e.clientX;sy=e.clientY;
+  cacheGeo();
   clearTimeout(timer);
   timer=setTimeout(()=>{
    dockScrubbing=true;suppressClick=true;
-   nav.classList.add("scrubbing");
+   nav.classList.add("scrubbing");document.body.classList.add("scrubbing");
    try{nav.setPointerCapture(pid)}catch(_){}
    if(navigator.vibrate)try{navigator.vibrate(30)}catch(_){}
    scrubTo(sx);
@@ -959,12 +1018,13 @@ if(window.visualViewport)visualViewport.addEventListener("resize",()=>requestAni
    return;
   }
   e.preventDefault();
-  scrubTo(e.clientX);
- });
+  queueScrub(e.clientX);
+ },{passive:false});
  function endScrub(){
   clearTimeout(timer);
   if(!dockScrubbing){pid=null;return}
-  dockScrubbing=false;nav.classList.remove("scrubbing");pid=null;
+  dockScrubbing=false;nav.classList.remove("scrubbing");document.body.classList.remove("scrubbing");pid=null;
+  if(scrubRaf)cancelAnimationFrame(scrubRaf);scrubRaf=0;pendingX=null;
   requestAnimationFrame(movePill);
   setTimeout(()=>{suppressClick=false},90);
  }
@@ -975,7 +1035,7 @@ if(window.visualViewport)visualViewport.addEventListener("resize",()=>requestAni
  },true);
  nav.addEventListener("contextmenu",e=>e.preventDefault());
 })();
-function go(k){const sc=$("main");if(k==="home"){featureView=null;hubView=null}if(tab===k&&k!=="home"){sc.scrollTo({top:0,behavior:"smooth"});return}const oi=TABS.indexOf(tab),ni=TABS.indexOf(k);pageTransition((ni>=oi?1:-1)*(DB.settings.lang==="ar"?-1:1));tab=k;render();sc.scrollTop=0}
+function go(k){const sc=$("main");if(k==="home"){featureView=null;hubView=null}if(tab===k&&k!=="home"){sc.scrollTo({top:0,behavior:"smooth"});return}const oi=TABS.indexOf(tab),ni=TABS.indexOf(k);pageTransition((ni>=oi?1:-1)*(DB.settings.lang==="ar"?-1:1));tab=k;sc.scrollTop=0;render()}
 function emptyState(icon,title,sub,ctaLabel,ctaFn){
  return `<div class="empty"><div class="orb glass">${icon}</div><h3>${title}</h3><p>${sub}</p>${ctaLabel?`<button class="btn" onclick="${ctaFn}">${ctaLabel}</button>`:""}</div>`;
 }
@@ -1214,7 +1274,7 @@ document.addEventListener("visibilitychange",()=>{
 
 /* ---- in-app updates (GitHub) ---- */
 let updState={msg:"",busy:false,info:null};
-function appVer(){try{if(window.Android&&Android.appVersion)return Android.appVersion()}catch(e){}return "18.0"}
+function appVer(){try{if(window.Android&&Android.appVersion)return Android.appVersion()}catch(e){}return "19.0"}
 function setUpdMsg(m){updState.msg=m;const e=$("#updStatus");if(e)e.textContent=m}
 function openRepo(){const u='https://github.com/Kafka505/Luma';if(window.Android&&Android.openUrl)try{Android.openUrl(u);return}catch(e){}window.open(u,'_blank')}
 function checkUpdates(manual){
@@ -1261,6 +1321,8 @@ window.__updateResult=function(txt){
 
 /* ---- changelog (human notes, newest first) ---- */
 const CHANGELOG=[
+ {v:"19.0",ar:["خليته أخف وأسرع بكتير، الدوك مبقاش يهنج وانت بتتحرك بيه بين الأقسام","الإعدادات بقت تنزل بسلاسة من غير تقطيع، ونور الكروت خليته في الرئيسية بس","صلحت تداخل الشاشات والنصوص وانت بتتنقل بين الأقسام","حبة التايمر مبقتش تغطي الزرارير، وتقدر تنزل بالمحتوى لحد آخره"],
+       en:["Made it way lighter and faster — the dock doesn't hang anymore while you slide across it","Settings scrolls smoothly now, and the card glow lives on Home only","Fixed screens and text overlapping while switching sections","The timer pill doesn't cover buttons anymore, and content scrolls clear of it"]},
  {v:"18.0",ar:["عملت glow-up للشكل كله، البرنامج بقى حي أكتر بكتير","الدوك بقى مغناطيسي: الأيقونة اللي تقرب منها تكبر وتتشد لصباعك، والأيقونات نفسها بتتحرك لما تدوس عليها","الكروت بتلمع تحت صباعك، وضغطة عليها تعمل موجة بلون المادة، وظل كل كارد بقى بلون مادته","اسحب الواجب يمين يخلص، وشمال يتمسح (هسألك الأول عشان متضيعش حاجة بالغلط)، ودوس مطول على أي كارد هيطفو فوق الصفحة","التايمر بقى ليه حبة عايمة تتابعه بيها وانت في أي قسم، ودوس عليها ترجعله","الخلفية بتتنفس ألوانها بهدوء وبتتحرك مع ميل الموبايل، وفي Space النجوم بتلمع أكتر وشهاب كبير يعدي كل شوية","الأرقام بتعد قدامك، وأشرطة التقدم بقى جواها سائل بيتحرك، والاحتفال بقى أكبر لما تفتح إنجاز أو تخلص واجبات اليوم","واسمك بيظهر في الرئيسية بحروف بتتجمع، والتحية بتتغير حسب الوقت"],
        en:["Gave the whole look a glow-up, it feels way more alive now","The dock is magnetic: the icon near your finger grows and pulls toward it, and the icons themselves move when you tap them","Cards shine under your finger, a press sends a wave in the subject color, and every card's shadow is tinted by its subject","Swipe homework right to finish it, left to delete it (I'll ask first so nothing gets lost by accident), and long-press any card to lift it above the page","The timer has a floating pill now so you can follow it from any section — tap it to jump back","The background breathes its colors slowly and moves with your phone's tilt, and in Space the stars twinkle brighter with a big shooting star now and then","Numbers count up in front of you, progress bars have liquid moving inside them, and celebrations got bigger for achievements and finishing today's homework","And your name assembles letter by letter on Home, with a greeting that changes with the time of day"]},
  {v:"17.0",ar:["🪲Squashed sum bugs"],
@@ -1425,7 +1487,7 @@ function restoreSnapshot(name){
  }catch(e){toast(t().badFile)}
 }
 function resetAll(){if(confirm(t().confirmReset)){
- const lang=DB.settings.lang;DB=defaults();DB.settings.lang=lang;DB.onboarded=true;DB_VALID=true;DB.lastSeenVersion="18.0";DB.settings.account.createdAt=Date.now();
+ const lang=DB.settings.lang;DB=defaults();DB.settings.lang=lang;DB.onboarded=true;DB_VALID=true;DB.lastSeenVersion="19.0";DB.settings.account.createdAt=Date.now();
  clearInterval(timer.int);timer={mode:"focus",left:null,running:false,int:null,endAt:0,total:0,subject:"",logged:false};try{if(window.Android&&Android.cancelTimerAlarm)Android.cancelTimerAlarm()}catch(e){}
  save();tab="home";render();toast(t().saved)}}
 /* ---- confetti burst ---- */
@@ -1606,7 +1668,7 @@ function showWelcome(){
 function welcomeLang(l){DB.settings.lang=l;save();render();showWelcome()}
 function finishWelcome(){
  const n=$("#w-name");if(n)DB.settings.name=n.value.trim();
- DB.onboarded=true;DB_VALID=true;DB.lastSeenVersion="18.0";if(!DB.settings.account.createdAt)DB.settings.account.createdAt=Date.now();save();closeSheet();render();
+ DB.onboarded=true;DB_VALID=true;DB.lastSeenVersion="19.0";if(!DB.settings.account.createdAt)DB.settings.account.createdAt=Date.now();save();closeSheet();render();
  if(DB.settings.autoUpdate!==false)setTimeout(()=>checkUpdates(false),900);
 }
 
@@ -1651,16 +1713,19 @@ function startSpace(){
  if(!on){if(spaceRAF)cancelAnimationFrame(spaceRAF);spaceRAF=null;return}
  if(spaceRAF)return;
  const ctx=cv.getContext("2d");
- function size(){const dpr=Math.min(1.5,window.devicePixelRatio||1);
+ function size(){const dpr=Math.min(1.25,window.devicePixelRatio||1);
   cv.width=Math.floor(innerWidth*dpr);cv.height=Math.floor(innerHeight*dpr);
-  stars=Array.from({length:110},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:(Math.random()*1.3+.4)*dpr,a:Math.random()*.7+.25,tw:Math.random()*6.28}));}
+  stars=Array.from({length:80},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:(Math.random()*1.3+.4)*dpr,a:Math.random()*.7+.25,tw:Math.random()*6.28}));}
  size();
  let lastSpawn=-4000;
  function frame(ts){
   spaceRAF=requestAnimationFrame(frame);
-  const dt=Math.min(50,ts-spaceLast||16.7);spaceLast=ts; /* v14: every rAF — full display refresh rate */
+  /* v19: twinkle is slow — 30fps is plenty and halves canvas cost;
+     while scrolling, keep the last frame instead of redrawing. */
+  if(ts-spaceLast<33||document.body.classList.contains("scrolling"))return;
+  const dt=Math.min(66,ts-spaceLast||33);spaceLast=ts;
   if(DB.settings.uiMode!=="space"||document.hidden){cancelAnimationFrame(spaceRAF);spaceRAF=null;return}
-  const W=cv.width,H=cv.height,dpr=Math.min(1.5,window.devicePixelRatio||1);
+  const W=cv.width,H=cv.height,dpr=Math.min(1.25,window.devicePixelRatio||1);
   ctx.clearRect(0,0,W,H);
   for(const s of stars){s.tw+=dt*.0022;const a=s.a*(.5+.5*Math.sin(s.tw));
    ctx.globalAlpha=Math.max(.06,a);ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.29);ctx.fill();
@@ -1681,9 +1746,11 @@ function startSpace(){
    g.addColorStop(0,`rgba(255,255,255,${.95*Math.max(0,m.life)})`);
    g.addColorStop(1,"rgba(255,255,255,0)");
    ctx.strokeStyle=g;ctx.lineWidth=(m.big?3.2:2)*dpr;ctx.lineCap="round";
-   ctx.shadowColor="rgba(255,255,255,.85)";ctx.shadowBlur=12*dpr;
+   /* v19: no shadowBlur (very expensive); a wide faint pass = same glow */
+   ctx.globalAlpha=.28;ctx.lineWidth=(m.big?7:4.5)*dpr;
    ctx.beginPath();ctx.moveTo(m.x,m.y);ctx.lineTo(tx,ty);ctx.stroke();
-   ctx.shadowBlur=0;
+   ctx.globalAlpha=1;ctx.lineWidth=(m.big?3.2:2)*dpr;
+   ctx.beginPath();ctx.moveTo(m.x,m.y);ctx.lineTo(tx,ty);ctx.stroke();
    ctx.fillStyle=`rgba(255,255,255,${Math.max(0,m.life)})`;
    ctx.beginPath();ctx.arc(m.x,m.y,(m.big?3.4:2.2)*dpr,0,6.29);ctx.fill();
   }
@@ -1796,11 +1863,11 @@ function orbitHTML(){
 }
 function showWhatsNew6(){
  const ar=DB.settings.lang==="ar";
- const items=ar?["عملت glow-up للشكل كله ✨ الدوك بقى مغناطيسي والأيقونات بتتحرك لما تدوس عليها","الكروت بتلمع تحت صباعك وظلها بلون المادة، واسحب الواجب يمين يخلص وشمال يتمسح","التايمر بقى ليه حبة عايمة تتابعه وانت في أي قسم","الخلفية بتتنفس وبتتحرك مع ميل الموبايل، ونجوم Space بتلمع أكتر","الأرقام بتعد، والاحتفال بقى أكبر، واسمك بيظهر بحروف بتتجمع في الرئيسية","جرب وقولي رأيك 🖤"]
-  :["Gave the whole look a glow-up ✨ the dock is magnetic now and the icons move when you tap them","Cards shine under your finger with subject-colored shadows, and you can swipe homework right to finish it, left to delete it","The timer has a floating pill so you can follow it from any section","The background breathes and moves with your phone's tilt, and Space stars twinkle brighter","Numbers count up, celebrations got bigger, and your name assembles on Home","Try it and tell me what you think 🖤"];
+ const items=ar?["خليته أخف وأسرع بكتير ⚡","الدوك مبقاش يهنج وانت بتتحرك بيه بين الأقسام","الإعدادات بقت تنزل بسلاسة، ونور الكروت في الرئيسية بس زي ما طلبت","صلحت تداخل الشاشات وانت بتتنقل، وحبة التايمر مبقتش تغطي الزرارير","جرب وقولي 🖤"]
+  :["Made it way lighter and faster ⚡","The dock doesn\'t hang anymore while you slide across it","Settings scrolls smoothly, and the card glow is on Home only, like you asked","Fixed screens overlapping while switching, and the timer pill doesn\'t cover buttons anymore","Try it and tell me 🖤"];
  openSheet(`${orbitHTML()}
-  <h2 style="margin:18px 0 2px;text-align:center">${ar?"يوه، glow-up جديد ✨":"Yo, new glow-up ✨"}</h2>
-  <p class="muted" style="text-align:center;margin:0">Glom 18.0</p>
+  <h2 style="margin:18px 0 2px;text-align:center">${ar?"يوه، بقى أخف وأسرع ⚡":"Yo, lighter and faster now ⚡"}</h2>
+  <p class="muted" style="text-align:center;margin:0">Glom 19.0</p>
   <ul style="margin:14px 0 0;padding-inline-start:22px;line-height:1.85;color:var(--muted)">
    ${items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
   <p class="aboutSig" dir="ltr" lang="en" style="margin-top:14px;color:var(--text)">This app made by le Mohamed Alaa for the love of le 67 boii</p>
@@ -2847,11 +2914,11 @@ function greetingHTML(){
  return `<div class="heroGreet${play?" play":""}"><div class="hgHi">${hi}${nameHTML} 🖤</div><div class="hgDate">${dateStr}</div></div>`;
 }
 /* ---- 5: count-up numbers ---- */
-function runCountUps(){
+function runCountUps(animate){
  const page=$("#page-"+tab);if(!page)return;
  page.querySelectorAll("[data-count]").forEach(el=>{
   const target=parseFloat(el.dataset.count)||0,suffix=el.dataset.suffix||"";
-  if(fxReduced()||target===0){el.textContent=target+suffix;return}
+  if(!animate||fxReduced()||target===0){el.textContent=target+suffix;return}
   const dur=750,t0=performance.now();
   function step(now){
    const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);
@@ -2867,6 +2934,7 @@ function syncFocusPill(){
  const pill=$("#focusPill");if(!pill)return;
  const show=!!(timer&&timer.running&&tab!=="timer");
  pill.classList.toggle("show",show);
+ document.body.classList.toggle("pill-on",show);
  if(show){
   const txt=$("#focusPillTxt");
   const label=(timer.mode==="focus"?t().focus:t().brk)+" · "+fmtClock(timerLeftNow());
@@ -2885,16 +2953,19 @@ function syncFocusPill(){
   return sh;
  }
  /* shine follows the finger (rAF-throttled) */
- let shinePending=null,shineRaf=0;
+ let shinePending=null,shineRaf=0,shineOnEl=null;
  document.addEventListener("pointermove",e=>{
-  if(fxReduced()||document.hidden)return;
+  /* v19: glow is Home-only (Mohamed) and never while scrolling */
+  if(tab!=="home"||fxReduced()||document.hidden||document.body.classList.contains("scrolling"))return;
+  if(e.pointerType==="touch"&&!e.buttons)return;
   shinePending=e;
   if(shineRaf)return;
   shineRaf=requestAnimationFrame(()=>{
    shineRaf=0;const ev=shinePending;if(!ev)return;
-   const el=ev.target.closest&&ev.target.closest(".card,.dashCard,#nav,.badgeCard,.hwItem");
-   $$(".fxShine.on").forEach(x=>{if(!el||x.parentNode!==el)x.classList.remove("on")});
+   const el=ev.target.closest&&ev.target.closest("#page-home .card,#page-home .dashCard,#page-home .badgeCard");
+   if(shineOnEl&&shineOnEl!==el){const old=shineOnEl.querySelector(":scope > .fxShine");if(old)old.classList.remove("on");shineOnEl=null}
    if(!el)return;
+   shineOnEl=el;
    const r=el.getBoundingClientRect(),sh=shineEl(el);
    sh.style.setProperty("--mx",((ev.clientX-r.left)/Math.max(1,r.width)*100)+"%");
    sh.style.setProperty("--my",((ev.clientY-r.top)/Math.max(1,r.height)*100)+"%");
@@ -2902,12 +2973,12 @@ function syncFocusPill(){
   });
  },{passive:true});
  ["pointerup","pointercancel"].forEach(ev=>document.addEventListener(ev,()=>{
-  $$(".fxShine.on").forEach(x=>x.classList.remove("on"));
+  if(shineOnEl){const sh=shineOnEl.querySelector(":scope > .fxShine");if(sh)sh.classList.remove("on");shineOnEl=null}
  },{passive:true}));
  /* ripple in subject color */
  document.addEventListener("pointerdown",e=>{
-  if(fxReduced())return;
-  const el=e.target.closest&&e.target.closest(".card,.dashCard,.hwItem");
+  if(tab!=="home"||fxReduced())return;
+  const el=e.target.closest&&e.target.closest("#page-home .card,#page-home .dashCard");
   if(!el||e.target.closest("input,select,textarea"))return;
   const r=el.getBoundingClientRect();
   const d=Math.max(r.width,r.height)*2.1;
@@ -2927,8 +2998,8 @@ function syncFocusPill(){
  }
  document.addEventListener("pointerdown",e=>{
   const btn=e.target.closest("button");
-  if(fxReduced()||(btn&&!btn.classList.contains("dashCard"))||e.target.closest("input,select,textarea,a,.hwItem,#nav,.sheet"))return;
-  const el=e.target.closest&&e.target.closest(".card,.badgeCard,.dashCard");
+  if(tab!=="home"||fxReduced()||(btn&&!btn.classList.contains("dashCard"))||e.target.closest("input,select,textarea,a,.hwItem,#nav,.sheet"))return;
+  const el=e.target.closest&&e.target.closest("#page-home .card,#page-home .badgeCard,#page-home .dashCard");
   if(!el)return;
   liftX=e.clientX;liftY=e.clientY;
   clearTimeout(liftTimer);
@@ -2997,27 +3068,32 @@ function syncFocusPill(){
  /* 2: magnetic dock + 9: icon micro-animation on tap */
  const nav=$("#nav");
  if(nav){
-  let magRaf=0,magX=null;
+  let magRaf=0,magX=null,magGeo=null;
+  function cacheMag(){
+   magGeo=[...nav.querySelectorAll("button")].map(b=>{
+    const r=b.getBoundingClientRect();
+    return{b,svg:b.querySelector("svg"),center:r.left+r.width/2};
+   });
+  }
   function applyMagnet(){
    magRaf=0;
-   const btns=[...nav.querySelectorAll("button")];
-   btns.forEach(b=>{
-    if(magX===null||fxReduced()){b.style.transform="";const svg=b.querySelector("svg");if(svg)svg.style.transform="";return}
-    const r=b.getBoundingClientRect(),c=r.left+r.width/2;
-    const d=magX-c,ad=Math.abs(d),range=110;
+   if(!magGeo||magGeo.some(g=>!g.b.isConnected))cacheMag();
+   for(const g of magGeo){
+    if(magX===null||fxReduced()){g.b.style.transform="";if(g.svg)g.svg.style.transform="";continue}
+    const d=magX-g.center,ad=Math.abs(d),range=110;
     const k=Math.max(0,1-ad/range),pull=k*k;
     const shift=Math.sign(d)*pull*7;           /* pulled toward finger */
     const lift=-pull*7,scale=1+pull*.16;       /* grows near finger */
-    b.style.transform="translate("+shift+"px,"+lift+"px) scale("+scale+")";
-    const svg=b.querySelector("svg");
-    if(svg)svg.style.transform="scale("+(1+pull*.22)+")";
-   });
+    g.b.style.transform="translate3d("+shift+"px,"+lift+"px,0) scale("+scale+")";
+    if(g.svg)g.svg.style.transform="scale("+(1+pull*.22)+")";
+   }
   }
   nav.addEventListener("pointermove",e=>{
    magX=e.clientX;
    if(!magRaf)magRaf=requestAnimationFrame(applyMagnet);
   },{passive:true});
   nav.addEventListener("pointerdown",e=>{
+   cacheMag();
    magX=e.clientX;
    if(!magRaf)magRaf=requestAnimationFrame(applyMagnet);
    const b=e.target.closest("button");
@@ -3033,6 +3109,7 @@ function syncFocusPill(){
  let parTX=0,parTY=0,parX=0,parY=0,parRaf=0,gotTilt=false;
  function parLoop(){
   parRaf=0;
+  if(document.body.classList.contains("scrolling")||dockScrubbing)return;
   parX+=(parTX-parX)*.07;parY+=(parTY-parY)*.07;
   const bg=$(".bg");
   if(bg){bg.style.setProperty("--parX",parX.toFixed(2)+"px");bg.style.setProperty("--parY",parY.toFixed(2)+"px")}
@@ -3040,14 +3117,14 @@ function syncFocusPill(){
  }
  function parKick(){if(!parRaf&&!document.hidden&&!fxReduced())parRaf=requestAnimationFrame(parLoop)}
  window.addEventListener("deviceorientation",e=>{
-  if(e.gamma===null||e.beta===null||fxReduced())return;
+  if(e.gamma===null||e.beta===null||fxReduced()||document.body.classList.contains("scrolling"))return;
   gotTilt=true;
   parTX=Math.max(-16,Math.min(16,e.gamma*.55));
   parTY=Math.max(-12,Math.min(12,(e.beta-42)*.4));
   parKick();
  },{passive:true});
  document.addEventListener("pointermove",e=>{
-  if(gotTilt||fxReduced()||document.hidden)return;
+  if(gotTilt||fxReduced()||document.hidden||e.pointerType!=="mouse")return;
   parTX=(e.clientX/innerWidth-.5)*-14;
   parTY=(e.clientY/innerHeight-.5)*-10;
   parKick();
@@ -3057,14 +3134,36 @@ function syncFocusPill(){
  });
 })();
 
+/* v19: while the page is scrolling, decorative loops pause (CSS) and
+   the starfield/parallax skip frames — scroll gets the whole budget. */
+(function initScrollState(){
+ const main=$("main");if(!main)return;
+ let t=null;
+ main.addEventListener("scroll",()=>{
+  if(!document.body.classList.contains("scrolling"))document.body.classList.add("scrolling");
+  clearTimeout(t);t=setTimeout(()=>document.body.classList.remove("scrolling"),140);
+ },{passive:true});
+})();
+
 /* ---- render / init ---- */
 function render(){
  applySettings();renderNav();
- TABS.forEach(k=>$("#page-"+k).classList.toggle("on",tab===k));
- if(navAnim){const pg=$("#page-"+tab);pg.style.setProperty("--dir",navDir);pg.classList.remove("pageAnim");void pg.offsetWidth;pg.classList.add("pageAnim");navAnim=false}
- renderHome();renderSchedule();renderHomework();renderTimer();renderSettings();
- runCountUps();syncFocusPill();
- requestAnimationFrame(movePill);setTimeout(movePill,90);setTimeout(movePill,520);
+ document.body.dataset.tab=tab;
+ /* v19: render ONLY the active page and empty the rest. Rendering all
+    five pages on every navigation (Settings alone is huge) was the
+    dock-scrub hang, and stale hidden pages ghosted through transitions. */
+ TABS.forEach(k=>{
+  const pg=$("#page-"+k),on=tab===k;
+  pg.classList.toggle("on",on);
+  if(!on){pg.classList.remove("pageAnim");if(pg.innerHTML)pg.innerHTML=""}
+ });
+ const animate=navAnim;
+ if(navAnim){const pg=$("#page-"+tab);pg.style.setProperty("--dir",navDir);
+  pg.classList.remove("pageAnim");void pg.offsetWidth;pg.classList.add("pageAnim");navAnim=false;
+  setTimeout(()=>pg.classList.remove("pageAnim"),480)}
+ ({home:renderHome,schedule:renderSchedule,homework:renderHomework,timer:renderTimer,settings:renderSettings}[tab])();
+ runCountUps(animate);syncFocusPill();
+ requestAnimationFrame(movePill);
 }
 $("#logoMark").innerHTML=ICONS.k;
 $("#themeBtn").onclick=()=>{
@@ -3080,7 +3179,7 @@ if(DB_VALID&&(DB.onboarded||dbHasRealData(DB)))save();
 function postUnlockInit(){
  if(DB_RECOVERED)setTimeout(()=>{try{toast(protStr().recovered)}catch(e){}},900);
  if(!DB.onboarded){setTimeout(showWelcome,450);}
- else if(DB.lastSeenVersion!=="18.0"){DB.lastSeenVersion="18.0";save();
+ else if(DB.lastSeenVersion!=="19.0"){DB.lastSeenVersion="19.0";save();
   setTimeout(()=>{showWhatsNew6();
    if(DB.settings.autoUpdate!==false)setTimeout(()=>checkUpdates(false),1200);},650);}
  else if(DB.settings.autoUpdate!==false)setTimeout(()=>checkUpdates(false),1400);
