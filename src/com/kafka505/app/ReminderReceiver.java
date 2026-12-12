@@ -23,34 +23,78 @@ public class ReminderReceiver extends BroadcastReceiver {
          .setDefaults(Notification.DEFAULT_ALL);
         ((NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE)).notify(id,b.build());
     }
+    static final int TIMER_ID=990001;
+    private static PendingIntent alarmPi(Context c,int id,String title,String body){
+        Intent in=new Intent(c,ReminderReceiver.class);
+        in.putExtra("id",id); in.putExtra("title",title); in.putExtra("body",body);
+        return PendingIntent.getBroadcast(c,id,in,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+    }
+    private static void setAlarm(Context c,long at,PendingIntent pi){
+        AlarmManager am=(AlarmManager)c.getSystemService(Context.ALARM_SERVICE);
+        am.cancel(pi);
+        if(at<=System.currentTimeMillis()+500) return;
+        boolean exact=false;
+        if(Build.VERSION.SDK_INT>=31){
+            try{ exact=am.canScheduleExactAlarms(); }catch(Exception ignored){}
+        }else exact=true;
+        try{
+            if(exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pi);
+            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pi);
+        }catch(SecurityException e){
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pi);
+        }
+    }
     static void scheduleAll(Context c,String json){
         try{
             AlarmManager am=(AlarmManager)c.getSystemService(Context.ALARM_SERVICE);
-            // Cancel every alarm from the previous list first (also clears v1 alarms after the v2 data wipe).
+            NotificationManager nm=(NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE);
+            JSONArray arr=new JSONArray(json);
+            java.util.HashSet<Integer> keep=new java.util.HashSet<>();
+            for(int i=0;i<arr.length();i++) keep.add(arr.getJSONObject(i).optInt("id",i+1));
+            // Cancel every alarm from the previous list that is no longer
+            // wanted (homework done or deleted) — including any already
+            // shown notification for it. v17: the previous list is read
+            // BEFORE it is overwritten below.
             try{
                 String prev=c.getSharedPreferences("reminders",Context.MODE_PRIVATE).getString("list","[]");
                 JSONArray old=new JSONArray(prev);
                 for(int i=0;i<old.length();i++){
                     int oid=old.getJSONObject(i).optInt("id",i+1);
-                    Intent oi=new Intent(c,ReminderReceiver.class);
-                    PendingIntent opi=PendingIntent.getBroadcast(c,oid,oi,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
-                    am.cancel(opi);
+                    if(!keep.contains(oid)){
+                        am.cancel(alarmPi(c,oid,"",""));
+                        if(nm!=null) nm.cancel(oid);
+                    }
                 }
             }catch(Exception ignored){}
             c.getSharedPreferences("reminders",Context.MODE_PRIVATE).edit().putString("list",json).apply();
-            JSONArray arr=new JSONArray(json);
             for(int i=0;i<arr.length();i++){
                 JSONObject o=arr.getJSONObject(i);
                 int id=o.optInt("id",i+1); long at=o.optLong("at",0);
-                Intent in=new Intent(c,ReminderReceiver.class);
-                in.putExtra("id",id); in.putExtra("title",o.optString("title","Glom")); in.putExtra("body",o.optString("body",""));
-                PendingIntent pi=PendingIntent.getBroadcast(c,id,in,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
-                am.cancel(pi);
-                if(at>System.currentTimeMillis()+5000){
-                    // Inexact alarm: no exact-alarm permission needed; may fire a few minutes late.
-                    am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pi);
-                }
+                setAlarm(c,at,alarmPi(c,id,o.optString("title","Glom"),o.optString("body","")));
             }
+        }catch(Exception e){}
+    }
+    // v17: focus-timer completion alarm — fires even if Glom is closed.
+    static void scheduleTimer(Context c,long at,String title,String body){
+        try{
+            c.getSharedPreferences("timer",Context.MODE_PRIVATE).edit()
+                .putLong("at",at).putString("title",title).putString("body",body).apply();
+            setAlarm(c,at,alarmPi(c,TIMER_ID,title,body));
+        }catch(Exception e){}
+    }
+    static void cancelTimer(Context c){
+        try{
+            c.getSharedPreferences("timer",Context.MODE_PRIVATE).edit().clear().apply();
+            AlarmManager am=(AlarmManager)c.getSystemService(Context.ALARM_SERVICE);
+            am.cancel(alarmPi(c,TIMER_ID,"",""));
+        }catch(Exception e){}
+    }
+    static void rearmTimer(Context c){
+        try{
+            android.content.SharedPreferences sp=c.getSharedPreferences("timer",Context.MODE_PRIVATE);
+            long at=sp.getLong("at",0);
+            if(at>System.currentTimeMillis())
+                setAlarm(c,at,alarmPi(c,TIMER_ID,sp.getString("title","Glom"),sp.getString("body","")));
         }catch(Exception e){}
     }
     @Override public void onReceive(Context c,Intent in){

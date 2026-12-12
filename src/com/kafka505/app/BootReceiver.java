@@ -5,5 +5,6 @@ public class BootReceiver extends BroadcastReceiver{
         String json=c.getSharedPreferences("reminders",Context.MODE_PRIVATE).getString("list","[]");
         ReminderReceiver.scheduleAll(c,json);
         AdhkarReceiver.scheduleAll(c);
+        ReminderReceiver.rearmTimer(c);
     }
 }

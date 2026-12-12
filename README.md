@@ -8,7 +8,7 @@ Liquid-glass study, schedule and homework-reminder Android app by
 Mohamed Alaa (Kafka505) — "This app made by le Mohamed Alaa for the
 love of le 67 boii". Native Java WebView shell (`src/`) + offline
 HTML/CSS/JS UI (`assets/index.html`). Package `com.kafka505.app`,
-current version 16.0 (versionCode 16), min SDK 24, target SDK 34.
+current version 17.0 (versionCode 17), min SDK 24, target SDK 34.
 Arabic/English, light/dark, three UI modes (Liquid Glass, Theme You,
 Space), profile picture, custom in-app date/time pickers, and no
 preloaded content — the user enters everything from scratch.
@@ -328,3 +328,37 @@ install persists nothing, quota failure warns, snapshot restore works.
   (WebCrypto AES-GCM + PBKDF2, plain import still works), and the
   automatic daily snapshots restore list.
 - No chat between users (Mohamed agreed to skip it).
+
+## v17.0 — 🪲Squashed sum bugs
+
+Mohamed reported: delete buttons did nothing (homework, cards, …),
+the focus timer flickered every second and stopped when leaving the
+app, and done homework still sent its reminder. Root causes + fixes:
+
+- **Deletes**: the WebView had no `WebChromeClient`, so Android
+  silently auto-cancelled every JS `confirm()` — all confirm-gated
+  deletes (homework/series, schedule, exams, grades, decks, notes,
+  plus import/restore/reset) were dead buttons. `MainActivity` now
+  implements `onJsConfirm`/`onJsAlert`/`onJsPrompt` with native
+  dialogs (the prompt fix also un-breaks encrypted-backup passwords).
+  Entity ID comparisons are string-safe throughout.
+- **Done-homework reminders**: `Bridge.scheduleReminders` wrote the
+  new reminder list to prefs *before* `ReminderReceiver.scheduleAll`
+  read the "previous" list to cancel removed alarms — so previous ==
+  new and alarms for done/deleted homework were never cancelled.
+  The bridge no longer pre-writes; `scheduleAll` reads the previous
+  list first, cancels alarms (and shown notifications) for anything
+  removed, and uses exact alarms when permitted.
+- **Timer flicker**: the 1s interval re-rendered the whole timer page
+  (`innerHTML`), replaying the stagger animation every second. The
+  tick now updates only the clock text, ring stroke and liquid height
+  in place (250ms interval, no DOM rebuild).
+- **Timer survives leaving**: timestamp-based state persisted in
+  `DB.timerState` (mode/running/endAt/left/total/subject); remaining
+  time derives from the wall clock, a native alarm
+  (`scheduleTimerAlarm`, re-armed on boot) fires the completion
+  notification even if Glom is closed, and a session that finished
+  while away is logged to focus stats exactly once on return.
+  Pause/resume/reset persist and sync the alarm.
+- Update message: same four-photo orbit; text is exactly
+  "🪲Squashed sum bugs" in both languages.

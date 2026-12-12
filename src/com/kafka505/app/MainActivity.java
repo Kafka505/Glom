@@ -60,6 +60,42 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient(){
             @Override public void onPageFinished(WebView v,String url){ deliverOpenAdhkar(); }
         });
+        // v17 BUG FIX: without a WebChromeClient, Android WebView silently
+        // auto-cancels JS confirm()/alert()/prompt() — every confirm-gated
+        // delete (homework, cards/decks, notes, exams, grades, schedule)
+        // did literally nothing. Show real native dialogs instead.
+        web.setWebChromeClient(new WebChromeClient(){
+            @Override public boolean onJsConfirm(WebView v,String url,String message,final JsResult result){
+                new AlertDialog.Builder(MainActivity.this)
+                    .setMessage(message)
+                    .setPositiveButton(android.R.string.ok,(d,w)->result.confirm())
+                    .setNegativeButton(android.R.string.cancel,(d,w)->result.cancel())
+                    .setOnCancelListener(d->result.cancel())
+                    .show();
+                return true;
+            }
+            @Override public boolean onJsAlert(WebView v,String url,String message,final JsResult result){
+                new AlertDialog.Builder(MainActivity.this)
+                    .setMessage(message)
+                    .setPositiveButton(android.R.string.ok,(d,w)->result.confirm())
+                    .setOnCancelListener(d->result.confirm())
+                    .show();
+                return true;
+            }
+            @Override public boolean onJsPrompt(WebView v,String url,String message,String def,final JsPromptResult result){
+                final android.widget.EditText input=new android.widget.EditText(MainActivity.this);
+                input.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                    |android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+                if(def!=null)input.setText(def);
+                new AlertDialog.Builder(MainActivity.this)
+                    .setMessage(message).setView(input)
+                    .setPositiveButton(android.R.string.ok,(d,w)->result.confirm(input.getText().toString()))
+                    .setNegativeButton(android.R.string.cancel,(d,w)->result.cancel())
+                    .setOnCancelListener(d->result.cancel())
+                    .show();
+                return true;
+            }
+        });
         web.addJavascriptInterface(new Bridge(),"Android");
         setContentView(web);
         if(b!=null) web.restoreState(b); else web.loadUrl("file:///android_asset/index.html");
@@ -138,7 +174,7 @@ public class MainActivity extends Activity {
     }
     private String installedVersionName(){
         try{ return getPackageManager().getPackageInfo(getPackageName(),0).versionName; }
-        catch(Exception e){ return "16.0"; }
+        catch(Exception e){ return "17.0"; }
     }
     private String httpGet(String url, boolean progress) throws Exception{
         HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();
@@ -271,10 +307,17 @@ public class MainActivity extends Activity {
 
     public class Bridge{
         @JavascriptInterface public void scheduleReminders(String json){
-            try{
-                getSharedPreferences("reminders",MODE_PRIVATE).edit().putString("list",json).apply();
-                ReminderReceiver.scheduleAll(MainActivity.this,json);
-            }catch(Exception e){}
+            // v17 BUG FIX: do not write the new list to prefs here.
+            // scheduleAll must read the PREVIOUS list first so alarms for
+            // done/deleted homework actually get cancelled; writing first
+            // made "previous" == new, so removed alarms lived forever.
+            try{ ReminderReceiver.scheduleAll(MainActivity.this,json); }catch(Exception e){}
+        }
+        @JavascriptInterface public void scheduleTimerAlarm(long at,String title,String body){
+            try{ ReminderReceiver.scheduleTimer(MainActivity.this,at,title,body); }catch(Exception e){}
+        }
+        @JavascriptInterface public void cancelTimerAlarm(){
+            try{ ReminderReceiver.cancelTimer(MainActivity.this); }catch(Exception e){}
         }
         @JavascriptInterface public void scheduleAdhkar(String json){
             try{ AdhkarReceiver.saveConfig(MainActivity.this,json); }catch(Exception e){}
