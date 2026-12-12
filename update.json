@@ -1,9 +1,9 @@
 {
-  "versionCode": 16,
-  "versionName": "16.0",
-  "notes_ar": "يوه، ابديت الأمان والحساب 🖤\nصلحت غلطة كانت ممكن تمسح البيانات، وحقك عليا لو حصلت معاك. دلوقتي بياناتك محفوظة في أكتر من مكان، ونسخة بتتحفظ لوحدها كل يوم، ومفيش تحديث بعد كده هيقدر يمسحها.\nوضفت قفل برقم سري أو بصمة لو حابب تشغله من الإعدادات، وحسابك بقى في الإعدادات باسمك وصورتك ونسخك، وتقدر تعمل نسخة احتياطية بكلمة سر. وصلحت الكلام اللي كان داخل في بعضه في مربع التنظيم. جرب وقولي رأيك\nThis app made by le Mohamed Alaa for the love of le 67 boii",
-  "notes_en": "Yo, the security and account update 🖤\nFixed a bug that could wipe your data — sorry if it ever hit you. Your data is kept in more than one place now, with a copy saved by itself every day, and no update can erase it anymore.\nAdded a PIN / fingerprint lock if you want it in Settings, your account in Settings with your name, photo and backups, and a password-protected backup. And I fixed the overlapping text in the Organize square. Try it and tell me\nThis app made by le Mohamed Alaa for the love of le 67 boii",
+  "versionCode": 17,
+  "versionName": "17.0",
+  "notes_ar": "🪲Squashed sum bugs",
+  "notes_en": "🪲Squashed sum bugs",
   "apk_b64_url": "https://raw.githubusercontent.com/Kafka505/Luma/main/Luma.apk.b64",
   "image_b64_url": "https://raw.githubusercontent.com/Kafka505/Luma/main/update-image.jpg.b64",
-  "sha256": "442b5ee6cf3fee52982206b4b97ba4c48ff3154ca50a247ce54d089c13b0f01b"
+  "sha256": "df673065d63bad6fbe254f2e7fb339201b61a1c2a39032a046fe397d18ced04c"
 }
