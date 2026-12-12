@@ -8,7 +8,7 @@ Liquid-glass study, schedule and homework-reminder Android app by
 Mohamed Alaa (Kafka505) — "This app made by le Mohamed Alaa for the
 love of le 67 boii". Native Java WebView shell (`src/`) + offline
 HTML/CSS/JS UI (`assets/index.html`). Package `com.kafka505.app`,
-current version 19.0 (versionCode 19), min SDK 24, target SDK 34.
+current version 20.0 (versionCode 20), min SDK 24, target SDK 34.
 Arabic/English, light/dark, three UI modes (Liquid Glass, Theme You,
 Space), profile picture, custom in-app date/time pickers, and no
 preloaded content — the user enters everything from scratch.
@@ -438,6 +438,30 @@ in Settings. Root causes + fixes (Home stays lively):
   pauses while scrolling/scrubbing; Space starfield capped at 30fps,
   DPR 1.25, 80 stars, no `shadowBlur` (wide faint stroke instead),
   skips redraws while scrolling. Blanket `will-change` removed.
+
+Update message: same four-photo orbit, Mohamed's casual first-person
+voice (Arabic + English), signature line in What's-new.
+
+## v20.0 — long-press lift fix + greeting redesign
+
+Mohamed's video showed the whole screen blurring on long-press,
+including the card itself, plus Android's text-selection menu
+(Copy/Share/Select all) popping up. Root cause: the lifted card's
+z-index was trapped inside the page stacking context, so it painted
+under the blurred scrim. Now a fixed clone of the card sits above the
+blurred+dimmed scrim (z 71 > 70), sharp and scaled up, while the
+original stays in flow (invisible) so layout never jumps; release /
+Esc drops it back smoothly. Cards/hub squares have
+`-webkit-user-select:none` + `-webkit-touch-callout:none` and
+contextmenu is suppressed on them, so no selection menu; inputs keep
+selection. Glow stays Home-only (v19 rule).
+
+Greeting redesigned like Mohamed's screenshot: small line icon
+(sunrise / sun-behind-cloud / sunset / moon by time of day) +
+medium gray greeting ("Good Afternoon" / Arabic equivalents) on one
+line, then the user's name HUGE bold below it. The name comes from
+Settings (whatever the user typed), letter-assemble animation kept
+subtle, once per session. Header sub-line is now just the date.
 
 Update message: same four-photo orbit, Mohamed's casual first-person
 voice (Arabic + English), signature line in What's-new.

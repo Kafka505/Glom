@@ -660,6 +660,35 @@ body.scrolling .bg::after,body.scrolling .blob,body.scrolling .bar i::after,body
 body.scrolling .bar i::before,body.scrolling .barFill::before,body.scrolling .badgeCard.unlocked::after,
 body.scrolling .badgeCard.unlocked .bic,body[data-tab=settings] .bg::after,body[data-tab=settings] .blob{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.page.pageAnim,.page.pageAnim .stagger>*{animation:none}}
+
+/* ===== v20: long-press lift fix + greeting redesign (Mohamed's screenshot) =====
+   The lifted card is a fixed clone ABOVE the scrim (z 71 > scrim 70);
+   the original stays in flow (invisible) so layout never jumps, and the
+   scrim's backdrop blur only touches everything behind it. */
+.liftScrim{z-index:70;background:rgba(4,4,14,.38);-webkit-backdrop-filter:blur(14px) saturate(130%);backdrop-filter:blur(14px) saturate(130%)}
+.liftClone{position:fixed;z-index:71;margin:0!important;pointer-events:none;box-sizing:border-box;
+ -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+ transform:translateY(-8px) scale(1.04);opacity:1;
+ box-shadow:0 38px 74px rgba(0,0,0,.5),0 22px 44px color-mix(in srgb,var(--sc,var(--accent)) 30%,transparent),inset 0 1px 0 var(--sheen)!important;
+ transition:transform .38s cubic-bezier(.34,1.45,.4,1),opacity .28s}
+.liftClone.drop{transform:translateY(0) scale(1);opacity:0}
+.liftSrc{opacity:0!important}
+/* no Android text-selection / Copy-Share callout on cards (inputs keep it) */
+#page-home .card,#page-home .dashCard,#page-home .badgeCard,#page-home .hwItem,.heroGreet{
+ -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+/* greeting like Mohamed's screenshot: icon + gray greeting, HUGE name */
+.heroGreet{padding:14px 4px 8px}
+.heroGreet .hgTop{display:flex;align-items:center;gap:10px;color:var(--muted)}
+.heroGreet .hgIcon{width:34px;height:34px;flex:0 0 auto;color:#aeb6c9;display:grid;place-items:center}
+.heroGreet .hgIcon svg{width:34px;height:34px}
+body[data-theme=light] .heroGreet .hgIcon{color:#7d8698}
+.heroGreet .hgHi{font-size:1.42em;font-weight:650;letter-spacing:-.01em;line-height:1.2;color:var(--muted)}
+.heroGreet .hgName{font-size:clamp(2.7em,13.5vw,4.3em);font-weight:900;letter-spacing:-.035em;line-height:1.08;color:var(--text);margin-top:2px;overflow-wrap:anywhere}
+.heroGreet .hgName .hgL{display:inline-block}
+.heroGreet.play .hgName .hgL{animation:letterIn .6s cubic-bezier(.34,1.55,.64,1) both}
+.heroGreet.play .hgTop{animation:letterIn .55s cubic-bezier(.34,1.4,.64,1) both}
+@media (prefers-reduced-motion:reduce){.heroGreet.play .hgName .hgL,.heroGreet.play .hgTop{animation:none}.liftClone{transition:none}}
 </style></head><body data-theme="dark" data-effects="full" data-bgstyle="aurora" data-uimode="glass">
 <div class="bg" aria-hidden="true"><canvas id="spaceCanvas"></canvas><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="grain"></div></div>
 <div id="app">
@@ -720,7 +749,7 @@ ar:{home:"الرئيسية",schedule:"الجدول",homework:"الواجبات",
  confirmReset:"متأكد؟ كل الجدول والواجبات والإعدادات هتتمسح وتبدأ من الصفر.",confirmDel:"تحذف ده؟",saved:"اتحفظ",deleted:"اتحذف",imported:"تم الاستيراد",badFile:"الملف ده مش نسخة Glom صحيحة",
  focusDone:"خلصت جلسة التركيز، خد راحة",breakDone:"خلصت الراحة، يلا نذاكر",remindTitle:"تذكير واجب",at:"الساعة",
  getStarted:"ابدأ من هنا",getStartedSub:"البرنامج فاضي تماماً ومستنيك. ضيف جدولك وواجباتك، وكل حاجة هتتحفظ على موبايلك.",addHwCta:"ضيف واجب",addSchedCta:"ضيف حصة",
- appearance:"الشكل",personal:"بياناتك",dataSec:"البيانات",version:"Glom 19.0 — بياناتك على موبايلك بس، أنا مش بشوفها أصلاً.",updates:"التحديثات",curVersion:"الإصدار الحالي",checkUpd:"التحقق من وجود تحديث",autoUpd:"فحص التحديثات تلقائياً",on:"شغال",off:"مقفول",checking:"بشوف لو في ابديت…",upToDate:"انت على آخر نسخة خلاص 🖤",updErr:"النت مش راضي يوصل، جرب تاني كده",updAvail:"يوه، ابديت جديد 🖤",updNow:"يلا حدّث",later:"بعدين",downloading:"بينزل اهو…",installing:"دوس Install وخلاص",needPerm:"اسمح لـ Glom يثبت التطبيقات من الإعدادات وارجع، هيكمل لوحده",updShaErr:"الملف اللي نزل مش سليم، وقفت الابديت",about:"عن Glom",devBy:"تطوير Kafka505",aboutDesc:"عملت Glom عشان جدولك وواجباتك ومؤقت تركيزك يبقوا في حتة واحدة هادية، من غير حسابات ولا زحمة. ظبطه على مزاجك وخلاص.",privacyNote:"بياناتك على موبايلك بس، أنا مش بشوفها ولا بتتبعت لحد. النت هنا بس عشان أشوف لو في ابديت جديد.",whatsNew:"إيه الجديد؟",changelog:"سجل الإصدارات",build:"رقم البناء",sourceCode:"الكود على GitHub",needTitle:"اكتب عنوان ومعاد تسليم",needSubject:"اكتب اسم المادة",greatJob:"برافو، خلصته",uiMode:"شكل الواجهة",modeGlass:"Liquid Glass",modeYou:"Theme You",modeSpace:"Space",profile:"صورتك الشخصية",changePhoto:"غيّر الصورة",removePhoto:"شيل الصورة",addPhoto:"حط صورة شخصية",photoHint:"الصورة بتفضل على موبايلك بس",pickDate:"اختار اليوم",pickTime:"اختار الوقت",confirm:"تمام",am:"صباحاً",pm:"مساءً",hour:"الساعة",minute:"الدقيقة",whatsNew6:"يوه، بقى اسمه Glom 🖤",wnBtn:"يلا بينا",wn1:"غيرت الاسم وبقى Glom، والأيقونة بقت حرف G أصغر وأنضف",wn2:"الدوك بقى مكتوب تحت كل حتة اسمها على طول، مش اللي انت فيها بس",wn3:"والأربع صور دول بقوا يلفوا حوالين بعض كده، شكله عجبني",wn4:"جرب وقولي، لو حاجة مش على مزاجك قولي وأنا أظبطها"},
+ appearance:"الشكل",personal:"بياناتك",dataSec:"البيانات",version:"Glom 20.0 — بياناتك على موبايلك بس، أنا مش بشوفها أصلاً.",updates:"التحديثات",curVersion:"الإصدار الحالي",checkUpd:"التحقق من وجود تحديث",autoUpd:"فحص التحديثات تلقائياً",on:"شغال",off:"مقفول",checking:"بشوف لو في ابديت…",upToDate:"انت على آخر نسخة خلاص 🖤",updErr:"النت مش راضي يوصل، جرب تاني كده",updAvail:"يوه، ابديت جديد 🖤",updNow:"يلا حدّث",later:"بعدين",downloading:"بينزل اهو…",installing:"دوس Install وخلاص",needPerm:"اسمح لـ Glom يثبت التطبيقات من الإعدادات وارجع، هيكمل لوحده",updShaErr:"الملف اللي نزل مش سليم، وقفت الابديت",about:"عن Glom",devBy:"تطوير Kafka505",aboutDesc:"عملت Glom عشان جدولك وواجباتك ومؤقت تركيزك يبقوا في حتة واحدة هادية، من غير حسابات ولا زحمة. ظبطه على مزاجك وخلاص.",privacyNote:"بياناتك على موبايلك بس، أنا مش بشوفها ولا بتتبعت لحد. النت هنا بس عشان أشوف لو في ابديت جديد.",whatsNew:"إيه الجديد؟",changelog:"سجل الإصدارات",build:"رقم البناء",sourceCode:"الكود على GitHub",needTitle:"اكتب عنوان ومعاد تسليم",needSubject:"اكتب اسم المادة",greatJob:"برافو، خلصته",uiMode:"شكل الواجهة",modeGlass:"Liquid Glass",modeYou:"Theme You",modeSpace:"Space",profile:"صورتك الشخصية",changePhoto:"غيّر الصورة",removePhoto:"شيل الصورة",addPhoto:"حط صورة شخصية",photoHint:"الصورة بتفضل على موبايلك بس",pickDate:"اختار اليوم",pickTime:"اختار الوقت",confirm:"تمام",am:"صباحاً",pm:"مساءً",hour:"الساعة",minute:"الدقيقة",whatsNew6:"يوه، بقى اسمه Glom 🖤",wnBtn:"يلا بينا",wn1:"غيرت الاسم وبقى Glom، والأيقونة بقت حرف G أصغر وأنضف",wn2:"الدوك بقى مكتوب تحت كل حتة اسمها على طول، مش اللي انت فيها بس",wn3:"والأربع صور دول بقوا يلفوا حوالين بعض كده، شكله عجبني",wn4:"جرب وقولي، لو حاجة مش على مزاجك قولي وأنا أظبطها"},
 en:{home:"Home",schedule:"Schedule",homework:"Homework",timer:"Timer",settings:"Settings",
  hello:"Welcome",welcome:"Welcome to Glom",welcomeSub:"Your study app, entirely your way. Start from scratch and add everything yourself.",yourName:"Your name (optional)",namePh:"Type your name",startNow:"Get started",chooseLang:"Language",chooseTheme:"Appearance",
  today:"Today's study",noToday:"No classes scheduled today",noTodaySub:"Once you add your schedule, today's classes will appear here.",addClass:"Add a class",upcoming:"Upcoming homework",progress:"Homework progress",done:"done",of:"of",
@@ -736,7 +765,7 @@ en:{home:"Home",schedule:"Schedule",homework:"Homework",timer:"Timer",settings:"
  confirmReset:"Are you sure? Schedule, homework and settings will be erased and you'll start from scratch.",confirmDel:"Delete this?",saved:"Saved",deleted:"Deleted",imported:"Imported",badFile:"That file is not a valid Glom backup",
  focusDone:"Focus session done — take a break",breakDone:"Break over — back to studying",remindTitle:"Homework reminder",at:"at",
  getStarted:"Start here",getStartedSub:"The app is completely empty and waiting for you. Add your schedule and homework; everything stays on your phone.",addHwCta:"Add homework",addSchedCta:"Add a class",
- appearance:"Appearance",personal:"Personal",dataSec:"Data",version:"Glom 19.0 — your stuff stays on your phone, I never see it.",updates:"Updates",curVersion:"Current version",checkUpd:"Check for updates",autoUpd:"Check for updates automatically",on:"On",off:"Off",checking:"Checking if there's an update…",upToDate:"You're on the latest one already 🖤",updErr:"No internet, try again in a bit",updAvail:"Yo, new update 🖤",updNow:"Update it",later:"Later",downloading:"Downloading it now…",installing:"Tap Install and you're done",needPerm:"Let Glom install apps in Settings, come back, it'll carry on by itself",updShaErr:"That download wasn't right, so I stopped the update",about:"About Glom",devBy:"Developed by Kafka505",aboutDesc:"I made Glom so your schedule, homework and focus timer live in one quiet place. No accounts, no clutter — set it up your way and that's it.",privacyNote:"Your stuff stays on your phone. I don't see it and it isn't sent anywhere. Internet here is only for checking if I dropped a new update.",whatsNew:"What's new",changelog:"Changelog",build:"Build",sourceCode:"Source on GitHub",needTitle:"Add a title and a due date",needSubject:"Add a subject name",greatJob:"Nice, done",uiMode:"Interface style",modeGlass:"Liquid Glass",modeYou:"Theme You",modeSpace:"Space",profile:"Profile picture",changePhoto:"Change photo",removePhoto:"Remove photo",addPhoto:"Add a profile photo",photoHint:"Your photo stays on your phone only",pickDate:"Pick a day",pickTime:"Pick a time",confirm:"Done",am:"AM",pm:"PM",hour:"Hour",minute:"Minute",whatsNew6:"Yo, it's Glom now 🖤",wnBtn:"Let's go",wn1:"Renamed it to Glom, and the icon is a smaller, cleaner G now",wn2:"Every dock tab has its name under it all the time, not just the one you're on",wn3:"And these four photos orbit each other now, I like how it looks",wn4:"Try it and tell me, if something's off just say so"}
+ appearance:"Appearance",personal:"Personal",dataSec:"Data",version:"Glom 20.0 — your stuff stays on your phone, I never see it.",updates:"Updates",curVersion:"Current version",checkUpd:"Check for updates",autoUpd:"Check for updates automatically",on:"On",off:"Off",checking:"Checking if there's an update…",upToDate:"You're on the latest one already 🖤",updErr:"No internet, try again in a bit",updAvail:"Yo, new update 🖤",updNow:"Update it",later:"Later",downloading:"Downloading it now…",installing:"Tap Install and you're done",needPerm:"Let Glom install apps in Settings, come back, it'll carry on by itself",updShaErr:"That download wasn't right, so I stopped the update",about:"About Glom",devBy:"Developed by Kafka505",aboutDesc:"I made Glom so your schedule, homework and focus timer live in one quiet place. No accounts, no clutter — set it up your way and that's it.",privacyNote:"Your stuff stays on your phone. I don't see it and it isn't sent anywhere. Internet here is only for checking if I dropped a new update.",whatsNew:"What's new",changelog:"Changelog",build:"Build",sourceCode:"Source on GitHub",needTitle:"Add a title and a due date",needSubject:"Add a subject name",greatJob:"Nice, done",uiMode:"Interface style",modeGlass:"Liquid Glass",modeYou:"Theme You",modeSpace:"Space",profile:"Profile picture",changePhoto:"Change photo",removePhoto:"Remove photo",addPhoto:"Add a profile photo",photoHint:"Your photo stays on your phone only",pickDate:"Pick a day",pickTime:"Pick a time",confirm:"Done",am:"AM",pm:"PM",hour:"Hour",minute:"Minute",whatsNew6:"Yo, it's Glom now 🖤",wnBtn:"Let's go",wn1:"Renamed it to Glom, and the icon is a smaller, cleaner G now",wn2:"Every dock tab has its name under it all the time, not just the one you're on",wn3:"And these four photos orbit each other now, I like how it looks",wn4:"Try it and tell me, if something's off just say so"}
 };
 /* ---- state: v2 starts completely empty; v1 data is wiped on first launch ---- */
 function defaults(){return{dataVersion:2,onboarded:false,
@@ -921,7 +950,7 @@ function applySettings(){
  renderAvatar();startSpace();
  if(window.Android&&Android.setBars)try{Android.setBars(document.body.dataset.theme==="dark")}catch(e){}
  const dateStr=new Date().toLocaleDateString(s.lang==="ar"?"ar-EG":"en-GB",{weekday:"long",day:"numeric",month:"long"});
- $("#greet").textContent=(s.name?t().hello+(s.lang==="ar"?"، ":", ")+s.name+" · ":"")+dateStr;
+ $("#greet").textContent=dateStr;
  $("#themeBtn").innerHTML=document.body.dataset.theme==="dark"?ICONS.sun:ICONS.moon;
  if(window.Android&&Android.setBars)try{Android.setBars(document.body.dataset.theme==="dark")}catch(e){}
 }
@@ -1274,7 +1303,7 @@ document.addEventListener("visibilitychange",()=>{
 
 /* ---- in-app updates (GitHub) ---- */
 let updState={msg:"",busy:false,info:null};
-function appVer(){try{if(window.Android&&Android.appVersion)return Android.appVersion()}catch(e){}return "19.0"}
+function appVer(){try{if(window.Android&&Android.appVersion)return Android.appVersion()}catch(e){}return "20.0"}
 function setUpdMsg(m){updState.msg=m;const e=$("#updStatus");if(e)e.textContent=m}
 function openRepo(){const u='https://github.com/Kafka505/Luma';if(window.Android&&Android.openUrl)try{Android.openUrl(u);return}catch(e){}window.open(u,'_blank')}
 function checkUpdates(manual){
@@ -1321,6 +1350,8 @@ window.__updateResult=function(txt){
 
 /* ---- changelog (human notes, newest first) ---- */
 const CHANGELOG=[
+ {v:"20.0",ar:["صلحت دوسة الكارد الطويلة: كل حاجة حواليه بتبقى بلور والكارد نفسه بس اللي واضح وطافي فوقه","ومفيش قائمة نسخ ومشاركة بتطلع وانت دايس مطول خلاص","التحية في الرئيسية بقت أيقونة صغيرة والتحية واسمك كبير تحتها، والاسم من الإعدادات وبيتغير حسب الوقت"],
+       en:["Fixed the long-press: everything around the card blurs and the card alone stays sharp on top","No Copy/Share menu popping up while you hold a card anymore","The Home greeting is a little icon, the greeting, and your name huge under it — name from Settings, changes with the time of day"]},
  {v:"19.0",ar:["خليته أخف وأسرع بكتير، الدوك مبقاش يهنج وانت بتتحرك بيه بين الأقسام","الإعدادات بقت تنزل بسلاسة من غير تقطيع، ونور الكروت خليته في الرئيسية بس","صلحت تداخل الشاشات والنصوص وانت بتتنقل بين الأقسام","حبة التايمر مبقتش تغطي الزرارير، وتقدر تنزل بالمحتوى لحد آخره"],
        en:["Made it way lighter and faster — the dock doesn't hang anymore while you slide across it","Settings scrolls smoothly now, and the card glow lives on Home only","Fixed screens and text overlapping while switching sections","The timer pill doesn't cover buttons anymore, and content scrolls clear of it"]},
  {v:"18.0",ar:["عملت glow-up للشكل كله، البرنامج بقى حي أكتر بكتير","الدوك بقى مغناطيسي: الأيقونة اللي تقرب منها تكبر وتتشد لصباعك، والأيقونات نفسها بتتحرك لما تدوس عليها","الكروت بتلمع تحت صباعك، وضغطة عليها تعمل موجة بلون المادة، وظل كل كارد بقى بلون مادته","اسحب الواجب يمين يخلص، وشمال يتمسح (هسألك الأول عشان متضيعش حاجة بالغلط)، ودوس مطول على أي كارد هيطفو فوق الصفحة","التايمر بقى ليه حبة عايمة تتابعه بيها وانت في أي قسم، ودوس عليها ترجعله","الخلفية بتتنفس ألوانها بهدوء وبتتحرك مع ميل الموبايل، وفي Space النجوم بتلمع أكتر وشهاب كبير يعدي كل شوية","الأرقام بتعد قدامك، وأشرطة التقدم بقى جواها سائل بيتحرك، والاحتفال بقى أكبر لما تفتح إنجاز أو تخلص واجبات اليوم","واسمك بيظهر في الرئيسية بحروف بتتجمع، والتحية بتتغير حسب الوقت"],
@@ -1487,7 +1518,7 @@ function restoreSnapshot(name){
  }catch(e){toast(t().badFile)}
 }
 function resetAll(){if(confirm(t().confirmReset)){
- const lang=DB.settings.lang;DB=defaults();DB.settings.lang=lang;DB.onboarded=true;DB_VALID=true;DB.lastSeenVersion="19.0";DB.settings.account.createdAt=Date.now();
+ const lang=DB.settings.lang;DB=defaults();DB.settings.lang=lang;DB.onboarded=true;DB_VALID=true;DB.lastSeenVersion="20.0";DB.settings.account.createdAt=Date.now();
  clearInterval(timer.int);timer={mode:"focus",left:null,running:false,int:null,endAt:0,total:0,subject:"",logged:false};try{if(window.Android&&Android.cancelTimerAlarm)Android.cancelTimerAlarm()}catch(e){}
  save();tab="home";render();toast(t().saved)}}
 /* ---- confetti burst ---- */
@@ -1668,7 +1699,7 @@ function showWelcome(){
 function welcomeLang(l){DB.settings.lang=l;save();render();showWelcome()}
 function finishWelcome(){
  const n=$("#w-name");if(n)DB.settings.name=n.value.trim();
- DB.onboarded=true;DB_VALID=true;DB.lastSeenVersion="19.0";if(!DB.settings.account.createdAt)DB.settings.account.createdAt=Date.now();save();closeSheet();render();
+ DB.onboarded=true;DB_VALID=true;DB.lastSeenVersion="20.0";if(!DB.settings.account.createdAt)DB.settings.account.createdAt=Date.now();save();closeSheet();render();
  if(DB.settings.autoUpdate!==false)setTimeout(()=>checkUpdates(false),900);
 }
 
@@ -1863,11 +1894,11 @@ function orbitHTML(){
 }
 function showWhatsNew6(){
  const ar=DB.settings.lang==="ar";
- const items=ar?["خليته أخف وأسرع بكتير ⚡","الدوك مبقاش يهنج وانت بتتحرك بيه بين الأقسام","الإعدادات بقت تنزل بسلاسة، ونور الكروت في الرئيسية بس زي ما طلبت","صلحت تداخل الشاشات وانت بتتنقل، وحبة التايمر مبقتش تغطي الزرارير","جرب وقولي 🖤"]
-  :["Made it way lighter and faster ⚡","The dock doesn\'t hang anymore while you slide across it","Settings scrolls smoothly, and the card glow is on Home only, like you asked","Fixed screens overlapping while switching, and the timer pill doesn\'t cover buttons anymore","Try it and tell me 🖤"];
+ const items=ar?["صلحت دوسة الكارد الطويلة: كل حاجة حواليه بتبقى بلور والكارد نفسه بس اللي واضح وطافي فوقه","ومفيش قائمة نسخ ومشاركة هتطلع في وشك وانت دايس مطول خلاص","التحية في الرئيسية بقت زي الصورة: أيقونة صغيرة والتحية واسمك كبير تحتها","الاسم بييجي من الإعدادات، والأيقونة والتحية بيتغيروا حسب الوقت","جرب وقولي 🖤"]
+   :["Fixed the long-press: everything around the card blurs and the card alone stays sharp, floating on top","No more Copy/Share menu popping up in your face while you hold a card","The Home greeting looks like your screenshot now: a little icon, the greeting, and your name huge under it","The name comes from Settings, and the icon and greeting change with the time of day","Try it and tell me 🖤"];
  openSheet(`${orbitHTML()}
-  <h2 style="margin:18px 0 2px;text-align:center">${ar?"يوه، بقى أخف وأسرع ⚡":"Yo, lighter and faster now ⚡"}</h2>
-  <p class="muted" style="text-align:center;margin:0">Glom 19.0</p>
+  <h2 style="margin:18px 0 2px;text-align:center">${ar?"يوه، صلحت الدوسة الطويلة والتحية ✨":"Yo, fixed the long-press and the greeting ✨"}</h2>
+  <p class="muted" style="text-align:center;margin:0">Glom 20.0</p>
   <ul style="margin:14px 0 0;padding-inline-start:22px;line-height:1.85;color:var(--muted)">
    ${items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
   <p class="aboutSig" dir="ltr" lang="en" style="margin-top:14px;color:var(--text)">This app made by le Mohamed Alaa for the love of le 67 boii</p>
@@ -2895,23 +2926,31 @@ async function importEncryptedBackup(envelope){
 const fxReduced=()=>DB.settings.effects==="off"||matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* ---- 16: animated greeting ---- */
 let greetPlayed=false;
+function greetIcon(kind){
+ const c='fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"';
+ if(kind==="night")return `<svg viewBox="0 0 24 24" ${c}><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/><path d="M17.5 3.5v2M16.5 4.5h2"/></svg>`;
+ if(kind==="morning")return `<svg viewBox="0 0 24 24" ${c}><path d="M6 17a6 6 0 0 1 12 0"/><path d="M12 5V2.5M5.6 7.6 4 6M18.4 7.6 20 6M3 20.5h18M7 20.5h.01M17 20.5h.01"/></svg>`;
+ if(kind==="evening")return `<svg viewBox="0 0 24 24" ${c}><path d="M6 16a6 6 0 0 1 12 0"/><path d="M12 4v3M5.6 6.6 4 5M18.4 6.6 20 5M3 20h18M6.5 16.8h.01M17.5 16.8h.01"/></svg>`;
+ /* afternoon: sun behind a cloud, like Mohamed's screenshot */
+ return `<svg viewBox="0 0 24 24" ${c}><circle cx="15.5" cy="7.5" r="3.4"/><path d="M15.5 1.8v1.6M21.2 7.5h-1.6M19.5 3.5l-1.1 1.1M11.5 3.5l1.1 1.1"/><path d="M7 20.5h10.2a3.6 3.6 0 0 0 .7-7.1 5.2 5.2 0 0 0-10 .9A3.4 3.4 0 0 0 7 20.5z" fill="currentColor" fill-opacity=".28"/></svg>`;
+}
 function greetingHTML(){
  const ar=DB.settings.lang==="ar",h=new Date().getHours();
- const hi=ar?(h<5?"سهرة حلوة":h<12?"صباح الخير":h<17?"نهارك سعيد":h<22?"مساء الخير":"سهرة حلوة")
-           :(h<5?"Night owl mode":h<12?"Good morning":h<17?"Good afternoon":h<22?"Good evening":"Night owl mode");
+ const kind=h<5?"night":h<12?"morning":h<17?"afternoon":h<22?"evening":"night";
+ const hi=ar?{morning:"صباح الخير",afternoon:"نهارك سعيد",evening:"مساء الخير",night:"ليلة هادية"}[kind]
+           :{morning:"Good Morning",afternoon:"Good Afternoon",evening:"Good Evening",night:"Good Night"}[kind];
  const name=(DB.settings.name||"").trim();
- const dateStr=new Date().toLocaleDateString(ar?"ar-EG":"en-GB",{weekday:"long",day:"numeric",month:"long"});
  let nameHTML="";
  if(name){
-  /* Latin names assemble letter by letter; Arabic assembles word by
-     word so letter joining stays intact. */
-  const parts=/[\u0600-\u06FF]/.test(name)?name.split(/\s+/):[...name];
-  const sep=/[\u0600-\u06FF]/.test(name)?" ":"";
-  nameHTML=(ar?"، ":", ")+parts.map((c,i)=>
-   `<span class="hgL" style="animation-delay:${i*55}ms">${esc(c)===" "?"&nbsp;":esc(c)}</span>`).join(sep);
+  /* Latin names assemble letter by letter; Arabic word by word so
+     letter joining stays intact. Name comes from Settings. */
+  const isAr=/[\u0600-\u06FF]/.test(name);
+  const parts=isAr?name.split(/\s+/):[...name];
+  nameHTML=`<div class="hgName">`+parts.map((c,i)=>
+   `<span class="hgL" style="animation-delay:${120+i*55}ms">${esc(c)===" "?"&nbsp;":esc(c)}</span>`).join(isAr?" ":"")+`</div>`;
  }
  const play=!greetPlayed&&!fxReduced();greetPlayed=true;
- return `<div class="heroGreet${play?" play":""}"><div class="hgHi">${hi}${nameHTML} 🖤</div><div class="hgDate">${dateStr}</div></div>`;
+ return `<div class="heroGreet${play?" play":""}"><div class="hgTop"><span class="hgIcon" aria-hidden="true">${greetIcon(kind)}</span><span class="hgHi">${hi}</span></div>${nameHTML}</div>`;
 }
 /* ---- 5: count-up numbers ---- */
 function runCountUps(animate){
@@ -2989,13 +3028,22 @@ function syncFocusPill(){
   if(sc)rip.style.setProperty("--rc",sc);
   el.appendChild(rip);setTimeout(()=>rip.remove(),700);
  },{passive:true});
- /* 13: long-press lift (cards only, not controls / homework rows) */
- let liftTimer=null,liftEl=null,liftX=0,liftY=0;
+ /* 13: long-press lift — everything else blurs, the card alone stays
+    sharp on top. A fixed clone sits ABOVE the blurred scrim; the
+    original keeps its place in flow (invisible) so nothing jumps.
+    (v19 put the card itself under the scrim: its z-index was trapped
+    inside the page stacking context, so the whole screen blurred.) */
+ let liftTimer=null,liftEl=null,liftClone=null,liftX=0,liftY=0;
  function endLift(){
   clearTimeout(liftTimer);liftTimer=null;
-  if(liftEl){liftEl.classList.remove("lifted");liftEl=null}
   const sc=$("#liftScrim");if(sc)sc.classList.remove("on");
+  if(liftEl){liftEl.classList.remove("liftSrc","lifted");liftEl=null}
+  if(liftClone){const c=liftClone;liftClone=null;c.classList.add("drop");
+   setTimeout(()=>c.remove(),300)}
  }
+ document.addEventListener("contextmenu",e=>{
+  if(e.target.closest&&e.target.closest("#page-home .card,#page-home .dashCard,#page-home .badgeCard,.heroGreet"))e.preventDefault();
+ });
  document.addEventListener("pointerdown",e=>{
   const btn=e.target.closest("button");
   if(tab!=="home"||fxReduced()||(btn&&!btn.classList.contains("dashCard"))||e.target.closest("input,select,textarea,a,.hwItem,#nav,.sheet"))return;
@@ -3004,7 +3052,19 @@ function syncFocusPill(){
   liftX=e.clientX;liftY=e.clientY;
   clearTimeout(liftTimer);
   liftTimer=setTimeout(()=>{
-   liftEl=el;el.classList.add("lifted");
+   endLift();
+   const r=el.getBoundingClientRect();
+   const clone=el.cloneNode(true);
+   clone.removeAttribute("id");
+   clone.querySelectorAll("[id]").forEach(n=>n.removeAttribute("id"));
+   clone.classList.remove("liftSrc");
+   clone.classList.add("liftClone","lifted");
+   clone.setAttribute("aria-hidden","true");
+   clone.style.left=r.left+"px";clone.style.top=r.top+"px";
+   clone.style.width=r.width+"px";clone.style.height=r.height+"px";
+   document.body.appendChild(clone);
+   liftEl=el;liftClone=clone;
+   el.classList.add("liftSrc");
    const sc=$("#liftScrim");if(sc)sc.classList.add("on");
    suppressClickUntil=Date.now()+450;
    if(navigator.vibrate)try{navigator.vibrate(18)}catch(_){}
@@ -3017,6 +3077,7 @@ function syncFocusPill(){
   if(liftEl)suppressClickUntil=Date.now()+350;
   endLift();
  },{passive:true}));
+ document.addEventListener("keydown",e=>{if(e.key==="Escape")endLift()});
  /* 12: swipe homework — right done, left delete (confirm first).
     Horizontal intent only; vertical scroll is never hijacked
     (touch-action:pan-y + direction lock). */
@@ -3179,7 +3240,7 @@ if(DB_VALID&&(DB.onboarded||dbHasRealData(DB)))save();
 function postUnlockInit(){
  if(DB_RECOVERED)setTimeout(()=>{try{toast(protStr().recovered)}catch(e){}},900);
  if(!DB.onboarded){setTimeout(showWelcome,450);}
- else if(DB.lastSeenVersion!=="19.0"){DB.lastSeenVersion="19.0";save();
+ else if(DB.lastSeenVersion!=="20.0"){DB.lastSeenVersion="20.0";save();
   setTimeout(()=>{showWhatsNew6();
    if(DB.settings.autoUpdate!==false)setTimeout(()=>checkUpdates(false),1200);},650);}
  else if(DB.settings.autoUpdate!==false)setTimeout(()=>checkUpdates(false),1400);
