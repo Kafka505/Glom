@@ -1,9 +1,9 @@
 {
-  "versionCode": 17,
-  "versionName": "17.0",
-  "notes_ar": "🪲Squashed sum bugs",
-  "notes_en": "🪲Squashed sum bugs",
+  "versionCode": 18,
+  "versionName": "18.0",
+  "notes_ar": "عملت glow-up للشكل كله ✨ الدوك بقى مغناطيسي والأيقونات بتتحرك لما تدوس عليها، الكروت بتلمع تحت صباعك وظلها بلون المادة، اسحب الواجب يمين يخلص وشمال يتمسح، ودوس مطول على أي كارد هيطفو فوق الصفحة. التايمر بقى ليه حبة عايمة تتابعه وانت في أي قسم، الخلفية بتتنفس وبتتحرك مع ميل الموبايل، ونجوم Space بتلمع أكتر وشهاب بيعدي كل شوية، الأرقام بتعد قدامك والاحتفال بقى أكبر، واسمك بيظهر في الرئيسية بحروف بتتجمع. جرب وقولي رأيك 🖤\nThis app made by le Mohamed Alaa for the love of le 67 boii",
+  "notes_en": "Gave the whole look a glow-up ✨ the dock is magnetic now and the icons move when you tap them, cards shine under your finger with subject-colored shadows, swipe homework right to finish it and left to delete it, and long-press any card to lift it above the page. The timer has a floating pill so you can follow it from any section, the background breathes and moves with your phone's tilt, Space stars twinkle brighter with a shooting star now and then, numbers count up, celebrations got bigger, and your name assembles on Home. Try it and tell me what you think 🖤\nThis app made by le Mohamed Alaa for the love of le 67 boii",
   "apk_b64_url": "https://raw.githubusercontent.com/Kafka505/Luma/main/Luma.apk.b64",
   "image_b64_url": "https://raw.githubusercontent.com/Kafka505/Luma/main/update-image.jpg.b64",
-  "sha256": "df673065d63bad6fbe254f2e7fb339201b61a1c2a39032a046fe397d18ced04c"
+  "sha256": "1d5b6415ff628c3ab8b3ad695617540ddf2cdabbeae0c626b4176e3c5445fcbe"
 }
