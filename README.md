@@ -8,7 +8,7 @@ Liquid-glass study, schedule and homework-reminder Android app by
 Mohamed Alaa (Kafka505) — "This app made by le Mohamed Alaa for the
 love of le 67 boii". Native Java WebView shell (`src/`) + offline
 HTML/CSS/JS UI (`assets/index.html`). Package `com.kafka505.app`,
-current version 20.0 (versionCode 20), min SDK 24, target SDK 34.
+current version 21.0 (versionCode 21), min SDK 24, target SDK 34.
 Arabic/English, light/dark, three UI modes (Liquid Glass, Theme You,
 Space), profile picture, custom in-app date/time pickers, and no
 preloaded content — the user enters everything from scratch.
@@ -24,6 +24,8 @@ preloaded content — the user enters everything from scratch.
   are regenerable from the adaptive-icon XML (realistic white G —
   Liberation Sans Bold glyph outline — on black with light gray dots). Mohamed's update image (four-photo
   orbit composite) is in the repo as `update-image.jpg.b64`.
+- `announcement.json` (repo root) — Mohamed's announcement to users
+  (see v21 below). Changing this file alone sends a new message.
 - `update.json`, `Luma.apk.b64`, `update-image.jpg.b64` (repo root) —
   the remote-update files. Installed Glom apps fetch `update.json`
   on launch and, if a newer versionCode is published, download and
@@ -465,3 +467,28 @@ subtle, once per session. Header sub-line is now just the date.
 
 Update message: same four-photo orbit, Mohamed's casual first-person
 voice (Arabic + English), signature line in What's-new.
+
+
+## v21.0 — announcements from Mohamed (no update needed per message)
+
+Mohamed can send a message to everyone using Glom without shipping an
+app update. `announcement.json` at the repo root carries
+`{id, title_ar, title_en, body_ar, body_en}`; `{name}` in the text is
+replaced with the user's Settings name, and the ar/en text follows the
+app language. The app checks the file on launch and roughly every
+6 hours in the background (inexact alarm, re-armed on boot). A new
+unseen `id` posts ONE native notification (personalized); tapping it
+opens Glom to the in-app announcement dialog (four-photo orbit
+header). The dialog also shows on opening the app. Dismissing it
+marks that `id` seen forever — it never re-notifies or re-shows.
+Launch order is What's-new (on upgrade) -> announcement -> update
+check, so dialogs never stomp each other.
+
+### Sending a future announcement
+Edit only `announcement.json` at the repo root: give it a NEW unique
+`id` (e.g. `2026-12-20-hello`) and the ar/en title/body (use `{name}`
+for the user's name), then push that one file to `Kafka505/Luma`
+main. Users on 21.0+ get the notification within ~6 hours (or the
+dialog on next launch). Same `id` = never shown twice, so always
+bump the `id` for a new message. First announcement shipped with
+21.0: id `2026-12-12-glom20` (Mohamed's Glom 20 message, verbatim).

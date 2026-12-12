@@ -22,6 +22,7 @@ public class MainActivity extends Activity {
     private File pendingInstallFile;
     private volatile boolean updateBusy=false;
     private String pendingOpenAdhkar=null;
+    private boolean pendingOpenAnnouncement=false;
     private float maxRefreshRate=0f;
 
     @Override protected void onCreate(Bundle b){
@@ -32,9 +33,14 @@ public class MainActivity extends Activity {
         }
         ReminderReceiver.ensureChannel(this);
         AdhkarReceiver.ensureChannel(this);
+        AnnouncementReceiver.ensureChannel(this);
+        AnnouncementReceiver.schedulePeriodic(this); // v21: ~6h announcement check
         AdhkarReceiver.scheduleAll(this); // arm daily adhkar reminders (defaults 06:00/12:00/20:00)
         applyMaxRefreshRate();
-        if(getIntent()!=null)pendingOpenAdhkar=getIntent().getStringExtra("openAdhkar");
+        if(getIntent()!=null){
+            pendingOpenAdhkar=getIntent().getStringExtra("openAdhkar");
+            pendingOpenAnnouncement=getIntent().getStringExtra("openAnnouncement")!=null;
+        }
         web=new WebView(this);
         web.setLayerType(android.view.View.LAYER_TYPE_HARDWARE,null);
         web.setBackgroundColor(0xFF06060F);
@@ -58,7 +64,9 @@ public class MainActivity extends Activity {
         s.setTextZoom(100);
         web.setInitialScale(100);
         web.setWebViewClient(new WebViewClient(){
-            @Override public void onPageFinished(WebView v,String url){ deliverOpenAdhkar(); }
+            @Override public void onPageFinished(WebView v,String url){
+                deliverOpenAdhkar(); deliverOpenAnnouncement();
+            }
         });
         // v17 BUG FIX: without a WebChromeClient, Android WebView silently
         // auto-cancels JS confirm()/alert()/prompt() — every confirm-gated
@@ -140,6 +148,18 @@ public class MainActivity extends Activity {
             getWindow().setAttributes(lp);
         }catch(Exception ignored){}
     }
+    // v21: notification tap -> open app straight to the announcement dialog.
+    private void deliverOpenAnnouncement(){
+        if(!pendingOpenAnnouncement||web==null)return;
+        pendingOpenAnnouncement=false;
+        AnnouncementReceiver.check(this,false,o->{
+            final String payload=o==null?"null":JSONObject.quote(o.toString());
+            runOnUiThread(()->{ try{
+                web.evaluateJavascript(
+                  "window.__openAnnouncement&&window.__openAnnouncement("+payload+")",null);
+            }catch(Exception ignored){} });
+        });
+    }
     private void deliverOpenAdhkar(){
         if(pendingOpenAdhkar==null||web==null)return;
         final String which=pendingOpenAdhkar; pendingOpenAdhkar=null;
@@ -153,6 +173,9 @@ public class MainActivity extends Activity {
         if(intent!=null){
             String open=intent.getStringExtra("openAdhkar");
             if(open!=null){ pendingOpenAdhkar=open; deliverOpenAdhkar(); }
+            if(intent.getStringExtra("openAnnouncement")!=null){
+                pendingOpenAnnouncement=true; deliverOpenAnnouncement();
+            }
         }
     }
 
@@ -174,7 +197,7 @@ public class MainActivity extends Activity {
     }
     private String installedVersionName(){
         try{ return getPackageManager().getPackageInfo(getPackageName(),0).versionName; }
-        catch(Exception e){ return "17.0"; }
+        catch(Exception e){ return "21.0"; }
     }
     private String httpGet(String url, boolean progress) throws Exception{
         HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();
@@ -542,6 +565,24 @@ public class MainActivity extends Activity {
                     catch(Exception ignored){}
                 }
             });
+        }
+        // ===== v21: announcements (notification + in-app dialog) =====
+        @JavascriptInterface public void setAnnouncementProfile(String name,String lang){
+            try{ AnnouncementReceiver.prefs(MainActivity.this).edit()
+                .putString("name",name==null?"":name)
+                .putString("lang",lang==null?"ar":lang).apply(); }catch(Exception ignored){}
+        }
+        @JavascriptInterface public void checkAnnouncement(){
+            AnnouncementReceiver.check(MainActivity.this,false,o->{
+                final String payload=o==null?"null":JSONObject.quote(o.toString());
+                runOnUiThread(()->{ try{
+                    web.evaluateJavascript(
+                      "window.__announcementResult&&window.__announcementResult("+payload+")",null);
+                }catch(Exception ignored){} });
+            });
+        }
+        @JavascriptInterface public void announcementSeen(String id){
+            try{ AnnouncementReceiver.markSeen(MainActivity.this,id); }catch(Exception ignored){}
         }
         @JavascriptInterface public String appVersion(){ return installedVersionName(); }
         @JavascriptInterface public int appVersionCode(){ return installedVersionCode(); }

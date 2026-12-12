@@ -6,5 +6,6 @@ public class BootReceiver extends BroadcastReceiver{
         ReminderReceiver.scheduleAll(c,json);
         AdhkarReceiver.scheduleAll(c);
         ReminderReceiver.rearmTimer(c);
+        AnnouncementReceiver.schedulePeriodic(c);
     }
 }
