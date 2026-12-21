@@ -13,7 +13,7 @@ public class ApkProvider extends ContentProvider {
     @Override public boolean onCreate(){ return true; }
     private File fileFor(Uri uri){
         String name=uri.getLastPathSegment();
-        if(name==null||name.contains("/")||name.contains("..")) name="Glom-update.apk";
+        if(!"Glom-update.apk".equals(name)) name="Glom-update.apk";
         return new File(getContext().getCacheDir(), name);
     }
     @Override public ParcelFileDescriptor openFile(Uri uri,String mode) throws FileNotFoundException{

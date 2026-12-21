@@ -50,7 +50,10 @@ public class ReminderReceiver extends BroadcastReceiver {
             NotificationManager nm=(NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE);
             JSONArray arr=new JSONArray(json);
             java.util.HashSet<Integer> keep=new java.util.HashSet<>();
-            for(int i=0;i<arr.length();i++) keep.add(arr.getJSONObject(i).optInt("id",i+1));
+            for(int i=0;i<arr.length();i++){
+                JSONObject o=arr.optJSONObject(i);
+                if(o!=null)keep.add(o.optInt("id",i+1));
+            }
             // Cancel every alarm from the previous list that is no longer
             // wanted (homework done or deleted) — including any already
             // shown notification for it. v17: the previous list is read
@@ -59,19 +62,22 @@ public class ReminderReceiver extends BroadcastReceiver {
                 String prev=c.getSharedPreferences("reminders",Context.MODE_PRIVATE).getString("list","[]");
                 JSONArray old=new JSONArray(prev);
                 for(int i=0;i<old.length();i++){
-                    int oid=old.getJSONObject(i).optInt("id",i+1);
+                    JSONObject oo=old.optJSONObject(i); if(oo==null)continue;
+                    int oid=oo.optInt("id",i+1);
                     if(!keep.contains(oid)){
                         am.cancel(alarmPi(c,oid,"",""));
                         if(nm!=null) nm.cancel(oid);
                     }
                 }
             }catch(Exception ignored){}
-            c.getSharedPreferences("reminders",Context.MODE_PRIVATE).edit().putString("list",json).apply();
             for(int i=0;i<arr.length();i++){
-                JSONObject o=arr.getJSONObject(i);
-                int id=o.optInt("id",i+1); long at=o.optLong("at",0);
-                setAlarm(c,at,alarmPi(c,id,o.optString("title","Glom"),o.optString("body","")));
+                try{
+                    JSONObject o=arr.optJSONObject(i); if(o==null)continue;
+                    int id=o.optInt("id",i+1); long at=o.optLong("at",0);
+                    setAlarm(c,at,alarmPi(c,id,o.optString("title","Glom"),o.optString("body","")));
+                }catch(Exception ignored){}
             }
+            c.getSharedPreferences("reminders",Context.MODE_PRIVATE).edit().putString("list",json).apply();
         }catch(Exception e){}
     }
     // v17: focus-timer completion alarm — fires even if Glom is closed.

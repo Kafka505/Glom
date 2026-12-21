@@ -1,9 +1,9 @@
 {
-  "versionCode": 22,
-  "versionName": "22.0",
-  "notes_ar": "صلحت الرسايل يا جماعة ✨ كانت ممكن متوصلكش لو البرنامج كان مفتوح أصلاً، دلوقتي أول ما ترجع للبرنامج هتلاقي رسالتي قدامك باسمك. ولو عايز تشوف آخر رسالة في أي وقت هتلاقيها في الإعدادات: رسايل من محمد 💌 حدث وقولي وصلتك ولا لا 🖤\nThis app made by le Mohamed Alaa for the love of le 67 boii",
-  "notes_en": "Fixed the messages ✨ they could miss you if the app was already open, now the second you're back in Glom you'll find my message waiting with your name on it. And my latest message lives in Settings anytime: Messages from Mohamed 💌 Update and tell me if it reached you 🖤\nThis app made by le Mohamed Alaa for the love of le 67 boii",
+  "versionCode": 23,
+  "versionName": "23.0",
+  "notes_ar": "Squashed sum bugs 🐛",
+  "notes_en": "Squashed sum bugs 🐛",
   "apk_b64_url": "https://raw.githubusercontent.com/Kafka505/Luma/main/Luma.apk.b64",
   "image_b64_url": "https://raw.githubusercontent.com/Kafka505/Luma/main/update-image.jpg.b64",
-  "sha256": "9383e8b451feccd343e3773e47157da90f6a9dfaee74430064b21c85eb7ecba5"
+  "sha256": "d084a00a28eb4f4fb46ab74d1a168c61a9cf176eeeb0105efb7b650e249eb021"
 }

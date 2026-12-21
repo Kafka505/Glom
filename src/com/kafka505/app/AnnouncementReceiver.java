@@ -48,8 +48,11 @@ public class AnnouncementReceiver extends BroadcastReceiver {
         try{
             AlarmManager am=(AlarmManager)c.getSystemService(Context.ALARM_SERVICE);
             if(am==null)return;
-            am.setInexactRepeating(AlarmManager.RTC_WAKEUP,
-                System.currentTimeMillis()+INTERVAL,INTERVAL,alarmPi(c));
+            long now=System.currentTimeMillis();
+            long next=prefs(c).getLong("nextPeriodic",0);
+            if(next<=now){ next=now+INTERVAL;
+                prefs(c).edit().putLong("nextPeriodic",next).apply(); }
+            am.setInexactRepeating(AlarmManager.RTC_WAKEUP,next,INTERVAL,alarmPi(c));
         }catch(Exception ignored){}
     }
     static String personalize(Context c,String template){
@@ -101,14 +104,16 @@ public class AnnouncementReceiver extends BroadcastReceiver {
             try{
                 HttpURLConnection conn=(HttpURLConnection)
                     new URL(URL+"?t="+System.currentTimeMillis()).openConnection();
-                conn.setConnectTimeout(12000); conn.setReadTimeout(20000);
+                conn.setConnectTimeout(4000); conn.setReadTimeout(5000);
                 conn.setRequestProperty("User-Agent","Glom-Announcements");
                 conn.setRequestProperty("Cache-Control","no-cache");
                 if(conn.getResponseCode()!=200)throw new IOException("HTTP "+conn.getResponseCode());
                 InputStream is=conn.getInputStream();
                 ByteArrayOutputStream bos=new ByteArrayOutputStream();
-                byte[] buf=new byte[8192]; int n;
-                while((n=is.read(buf))>0)bos.write(buf,0,n);
+                byte[] buf=new byte[8192]; int n; long tot=0;
+                while((n=is.read(buf))>0){ tot+=n;
+                    if(tot>256*1024)throw new IOException("too large");
+                    bos.write(buf,0,n); }
                 is.close(); conn.disconnect();
                 JSONObject o=new JSONObject(new String(bos.toByteArray(),StandardCharsets.UTF_8));
                 String id=o.optString("id","").trim();
@@ -122,8 +127,7 @@ public class AnnouncementReceiver extends BroadcastReceiver {
                     }
                 }else{
                     // seen (or empty) announcement: drop any stale pending copy
-                    if(id.equals(sp.getString("seenId","")))
-                        sp.edit().remove("pending").apply();
+                    sp.edit().remove("pending").apply();
                 }
             }catch(Exception ignored){
                 result=pending(c); // offline: a stored pending one can still show
@@ -141,14 +145,16 @@ public class AnnouncementReceiver extends BroadcastReceiver {
             try{
                 HttpURLConnection conn=(HttpURLConnection)
                     new URL(URL+"?t="+System.currentTimeMillis()).openConnection();
-                conn.setConnectTimeout(12000); conn.setReadTimeout(20000);
+                conn.setConnectTimeout(8000); conn.setReadTimeout(10000);
                 conn.setRequestProperty("User-Agent","Glom-Announcements");
                 conn.setRequestProperty("Cache-Control","no-cache");
                 if(conn.getResponseCode()!=200)throw new IOException("HTTP "+conn.getResponseCode());
                 InputStream is=conn.getInputStream();
                 ByteArrayOutputStream bos=new ByteArrayOutputStream();
-                byte[] buf=new byte[8192]; int n;
-                while((n=is.read(buf))>0)bos.write(buf,0,n);
+                byte[] buf=new byte[8192]; int n; long tot=0;
+                while((n=is.read(buf))>0){ tot+=n;
+                    if(tot>256*1024)throw new IOException("too large");
+                    bos.write(buf,0,n); }
                 is.close(); conn.disconnect();
                 result=new JSONObject(new String(bos.toByteArray(),StandardCharsets.UTF_8));
             }catch(Exception ignored){
@@ -173,6 +179,7 @@ public class AnnouncementReceiver extends BroadcastReceiver {
         if(nm!=null)nm.cancel(NOTIF_ID);
     }
     @Override public void onReceive(Context c,Intent in){
+        prefs(c).edit().putLong("nextPeriodic",System.currentTimeMillis()+INTERVAL).apply();
         // ~6h background tick: notify once per new id, nothing else.
         final PendingResult pr=goAsync();
         check(c,true,o->{ try{pr.finish();}catch(Exception ignored){} });

@@ -64,6 +64,10 @@ public class MainActivity extends Activity {
         s.setTextZoom(100);
         web.setInitialScale(100);
         web.setWebViewClient(new WebViewClient(){
+            @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest req){
+                String u=req.getUrl()==null?"":req.getUrl().toString();
+                return !u.startsWith("file:///android_asset/");
+            }
             @Override public void onPageFinished(WebView v,String url){
                 pageLoaded=true;
                 deliverOpenAdhkar(); deliverOpenAnnouncement();
@@ -127,6 +131,10 @@ public class MainActivity extends Activity {
         }
     }
     @Override protected void onSaveInstanceState(Bundle o){ super.onSaveInstanceState(o); web.saveState(o); }
+    @Override protected void onDestroy(){
+        if(web!=null){ try{web.stopLoading();web.destroy();}catch(Exception ignored){} web=null; }
+        super.onDestroy();
+    }
     @Override public void onBackPressed(){ if(web.canGoBack()) web.goBack(); else super.onBackPressed(); }
 
 
@@ -182,9 +190,9 @@ public class MainActivity extends Activity {
         setIntent(intent);
         if(intent!=null){
             String open=intent.getStringExtra("openAdhkar");
-            if(open!=null){ pendingOpenAdhkar=open; deliverOpenAdhkar(); }
+            if(open!=null){ pendingOpenAdhkar=open; if(pageLoaded)deliverOpenAdhkar(); }
             if(intent.getStringExtra("openAnnouncement")!=null){
-                pendingOpenAnnouncement=true; deliverOpenAnnouncement();
+                pendingOpenAnnouncement=true; if(pageLoaded)deliverOpenAnnouncement();
             }
         }
     }
@@ -207,9 +215,12 @@ public class MainActivity extends Activity {
     }
     private String installedVersionName(){
         try{ return getPackageManager().getPackageInfo(getPackageName(),0).versionName; }
-        catch(Exception e){ return "22.0"; }
+        catch(Exception e){ return "23.0"; }
     }
     private String httpGet(String url, boolean progress) throws Exception{
+        return httpGet(url,progress,24*1024*1024);
+    }
+    private String httpGet(String url, boolean progress, long maxBytes) throws Exception{
         HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();
         c.setConnectTimeout(12000); c.setReadTimeout(30000);
         c.setRequestProperty("User-Agent","Glom-Updater");
@@ -221,7 +232,9 @@ public class MainActivity extends Activity {
         ByteArrayOutputStream bos=new ByteArrayOutputStream();
         byte[] buf=new byte[16384]; int n; long read=0; int lastPct=-1;
         while((n=is.read(buf))>0){
-            bos.write(buf,0,n); read+=n;
+            read+=n;
+            if(read>maxBytes){ is.close(); c.disconnect(); throw new IOException("response too large"); }
+            bos.write(buf,0,n);
             if(progress&&total>0){
                 int pct=(int)Math.min(100,read*100/total);
                 if(pct!=lastPct){ lastPct=pct;
@@ -240,7 +253,7 @@ public class MainActivity extends Activity {
         updCallback(updEvent("checking"));
         new Thread(()->{
             try{
-                String body=httpGet(UPDATE_URL+"?t="+System.currentTimeMillis(),false);
+                String body=httpGet(UPDATE_URL+(UPDATE_URL.contains("?")?"&":"?")+"t="+System.currentTimeMillis(),false,1024*1024);
                 JSONObject man=new JSONObject(body);
                 int remote=man.optInt("versionCode",0);
                 if(remote>installedVersionCode()){
@@ -253,7 +266,7 @@ public class MainActivity extends Activity {
                     String imgUrl=man.optString("image_b64_url","");
                     if(!imgUrl.isEmpty()){
                         try{
-                            String ib64=httpGet(imgUrl+"?t="+System.currentTimeMillis(),false).replaceAll("\\s+","");
+                            String ib64=httpGet(imgUrl+(imgUrl.contains("?")?"&":"?")+"t="+System.currentTimeMillis(),false,700000).replaceAll("\\s+","");
                             if(ib64.length()>0 && ib64.length()<600000)
                                 o.put("image","data:image/jpeg;base64,"+ib64);
                         }catch(Exception ignored){}
@@ -282,15 +295,16 @@ public class MainActivity extends Activity {
             try{
                 String url=pendingManifest.optString("apk_b64_url","");
                 String sha=pendingManifest.optString("sha256","").trim().toLowerCase();
-                if(url.isEmpty()) throw new IOException("missing apk url");
-                String b64=httpGet(url+"?t="+System.currentTimeMillis(),true);
+                if(url.isEmpty()||!url.startsWith("https://")) throw new IOException("missing apk url");
+                if(sha.isEmpty()) throw new IOException("sha256 missing");
+                String b64=httpGet(url+(url.contains("?")?"&":"?")+"t="+System.currentTimeMillis(),true);
                 byte[] apk=Base64.decode(b64.replaceAll("\\s+",""),Base64.DEFAULT);
                 // verify SHA-256 before offering install
                 MessageDigest md=MessageDigest.getInstance("SHA-256");
                 byte[] dig=md.digest(apk);
                 StringBuilder hex=new StringBuilder();
                 for(byte bb:dig) hex.append(String.format("%02x",bb));
-                if(!sha.isEmpty() && !hex.toString().equals(sha)){
+                if(!hex.toString().equals(sha)){
                     JSONObject o=updEvent("error");
                     o.put("manual",true); o.put("message","sha256 mismatch");
                     updCallback(o);
@@ -453,8 +467,15 @@ public class MainActivity extends Activity {
                 FileOutputStream fos=new FileOutputStream(tmp);
                 fos.write(content.getBytes(StandardCharsets.UTF_8));
                 fos.getFD().sync(); fos.close();
-                if(target.exists()&&!target.delete())return false;
-                return tmp.renameTo(target);
+                if(tmp.renameTo(target))return true;
+                // rename over an existing file can fail on some filesystems:
+                // fall back to copy, keeping the old file until the copy lands
+                File bak=new File(target.getParentFile(),target.getName()+".bak");
+                boolean hadOld=target.exists();
+                if(hadOld&&!target.renameTo(bak))return false;
+                if(tmp.renameTo(target)){ if(hadOld)bak.delete(); return true; }
+                if(hadOld)bak.renameTo(target);
+                return false;
             }catch(Exception e){ return false; }
         }
         private void dailySnapshot(String json){
@@ -472,9 +493,9 @@ public class MainActivity extends Activity {
                 }
             }catch(Exception ignored){}
         }
-        @JavascriptInterface public void saveDataMirror(String json){
+        @JavascriptInterface public boolean saveDataMirror(String json){
             try{
-                if(json==null||json.length()<2)return;
+                if(json==null||json.length()<2)return false;
                 // never let an empty/defaults payload replace a real mirror
                 JSONObject incoming=new JSONObject(json);
                 boolean incomingReal=incoming.optBoolean("onboarded",false)
@@ -487,13 +508,15 @@ public class MainActivity extends Activity {
                         boolean curReal=cur.optBoolean("onboarded",false)
                             ||(cur.optJSONArray("schedule")!=null&&cur.optJSONArray("schedule").length()>0)
                             ||(cur.optJSONArray("homework")!=null&&cur.optJSONArray("homework").length()>0);
-                        if(curReal)return; // protect the real mirror from an empty overwrite
+                        if(curReal)return true; // protect the real mirror from an empty overwrite
                     }catch(Exception ignored){}
                 }
                 if(current.length()>2&&!current.equals(json))
                     writeFileAtomic(mirrorPrevFile(),current);
-                if(writeFileAtomic(mirrorFile(),json)&&incomingReal)dailySnapshot(json);
-            }catch(Exception ignored){}
+                boolean ok=writeFileAtomic(mirrorFile(),json);
+                if(ok&&incomingReal)dailySnapshot(json);
+                return ok;
+            }catch(Exception ignored){ return false; }
         }
         @JavascriptInterface public String readDataMirror(){ return readFileUtf8(mirrorFile()); }
         @JavascriptInterface public String readDataMirrorPrev(){ return readFileUtf8(mirrorPrevFile()); }
@@ -618,8 +641,17 @@ public class MainActivity extends Activity {
         Uri uri=data.getData();
         try{
             if(req==REQ_PHOTO){
+                android.graphics.BitmapFactory.Options bounds=new android.graphics.BitmapFactory.Options();
+                bounds.inJustDecodeBounds=true;
+                InputStream bis=getContentResolver().openInputStream(uri);
+                android.graphics.BitmapFactory.decodeStream(bis,null,bounds);
+                if(bis!=null)bis.close();
+                int sample=1;
+                while(Math.max(bounds.outWidth,bounds.outHeight)/sample>1024)sample*=2;
+                android.graphics.BitmapFactory.Options opts=new android.graphics.BitmapFactory.Options();
+                opts.inSampleSize=sample;
                 InputStream is=getContentResolver().openInputStream(uri);
-                android.graphics.Bitmap bmp=android.graphics.BitmapFactory.decodeStream(is);
+                android.graphics.Bitmap bmp=android.graphics.BitmapFactory.decodeStream(is,null,opts);
                 if(is!=null)is.close();
                 if(bmp==null)throw new IOException("bad image");
                 int max=256; /* profile picture only */
@@ -640,10 +672,13 @@ public class MainActivity extends Activity {
             }else if(req==REQ_IMPORT){
                 InputStream is=getContentResolver().openInputStream(uri);
                 ByteArrayOutputStream bos=new ByteArrayOutputStream(); byte[] buf=new byte[8192]; int n;
-                while((n=is.read(buf))>0) bos.write(buf,0,n); is.close();
+                long totalRead=0;
+                while((n=is.read(buf))>0){ totalRead+=n;
+                    if(totalRead>20*1024*1024)throw new IOException("file too large");
+                    bos.write(buf,0,n); } is.close();
                 String json=new String(bos.toByteArray(),StandardCharsets.UTF_8);
                 web.evaluateJavascript("window.__importData("+JSONObject.quote(json)+")",null);
             }
-        }catch(Exception e){ Toast.makeText(this,"Error: "+e.getMessage(),Toast.LENGTH_LONG).show(); }
+        }catch(Throwable e){ Toast.makeText(this,"Error: "+e.getMessage(),Toast.LENGTH_LONG).show(); }
     }
 }

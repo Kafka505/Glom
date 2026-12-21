@@ -70,6 +70,7 @@ public class AdhkarReceiver extends BroadcastReceiver {
     }
     static void scheduleAll(Context c){
         try{
+            if(!c.getSharedPreferences("adhkar",Context.MODE_PRIVATE).contains("config"))return;
             ensureChannel(c);
             AlarmManager am=(AlarmManager)c.getSystemService(Context.ALARM_SERVICE);
             JSONObject cfg=config(c);

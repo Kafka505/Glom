@@ -8,7 +8,7 @@ Liquid-glass study, schedule and homework-reminder Android app by
 Mohamed Alaa (Kafka505) — "This app made by le Mohamed Alaa for the
 love of le 67 boii". Native Java WebView shell (`src/`) + offline
 HTML/CSS/JS UI (`assets/index.html`). Package `com.kafka505.app`,
-current version 22.0 (versionCode 22), min SDK 24, target SDK 34.
+current version 23.0 (versionCode 23), min SDK 24, target SDK 34.
 Arabic/English, light/dark, three UI modes (Liquid Glass, Theme You,
 Space), profile picture, custom in-app date/time pickers, and no
 preloaded content — the user enters everything from scratch.
@@ -507,3 +507,49 @@ tap; a notification alone never marks it seen), and adds a manual
 that fetches and shows the latest announcement anytime, even if
 already seen (`fetchLatestAnnouncement` bridge; never marks seen or
 notifies by itself).
+
+## v23.0 — Squashed sum bugs 🐛
+
+Full line-by-line audit fix release, no feature or design changes.
+Update message text is exactly "Squashed sum bugs 🐛" in both
+languages, with the same four-photo orbit.
+
+- Import/load hardening: imported or stored data is sanitized in
+  `normalizeV12` (settings types, start tab, name/avatar, accent,
+  numeric clamps, entity ids made onclick-safe and unique, malformed
+  schedule/homework/deck/grade items repaired instead of crashing
+  every launch). Avatar/subject/snapshot escaping fixed.
+- Quarantine copies are deterministic per source and capped at 3
+  instead of growing a new copy on every launch; recovery scan skips
+  quarantine keys. Reset clears quarantine keys.
+- `save()` returns success; "saved" toasts no longer overwrite the
+  save-failure warning. Reminder scheduling is guarded and uses
+  collision-free sequential alarm ids.
+- Update/announcement dialogs queue behind any open sheet instead of
+  stomping unsaved edits; queued announcements flush after What's-new
+  and after PIN unlock; announcement fetch has a timeout; update
+  result parsing and missing-bridge paths fail gracefully.
+- Recurring homework: next occurrence is computed from today when
+  overdue (no past-dated chain), un-completing removes the spawned
+  next occurrence, and hiding the feature no longer breaks a series.
+- Time picker: midnight (00:xx) stays midnight and minute rounding
+  carries into the hour. Calendar selection follows the shown month.
+- Timer: import re-syncs/cancels the native timer alarm; focus/break
+  durations are clamped. Home progress ring gradient now renders.
+  Changelog Glom/Luma naming compares versions numerically. Welcome
+  name survives language switching. Numeric ids compare string-safe.
+  Encrypted backup honors the stored PBKDF2 iteration count. PIN
+  lockout attempts persist across restarts.
+- Native: WebView navigation is locked to the bundled page so the
+  Android bridge is never exposed to external pages; profile photo
+  decodes with sampling (no OOM crash); download/import sizes are
+  capped; update SHA-256 is required and the APK URL must be https;
+  mirror writes rename without delete-first; intent delivery waits
+  for page load; WebView destroyed in onDestroy; configChanges
+  covers density/fontScale/locale; timezone/time changes re-arm
+  alarms; reminder scheduling is per-item guarded; announcement
+  periodic check no longer resets its 6h clock on every app open and
+  fits the goAsync window; adhkar defaults do not arm before first
+  configuration; ApkProvider serves only Glom-update.apk.
+- build.sh refuses to mint a new signing key if debug.keystore is
+  missing (a new key would break in-app updates for everyone).
