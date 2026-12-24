@@ -8,7 +8,7 @@ Liquid-glass study, schedule and homework-reminder Android app by
 Mohamed Alaa (Kafka505) — "This app made by le Mohamed Alaa for the
 love of le 67 boii". Native Java WebView shell (`src/`) + offline
 HTML/CSS/JS UI (`assets/index.html`). Package `com.kafka505.app`,
-current version 30.0 (versionCode 30), min SDK 24, target SDK 34.
+current version 31.0 (versionCode 31), min SDK 24, target SDK 34.
 Arabic/English, light/dark, six UI modes (Liquid Glass, Theme You,
 Space, Aurora, Mono, Sunset), profile picture, custom in-app date/time pickers, and no
 preloaded content — the user enters everything from scratch.
@@ -601,3 +601,27 @@ and English (notes_ar == notes_en == in-app What's-new):
 - Bug found & fixed while working: stray orphan CSS declarations
   left in the v9 dock block (invalid, silently dropped by the
   browser) removed.
+
+## v31.0 — Squashed sum bugs 🐛
+
+Visual bug-fix release from Mohamed's screenshot of 30.0. Update
+message text is exactly "Squashed sum bugs 🐛" in both languages,
+with the same four-photo orbit.
+
+- Dock: all six slots (Home, Schedule, Add, Homework, Timer,
+  Settings) are exactly equal width — the active tab was flex:1.12
+  and the center + was flex:.78, and the indicator was a full-height
+  circle. Now flex:1 1 0 for every slot, indicator is a subtle
+  rounded rect inset inside its slot, the + ball is 34px (icon-row
+  size), and a fixed icon row puts every label on the same baseline.
+  100ms scrub grab unchanged and re-tested.
+- Home: hub grid is a balanced 2-column layout (the full-width lead
+  card orphaned Study tools); paired cards equal height, summaries
+  clamp to 3 lines instead of truncating early, stat tiles equal,
+  hero fully visible under the header with a calmer name size,
+  corner radius toned down, and bottom padding clears the dock.
+- Verified headlessly in Chrome at 412x915 with Mohamed-like data:
+  dock slots 63.7px each on all five tabs, labels aligned, hubs
+  185px wide with equal row heights, stats equal, hero below header,
+  no horizontal overflow, scrub inactive at 50ms / active by 160ms,
+  existing data preserved. No feature or data changes.
