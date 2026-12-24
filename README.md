@@ -8,9 +8,9 @@ Liquid-glass study, schedule and homework-reminder Android app by
 Mohamed Alaa (Kafka505) — "This app made by le Mohamed Alaa for the
 love of le 67 boii". Native Java WebView shell (`src/`) + offline
 HTML/CSS/JS UI (`assets/index.html`). Package `com.kafka505.app`,
-current version 23.0 (versionCode 23), min SDK 24, target SDK 34.
-Arabic/English, light/dark, three UI modes (Liquid Glass, Theme You,
-Space), profile picture, custom in-app date/time pickers, and no
+current version 30.0 (versionCode 30), min SDK 24, target SDK 34.
+Arabic/English, light/dark, six UI modes (Liquid Glass, Theme You,
+Space, Aurora, Mono, Sunset), profile picture, custom in-app date/time pickers, and no
 preloaded content — the user enters everything from scratch.
 
 ## Where things are in this repo
@@ -21,8 +21,9 @@ preloaded content — the user enters everything from scratch.
 - `assets/index.html` — the whole UI (HTML/CSS/JS, offline).
 - `res/` — Android resources (launcher icon XML, file paths).
   The PNG launcher icons are binary and are not in this repo; they
-  are regenerable from the adaptive-icon XML (realistic white G —
-  Liberation Sans Bold glyph outline — on black with light gray dots). Mohamed's update image (four-photo
+  are regenerable from the 1024px master (v30 glossy 3D glass G
+  with gray orbit ring/dots on black; adaptive foreground is a PNG,
+  also binary and not in this repo). Mohamed's update image (four-photo
   orbit composite) is in the repo as `update-image.jpg.b64`.
 - `announcement.json` (repo root) — Mohamed's announcement to users
   (see v21 below). Changing this file alone sends a new message.
@@ -553,3 +554,50 @@ languages, with the same four-photo orbit.
   configuration; ApkProvider serves only Glom-update.apk.
 - build.sh refuses to mint a new signing key if debug.keystore is
   missing (a new key would break in-app updates for everyone).
+
+
+## v30.0 — Le major update boi 😂🫱🦶
+
+Mohamed's dictated update message, verbatim and unified for Arabic
+and English (notes_ar == notes_en == in-app What's-new):
+"Le major update boi 😂🫱🦶". Four-photo orbit header unchanged.
+
+- The existing glass design upgraded in place (no separate mode):
+  deeper layered gradients, edge light, inner accent glow.
+- New live backgrounds: bubbles, waves, touch-following glow;
+  aurora ribbons. New modes Aurora / Mono / Sunset; Space gained a
+  faint nebula, Liquid Glass and Theme You refined.
+- Colors from your photo: manual only, a Settings button extracts
+  accent + accent2 from the profile photo (never automatic);
+  picking a swatch/custom color clears the photo accent2.
+- Home Bento: hero card (greeting, huge name, today's-progress
+  ring, streak/next-class/homework chips), asymmetric hub grid,
+  bento stat tiles.
+- Dock: improved floating capsule, center + quick-add button sized
+  to fit (homework/class/note/deck/exam/grade), labels always
+  visible, scrub grabs after ~100ms of touch (was 320ms) and
+  moving early never cancels it; FAB retired. Dock styles:
+  capsule/compact/wide.
+- New icon: glossy 3D liquid-glass G (gradient + highlight + rim
+  light) on black with gray orbit ring/dots, all densities +
+  adaptive foreground PNG; in-app mark matches.
+- Splash screen: G forms from converging dots/stars, fades out,
+  pointer-events none, never blocks start or the PIN lock.
+- Morphier page transitions, animation-speed setting
+  (calm/normal/fast), haptics + soft sounds toggles.
+- Customization studio in Settings (mode, accent/photo colors,
+  background effect, glass, corners, animation speed, dock style,
+  haptics, sounds, font, density), Settings search, friendlier
+  section order (account, studio, personal, features, adhkar,
+  security, updates, about, data).
+- Timer: immersive hero (bigger ring/clock, mode chips).
+  Schedule: today timeline with now marker + weekly list.
+- Data: schema backward compatible; new settings normalized
+  defensively (bogus mode/bg/speed/dock/accent2 repaired). v16
+  protections untouched. Verified headlessly (jsdom, 59 checks):
+  v23-format data loads/migrates intact, all tabs/features/modes
+  render, scrub timing, settings search, photo-color extraction,
+  fresh install persists nothing.
+- Bug found & fixed while working: stray orphan CSS declarations
+  left in the v9 dock block (invalid, silently dropped by the
+  browser) removed.

@@ -1,9 +1,9 @@
 {
-  "versionCode": 23,
-  "versionName": "23.0",
-  "notes_ar": "Squashed sum bugs 🐛",
-  "notes_en": "Squashed sum bugs 🐛",
+  "versionCode": 30,
+  "versionName": "30.0",
+  "notes_ar": "Le major update boi 😂🫱🦶",
+  "notes_en": "Le major update boi 😂🫱🦶",
   "apk_b64_url": "https://raw.githubusercontent.com/Kafka505/Luma/main/Luma.apk.b64",
   "image_b64_url": "https://raw.githubusercontent.com/Kafka505/Luma/main/update-image.jpg.b64",
-  "sha256": "d084a00a28eb4f4fb46ab74d1a168c61a9cf176eeeb0105efb7b650e249eb021"
+  "sha256": "39bbb7c8bd12c9a7160bd706cf949376855d0eb3a1bc7c641b170ddeb904cdfb"
 }

@@ -341,8 +341,6 @@ body[data-uimode=space] .avatar{background:#111;border-color:rgba(255,255,255,.3
 #nav.scrubbing{transform:translateX(-50%) scale(1.04);box-shadow:0 28px 58px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.28)}
 #nav.scrubbing .pill{transition:none}
 #nav.scrubbing button{pointer-events:none}
- background:linear-gradient(160deg,rgba(52,52,64,.72),rgba(16,16,22,.78));border:1px solid rgba(255,255,255,.16);
- box-shadow:0 22px 48px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.22)}
 body[data-theme=light] #nav{background:linear-gradient(160deg,rgba(44,44,56,.82),rgba(18,18,26,.88))}
 nav .pill{top:6px;bottom:6px;border-radius:999px;background:rgba(255,255,255,.17);border:1px solid rgba(255,255,255,.20);box-shadow:inset 0 1px 0 rgba(255,255,255,.30),0 6px 18px rgba(0,0,0,.28);transition:left .5s cubic-bezier(.34,1.25,.4,1),width .5s cubic-bezier(.34,1.25,.4,1)}
 nav button{flex:1;flex-direction:row;justify-content:center;align-items:center;gap:0;min-height:52px;min-width:0;padding:6px 4px;border-radius:999px;color:rgba(255,255,255,.55);font-size:12.5px}
@@ -689,8 +687,206 @@ body[data-theme=light] .heroGreet .hgIcon{color:#7d8698}
 .heroGreet.play .hgName .hgL{animation:letterIn .6s cubic-bezier(.34,1.55,.64,1) both}
 .heroGreet.play .hgTop{animation:letterIn .55s cubic-bezier(.34,1.4,.64,1) both}
 @media (prefers-reduced-motion:reduce){.heroGreet.play .hgName .hgL,.heroGreet.play .hgTop{animation:none}.liftClone{transition:none}}
+
+/* ===== v30: MAJOR UPDATE =====
+   Existing glass upgraded in place (no separate mode): deeper layers,
+   edge light, inner glow. New modes Aurora/Mono/Sunset + improved
+   Space/Liquid Glass/Theme You. Bento Home + hero, capsule dock with
+   center +, splash, timeline schedule, immersive timer, settings
+   search + customization studio. Performance rules kept: no backdrop
+   blur on scrolling cards, transform/opacity animations, decorative
+   loops pause while scrolling / in Settings / sheet open / hidden. */
+
+/* --- upgraded glass (all modes inherit, modes tint below) --- */
+.glass{background:
+ linear-gradient(150deg,color-mix(in srgb,var(--glass2) 92%,white) 0%,var(--glass) 46%,color-mix(in srgb,var(--accent) 10%,var(--glass)) 100%);
+ border:1px solid color-mix(in srgb,var(--border) 88%,white);
+ box-shadow:var(--shadow),inset 0 1px 0 var(--sheen),inset 0 -14px 28px -18px color-mix(in srgb,var(--accent) 34%,transparent),inset 1px 0 0 rgba(255,255,255,.05)}
+.glass::before{background:
+ linear-gradient(115deg,rgba(255,255,255,.26),transparent 38%),
+ radial-gradient(120% 60% at 50% -10%,rgba(255,255,255,.14),transparent 60%);opacity:.6}
+body[data-theme=light] .glass::before{opacity:.75}
+.card{border-radius:calc(var(--radius) + 4px)}
+.btn{border-radius:19px}
+.chip,.seg button{transition:all .25s cubic-bezier(.34,1.3,.64,1)}
+.seg{flex-wrap:wrap}
+.seg button{flex:1 1 28%}
+input,select,textarea,.pickfield{border-radius:18px}
+
+/* --- living background: touch glow + new effects --- */
+.bg::before{content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(420px circle at var(--glowX,50%) var(--glowY,30%),color-mix(in srgb,var(--accent) 20%,transparent),transparent 68%);
+ transition:opacity .4s}
+.bgFx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+body[data-bgstyle=bubbles] .bgFx{background-image:
+ radial-gradient(circle at 18% 88%,transparent 0 26px,rgba(255,255,255,.14) 27px 29px,transparent 30px),
+ radial-gradient(circle at 72% 96%,transparent 0 18px,rgba(255,255,255,.12) 19px 21px,transparent 22px),
+ radial-gradient(circle at 44% 104%,transparent 0 34px,rgba(255,255,255,.10) 35px 37px,transparent 38px),
+ radial-gradient(circle at 88% 80%,transparent 0 12px,rgba(255,255,255,.14) 13px 15px,transparent 16px),
+ radial-gradient(circle at 30% 112%,transparent 0 14px,rgba(255,255,255,.11) 15px 17px,transparent 18px);
+ background-size:100% 130%;animation:bubblesUp 16s linear infinite}
+@keyframes bubblesUp{from{background-position:0 30%}to{background-position:0 -70%}}
+body[data-bgstyle=waves] .bgFx{background:
+ repeating-radial-gradient(circle at 50% 118%,transparent 0 64px,color-mix(in srgb,var(--accent) 16%,transparent) 65px 67px,transparent 68px 128px);
+ animation:wavesPulse 9s ease-in-out infinite alternate}
+@keyframes wavesPulse{from{transform:scale(1);opacity:.55}to{transform:scale(1.06);opacity:1}}
+body[data-bgstyle=minimal] .bgFx{display:none}
+body.scrolling .bgFx,body[data-tab=settings] .bgFx,body.sheet-open .bgFx,body.doc-hidden .bgFx{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.bgFx{animation:none!important}}
+
+/* --- new modes --- */
+body[data-uimode=aurora]{--bg:#04121a;--text:#f2fffb;--muted:rgba(220,255,244,.62);--glass:rgba(140,255,214,.055);--glass2:rgba(140,255,214,.11);--border:rgba(160,255,220,.18);--input:rgba(140,255,214,.07);--shadow:0 22px 48px rgba(0,10,14,.55);--sheen:rgba(200,255,235,.22);--track:rgba(180,255,230,.12)}
+body[data-uimode=aurora] .bg{background:
+ linear-gradient(180deg,#03141d 0%,#04202a 46%,#071326 100%)}
+body[data-uimode=aurora] .bgFx{background:
+ linear-gradient(102deg,transparent 8%,rgba(45,255,196,.20) 30%,rgba(64,180,255,.16) 48%,rgba(168,85,247,.14) 64%,transparent 88%);
+ filter:blur(26px);transform:skewY(-7deg) scale(1.25);transform-origin:50% 0;
+ animation:auroraFlow 13s ease-in-out infinite alternate}
+@keyframes auroraFlow{from{opacity:.55;transform:skewY(-7deg) translateX(-3%) scale(1.25)}to{opacity:1;transform:skewY(-5deg) translateX(3%) scale(1.32)}}
+body[data-uimode=aurora] #spaceCanvas{display:block;opacity:.5}
+body[data-uimode=mono]{--accent:#8e8ea8}
+body[data-uimode=mono][data-theme=dark]{--bg:#050505;--text:#fff;--muted:rgba(255,255,255,.58);--glass:rgba(255,255,255,.05);--glass2:rgba(255,255,255,.09);--border:rgba(255,255,255,.16);--input:rgba(255,255,255,.06);--shadow:0 20px 44px rgba(0,0,0,.6);--sheen:rgba(255,255,255,.2);--track:rgba(255,255,255,.12)}
+body[data-uimode=mono][data-theme=light]{--bg:#f4f4f6;--text:#0c0c10;--muted:rgba(12,12,16,.58);--glass:rgba(255,255,255,.62);--glass2:rgba(255,255,255,.85);--border:rgba(12,12,16,.12);--input:rgba(255,255,255,.7);--shadow:0 20px 42px rgba(20,20,30,.14);--sheen:rgba(255,255,255,.9);--track:rgba(12,12,16,.1)}
+body[data-uimode=mono] .bg{background:var(--bg)}
+body[data-uimode=mono] .blob,body[data-uimode=mono] .grain{display:none}
+body[data-uimode=mono] .btn{background:var(--text);color:var(--bg);box-shadow:0 12px 28px rgba(0,0,0,.28)}
+body[data-uimode=mono] .btn.ghost{background:var(--input);color:var(--text)}
+body[data-uimode=mono] .stat .big{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--text)}
+body[data-uimode=sunset]{--bg:#1a0b1e;--text:#fff6f0;--muted:rgba(255,226,210,.64);--glass:rgba(255,180,140,.06);--glass2:rgba(255,180,140,.12);--border:rgba(255,196,160,.2);--input:rgba(255,180,140,.08);--shadow:0 22px 48px rgba(26,4,18,.55);--sheen:rgba(255,220,190,.24);--track:rgba(255,210,180,.13)}
+body[data-uimode=sunset] .bg{background:
+ radial-gradient(120% 80% at 50% 108%,rgba(255,122,69,.42),transparent 58%),
+ radial-gradient(90% 60% at 85% -8%,rgba(232,72,140,.30),transparent 60%),
+ linear-gradient(180deg,#160a24 0%,#2a1030 52%,#3d1530 100%)}
+body[data-uimode=sunset] .blob.b1{background:radial-gradient(circle at 35% 35%,#ffb37a,#ff7a45 58%,transparent 72%)}
+body[data-uimode=sunset] .blob.b2{background:radial-gradient(circle at 40% 40%,#ff9ec4,#e5488c 58%,transparent 72%)}
+body[data-uimode=sunset] .blob.b3{background:radial-gradient(circle at 40% 40%,#c86bb8,#7b4dff 60%,transparent 74%)}
+/* improved Space: faint nebula behind the stars */
+body[data-uimode=space] .bg{background:
+ radial-gradient(80% 55% at 78% 8%,rgba(124,92,255,.13),transparent 62%),
+ radial-gradient(70% 50% at 12% 92%,rgba(45,212,191,.09),transparent 62%),#000}
+body[data-uimode=space] .bgFx{display:none}
+
+/* --- splash: G forms from dots/stars --- */
+#splash{position:fixed;inset:0;z-index:140;display:grid;place-items:center;pointer-events:none;
+ background:radial-gradient(90% 70% at 50% 42%,rgba(24,24,36,.92),rgba(0,0,0,.97));
+ transition:opacity .5s ease}
+#splash.gone{opacity:0}
+.splashDots{position:absolute;left:50%;top:44%;width:0;height:0}
+.splashDots i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;
+ background:#cdd2dc;box-shadow:0 0 14px rgba(205,210,220,.8);
+ animation:dotForm .85s cubic-bezier(.22,1.2,.36,1) both}
+@keyframes dotForm{
+ from{transform:rotate(var(--a)) translateX(128px) scale(.4);opacity:0}
+ 55%{opacity:1}
+ to{transform:rotate(var(--a)) translateX(58px) scale(1);opacity:.95}}
+.splashG{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);
+ font-size:96px;font-weight:900;line-height:1;color:#fff;
+ text-shadow:0 0 34px rgba(255,255,255,.4);
+ animation:splashGIn .8s cubic-bezier(.34,1.45,.64,1) .18s both}
+@keyframes splashGIn{from{opacity:0;transform:translate(-50%,-50%) scale(.55)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.splashName{position:absolute;left:50%;top:calc(44% + 86px);transform:translateX(-50%);
+ font-size:21px;font-weight:800;letter-spacing:.34em;color:rgba(255,255,255,.72);
+ animation:splashGIn .7s ease .42s both}
+@media (prefers-reduced-motion:reduce){#splash{display:none}}
+
+/* --- dock v30: capsule, center +, labels always --- */
+#nav{width:min(484px,calc(100vw - 16px));max-width:484px;min-height:70px;padding:6px;border-radius:32px;
+ background:linear-gradient(160deg,rgba(56,56,70,.78),rgba(15,15,22,.86));
+ border:1px solid rgba(255,255,255,.18);
+ box-shadow:0 26px 54px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.26),inset 0 -10px 22px -14px color-mix(in srgb,var(--accent) 55%,transparent)}
+body[data-dockstyle=compact] #nav{width:min(420px,calc(100vw - 28px));min-height:62px}
+body[data-dockstyle=wide] #nav{width:calc(100vw - 12px);max-width:560px;border-radius:26px}
+#nav button{flex:1;min-height:58px;font-size:10px;padding:6px 0 5px}
+#nav button span{max-width:100%;opacity:.85}
+#nav button.on span{opacity:1}
+#nav .dockPlus{flex:.78;min-height:58px}
+#nav .plusBall{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;
+ background:linear-gradient(140deg,color-mix(in srgb,var(--accent) 82%,white),var(--accent) 52%,var(--accent2));
+ box-shadow:0 12px 26px color-mix(in srgb,var(--accent) 52%,transparent),inset 0 1px 0 rgba(255,255,255,.6);
+ transition:transform .22s cubic-bezier(.34,1.56,.64,1)}
+#nav .dockPlus:active .plusBall{transform:scale(.88) rotate(90deg)}
+#nav .plusBall svg{width:21px;height:21px}
+#nav .dockPlus>span:last-child{margin-top:1px}
+body[data-uimode=you] #nav{background:color-mix(in srgb,var(--accent) 12%,var(--glass2))}
+body[data-uimode=mono] #nav{background:linear-gradient(160deg,rgba(40,40,46,.85),rgba(8,8,10,.92))}
+body[data-uimode=mono] #nav .plusBall{background:#fff;color:#000;box-shadow:0 12px 26px rgba(255,255,255,.25)}
+body[data-uimode=space] #nav .plusBall,body[data-uimode=aurora] #nav .plusBall{background:#fff;color:#000}
+body[data-uimode=sunset] #nav{background:linear-gradient(160deg,rgba(74,36,54,.82),rgba(26,10,24,.9))}
+@media (max-width:360px){#nav button{font-size:9px}#nav .plusBall{width:38px;height:38px}}
+.quickGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.quickItem{display:flex;flex-direction:column;align-items:center;gap:9px;padding:20px 10px;border-radius:22px;
+ color:var(--text);font-family:inherit;cursor:pointer;transition:transform .16s}
+.quickItem:active{transform:scale(.95)}
+.quickIc{font-size:27px;line-height:1}
+
+/* --- Home hero + bento --- */
+.heroCard{padding:8px 18px 18px;margin:6px 0 14px;overflow:hidden}
+.heroCard .heroGreet{padding:12px 2px 4px}
+.heroRow{display:flex;gap:16px;align-items:center;margin-top:10px}
+.heroRing{text-align:center;flex:none}
+.heroSide{flex:1;min-width:0}
+.heroChips{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+.dashGrid{grid-template-columns:1.22fr .88fr;gap:12px}
+.dashCard{aspect-ratio:auto;min-height:148px}
+.dashCard.bentoLead{grid-column:1/-1;min-height:132px}
+.dashCard.bentoLead .dsum{-webkit-line-clamp:2}
+.bentoStats{display:grid;grid-template-columns:1.35fr .85fr;gap:12px;margin:12px 0}
+.bentoStats .stat{aspect-ratio:auto;min-height:118px;margin:0}
+@media (max-width:360px){.dashCard{min-height:134px}.heroRow{gap:11px}}
+
+/* --- schedule timeline --- */
+.timeline{position:relative;margin:6px 0 2px;padding-inline-start:2px}
+.timeline::before{content:"";position:absolute;top:8px;bottom:8px;inset-inline-start:64px;width:2px;border-radius:2px;
+ background:linear-gradient(180deg,var(--accent),var(--accent2));opacity:.4}
+.tlItem{display:flex;align-items:center;gap:12px;padding:11px 0;cursor:pointer;position:relative}
+.tlTime{width:46px;flex:none;text-align:end;font-weight:850;font-variant-numeric:tabular-nums;font-size:.94em}
+.tlNode{width:15px;height:15px;border-radius:50%;flex:none;position:relative;z-index:1;
+ border:3px solid var(--bg);box-shadow:0 0 14px currentColor;margin-inline-start:1px}
+.tlBody{flex:1;min-width:0}
+.tlItem.past{opacity:.48}
+.tlNow{display:flex;align-items:center;gap:10px;margin:4px 0 4px 58px;color:var(--accent2);
+ font-size:.8em;font-weight:850}
+[dir=rtl] .tlNow{margin:4px 58px 4px 0}
+.tlNow::after{content:"";flex:1;height:1.5px;border-radius:2px;
+ background:linear-gradient(90deg,var(--accent2),transparent)}
+
+/* --- immersive timer --- */
+.timerHero{padding:26px 18px 22px;
+ background:
+  radial-gradient(90% 60% at 50% 0%,color-mix(in srgb,var(--accent) 24%,transparent),transparent 64%),
+  linear-gradient(150deg,var(--glass2),var(--glass) 55%,color-mix(in srgb,var(--accent2) 12%,var(--glass)))}
+.timerHero .ringwrap{width:min(318px,86vw);height:min(318px,86vw)}
+.timerHero .timer{font-size:clamp(52px,16vw,76px)}
+.timerModeChips{display:flex;gap:8px;justify-content:center;margin-bottom:12px}
+.timerModeChips .badge{opacity:.55;padding:6px 14px}
+.timerModeChips .badge.timerOn{opacity:1;background:color-mix(in srgb,var(--accent) 26%,transparent);
+ border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+
+/* --- settings search --- */
+.setSearch{position:sticky;top:2px;z-index:5;display:flex;align-items:center;gap:9px;
+ padding:4px 16px;border-radius:20px;margin:8px 0 2px}
+.setSearch input{border:0;background:transparent;box-shadow:none;margin:0;padding:11px 0;min-height:46px}
+.setSearch input:focus{box-shadow:none;border:0}
+
+/* --- animation speed --- */
+body[data-anim=slow] .page.pageAnim{animation-duration:.55s}
+body[data-anim=slow] .page.pageAnim .stagger>*{animation-duration:.62s}
+body[data-anim=slow] nav .pill{transition-duration:.7s}
+body[data-anim=fast] .page.pageAnim{animation-duration:.2s}
+body[data-anim=fast] .page.pageAnim .stagger>*{animation-duration:.24s}
+body[data-anim=fast] nav .pill{transition-duration:.3s}
+/* morphier page transition */
+.page.pageAnim{animation:pageMorph30 .42s cubic-bezier(.22,1.18,.36,1) both}
+@keyframes pageMorph30{
+ from{opacity:0;transform:translateX(calc(var(--dir,1)*36px)) translateY(12px) scale(.972)}
+ 60%{opacity:1}
+ to{opacity:1;transform:none}}
+body.scrubbing .page.pageAnim{animation:none}
+@media (prefers-reduced-motion:reduce){.page.pageAnim{animation:none}}
+
 </style></head><body data-theme="dark" data-effects="full" data-bgstyle="aurora" data-uimode="glass">
-<div class="bg" aria-hidden="true"><canvas id="spaceCanvas"></canvas><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="grain"></div></div>
+<div class="bg" aria-hidden="true"><canvas id="spaceCanvas"></canvas><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="bgFx"></div><div class="grain"></div></div>
+<div id="splash" aria-hidden="true"><div class="splashDots"><i style="--a:0deg;animation-delay:0ms"></i><i style="--a:30deg;animation-delay:35ms"></i><i style="--a:60deg;animation-delay:70ms"></i><i style="--a:90deg;animation-delay:105ms"></i><i style="--a:120deg;animation-delay:140ms"></i><i style="--a:150deg;animation-delay:175ms"></i><i style="--a:180deg;animation-delay:210ms"></i><i style="--a:210deg;animation-delay:245ms"></i><i style="--a:240deg;animation-delay:280ms"></i><i style="--a:270deg;animation-delay:315ms"></i><i style="--a:300deg;animation-delay:350ms"></i><i style="--a:330deg;animation-delay:385ms"></i></div><div class="splashG" dir="ltr">G</div><div class="splashName" dir="ltr">Glom</div></div>
 <div id="app">
 <header>
  <div class="mark glass" id="logoMark"></div>
@@ -711,6 +907,7 @@ body[data-theme=light] .heroGreet .hgIcon{color:#7d8698}
 <div class="modal" id="modal"><div class="sheet glass" id="sheet"></div></div>
 <div class="modal" id="pickerModal"><div class="sheet glass" id="pickerSheet"></div></div>
 <input type="file" id="photoInput" accept="image/*" style="display:none">
+<input type="file" id="colorPhotoInput" accept="image/*" style="display:none">
 <button id="focusPill" class="glass" onclick="go('timer')" aria-label="Focus timer"><span class="fpDot"></span><span id="focusPillTxt">25:00</span></button>
 <div class="liftScrim" id="liftScrim"></div>
 <div class="toast glass" id="toast"></div>
@@ -731,7 +928,7 @@ const ICONS={
  moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></svg>',
  check:'<svg viewBox="0 0 24 24"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg>',
  spark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/><path d="M19 16.5l.8 2.2 2.2.8-2.2.8L19 22.5l-.8-2.2-2.2-.8 2.2-.8z"/></svg>',
- k:'<svg viewBox="0 0 48 48" aria-label="Glom"><rect width="48" height="48" rx="12" fill="#000"/><circle cx="37" cy="9" r="1.5" fill="#CDD2DC"/><circle cx="41" cy="17" r="1.1" fill="#BEC4D0"/><circle cx="8" cy="39" r="1.3" fill="#CDD2DC"/><circle cx="35" cy="41" r="1" fill="#B4BAC6"/><path d="M24.448625180897253 31.149059334298116Q26.11287988422576 31.149059334298116 27.67583212735166 30.664254703328506Q29.238784370477568 30.179450072358897 30.09261939218524 29.426917510853833V26.60492040520984H25.114327062228654V23.450072358900144H34.0V30.946454413892905Q32.37916063675832 32.61070911722142 29.781476121562953 33.55137481910275Q27.183791606367585 34.49204052098408 24.3328509406657 34.49204052098408Q19.354558610709116 34.49204052098408 16.67727930535456 31.73516642547033Q14.0 28.97829232995658 14.0 23.913169319826338Q14.0 18.876989869753977 16.6917510853835 16.192474674384947Q19.383502170767002 13.507959479015916 24.434153400868304 13.507959479015916Q31.61215629522431 13.507959479015916 33.565846599131696 18.819102749638205L29.629522431259048 20.005788712011576Q28.99276410998553 18.457308248914615 27.632416787264834 17.66136034732272Q26.27206946454414 16.865412445730822 24.434153400868304 16.865412445730822Q21.424023154848044 16.865412445730822 19.86107091172214 18.68885672937771Q18.29811866859624 20.5123010130246 18.29811866859624 23.913169319826338Q18.29811866859624 27.371924746743847 19.911722141823446 29.26049204052098Q21.52532561505065 31.149059334298116 24.448625180897253 31.149059334298116Z" fill="#fff"/></svg>'
+ k:'<svg viewBox="0 0 48 48" aria-label="Glom"><rect width="48" height="48" rx="12" fill="#000"/><circle cx="37" cy="9" r="1.5" fill="#CDD2DC"/><circle cx="41" cy="17" r="1.1" fill="#BEC4D0"/><circle cx="8" cy="39" r="1.3" fill="#CDD2DC"/><circle cx="35" cy="41" r="1" fill="#B4BAC6"/><defs><linearGradient id="gGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e8ecf4"/><stop offset="1" stop-color="#a8b2c6"/></linearGradient></defs><ellipse cx="24" cy="24" rx="19" ry="7.5" fill="none" stroke="rgba(190,196,208,.65)" stroke-width=".8" transform="rotate(-18 24 24)"/><circle cx="6.5" cy="29.5" r="1.7" fill="#dee3ee"/><circle cx="41.5" cy="18.5" r="1.3" fill="#dee3ee"/><path d="M24.448625180897253 31.149059334298116Q26.11287988422576 31.149059334298116 27.67583212735166 30.664254703328506Q29.238784370477568 30.179450072358897 30.09261939218524 29.426917510853833V26.60492040520984H25.114327062228654V23.450072358900144H34.0V30.946454413892905Q32.37916063675832 32.61070911722142 29.781476121562953 33.55137481910275Q27.183791606367585 34.49204052098408 24.3328509406657 34.49204052098408Q19.354558610709116 34.49204052098408 16.67727930535456 31.73516642547033Q14.0 28.97829232995658 14.0 23.913169319826338Q14.0 18.876989869753977 16.6917510853835 16.192474674384947Q19.383502170767002 13.507959479015916 24.434153400868304 13.507959479015916Q31.61215629522431 13.507959479015916 33.565846599131696 18.819102749638205L29.629522431259048 20.005788712011576Q28.99276410998553 18.457308248914615 27.632416787264834 17.66136034732272Q26.27206946454414 16.865412445730822 24.434153400868304 16.865412445730822Q21.424023154848044 16.865412445730822 19.86107091172214 18.68885672937771Q18.29811866859624 20.5123010130246 18.29811866859624 23.913169319826338Q18.29811866859624 27.371924746743847 19.911722141823446 29.26049204052098Q21.52532561505065 31.149059334298116 24.448625180897253 31.149059334298116Z" fill="url(#gGrad)"/></svg>'
 };
 const T={
 ar:{home:"الرئيسية",schedule:"الجدول",homework:"الواجبات",timer:"المؤقّت",settings:"الإعدادات",
@@ -749,7 +946,7 @@ ar:{home:"الرئيسية",schedule:"الجدول",homework:"الواجبات",
  confirmReset:"متأكد؟ كل الجدول والواجبات والإعدادات هتتمسح وتبدأ من الصفر.",confirmDel:"تحذف ده؟",saved:"اتحفظ",deleted:"اتحذف",imported:"تم الاستيراد",badFile:"الملف ده مش نسخة Glom صحيحة",
  focusDone:"خلصت جلسة التركيز، خد راحة",breakDone:"خلصت الراحة، يلا نذاكر",remindTitle:"تذكير واجب",at:"الساعة",
  getStarted:"ابدأ من هنا",getStartedSub:"البرنامج فاضي تماماً ومستنيك. ضيف جدولك وواجباتك، وكل حاجة هتتحفظ على موبايلك.",addHwCta:"ضيف واجب",addSchedCta:"ضيف حصة",
- appearance:"الشكل",personal:"بياناتك",dataSec:"البيانات",version:"Glom 23.0 — بياناتك على موبايلك بس، أنا مش بشوفها أصلاً.",updates:"التحديثات",curVersion:"الإصدار الحالي",checkUpd:"التحقق من وجود تحديث",autoUpd:"فحص التحديثات تلقائياً",on:"شغال",off:"مقفول",checking:"بشوف لو في ابديت…",upToDate:"انت على آخر نسخة خلاص 🖤",updErr:"النت مش راضي يوصل، جرب تاني كده",updAvail:"يوه، ابديت جديد 🖤",updNow:"يلا حدّث",later:"بعدين",downloading:"بينزل اهو…",installing:"دوس Install وخلاص",needPerm:"اسمح لـ Glom يثبت التطبيقات من الإعدادات وارجع، هيكمل لوحده",updShaErr:"الملف اللي نزل مش سليم، وقفت الابديت",about:"عن Glom",devBy:"تطوير Kafka505",aboutDesc:"عملت Glom عشان جدولك وواجباتك ومؤقت تركيزك يبقوا في حتة واحدة هادية، من غير حسابات ولا زحمة. ظبطه على مزاجك وخلاص.",privacyNote:"بياناتك على موبايلك بس، أنا مش بشوفها ولا بتتبعت لحد. النت هنا بس عشان أشوف لو في ابديت جديد.",whatsNew:"إيه الجديد؟",changelog:"سجل الإصدارات",build:"رقم البناء",sourceCode:"الكود على GitHub",needTitle:"اكتب عنوان ومعاد تسليم",needSubject:"اكتب اسم المادة",greatJob:"برافو، خلصته",uiMode:"شكل الواجهة",modeGlass:"Liquid Glass",modeYou:"Theme You",modeSpace:"Space",profile:"صورتك الشخصية",changePhoto:"غيّر الصورة",removePhoto:"شيل الصورة",addPhoto:"حط صورة شخصية",photoHint:"الصورة بتفضل على موبايلك بس",pickDate:"اختار اليوم",pickTime:"اختار الوقت",confirm:"تمام",am:"صباحاً",pm:"مساءً",hour:"الساعة",minute:"الدقيقة",whatsNew6:"يوه، بقى اسمه Glom 🖤",wnBtn:"يلا بينا",wn1:"غيرت الاسم وبقى Glom، والأيقونة بقت حرف G أصغر وأنضف",wn2:"الدوك بقى مكتوب تحت كل حتة اسمها على طول، مش اللي انت فيها بس",wn3:"والأربع صور دول بقوا يلفوا حوالين بعض كده، شكله عجبني",wn4:"جرب وقولي، لو حاجة مش على مزاجك قولي وأنا أظبطها"},
+ appearance:"الشكل",personal:"بياناتك",dataSec:"البيانات",version:"Glom 30.0 — بياناتك على موبايلك بس، أنا مش بشوفها أصلاً.",updates:"التحديثات",curVersion:"الإصدار الحالي",checkUpd:"التحقق من وجود تحديث",autoUpd:"فحص التحديثات تلقائياً",on:"شغال",off:"مقفول",checking:"بشوف لو في ابديت…",upToDate:"انت على آخر نسخة خلاص 🖤",updErr:"النت مش راضي يوصل، جرب تاني كده",updAvail:"يوه، ابديت جديد 🖤",updNow:"يلا حدّث",later:"بعدين",downloading:"بينزل اهو…",installing:"دوس Install وخلاص",needPerm:"اسمح لـ Glom يثبت التطبيقات من الإعدادات وارجع، هيكمل لوحده",updShaErr:"الملف اللي نزل مش سليم، وقفت الابديت",about:"عن Glom",devBy:"تطوير Kafka505",aboutDesc:"عملت Glom عشان جدولك وواجباتك ومؤقت تركيزك يبقوا في حتة واحدة هادية، من غير حسابات ولا زحمة. ظبطه على مزاجك وخلاص.",privacyNote:"بياناتك على موبايلك بس، أنا مش بشوفها ولا بتتبعت لحد. النت هنا بس عشان أشوف لو في ابديت جديد.",whatsNew:"إيه الجديد؟",changelog:"سجل الإصدارات",build:"رقم البناء",sourceCode:"الكود على GitHub",needTitle:"اكتب عنوان ومعاد تسليم",needSubject:"اكتب اسم المادة",greatJob:"برافو، خلصته",uiMode:"شكل الواجهة",modeGlass:"Liquid Glass",modeYou:"Theme You",modeSpace:"Space",profile:"صورتك الشخصية",changePhoto:"غيّر الصورة",removePhoto:"شيل الصورة",addPhoto:"حط صورة شخصية",photoHint:"الصورة بتفضل على موبايلك بس",pickDate:"اختار اليوم",pickTime:"اختار الوقت",confirm:"تمام",am:"صباحاً",pm:"مساءً",hour:"الساعة",minute:"الدقيقة",whatsNew6:"يوه، بقى اسمه Glom 🖤",wnBtn:"يلا بينا",wn1:"غيرت الاسم وبقى Glom، والأيقونة بقت حرف G أصغر وأنضف",wn2:"الدوك بقى مكتوب تحت كل حتة اسمها على طول، مش اللي انت فيها بس",wn3:"والأربع صور دول بقوا يلفوا حوالين بعض كده، شكله عجبني",wn4:"جرب وقولي، لو حاجة مش على مزاجك قولي وأنا أظبطها"},
 en:{home:"Home",schedule:"Schedule",homework:"Homework",timer:"Timer",settings:"Settings",
  hello:"Welcome",welcome:"Welcome to Glom",welcomeSub:"Your study app, entirely your way. Start from scratch and add everything yourself.",yourName:"Your name (optional)",namePh:"Type your name",startNow:"Get started",chooseLang:"Language",chooseTheme:"Appearance",
  today:"Today's study",noToday:"No classes scheduled today",noTodaySub:"Once you add your schedule, today's classes will appear here.",addClass:"Add a class",upcoming:"Upcoming homework",progress:"Homework progress",done:"done",of:"of",
@@ -765,11 +962,11 @@ en:{home:"Home",schedule:"Schedule",homework:"Homework",timer:"Timer",settings:"
  confirmReset:"Are you sure? Schedule, homework and settings will be erased and you'll start from scratch.",confirmDel:"Delete this?",saved:"Saved",deleted:"Deleted",imported:"Imported",badFile:"That file is not a valid Glom backup",
  focusDone:"Focus session done — take a break",breakDone:"Break over — back to studying",remindTitle:"Homework reminder",at:"at",
  getStarted:"Start here",getStartedSub:"The app is completely empty and waiting for you. Add your schedule and homework; everything stays on your phone.",addHwCta:"Add homework",addSchedCta:"Add a class",
- appearance:"Appearance",personal:"Personal",dataSec:"Data",version:"Glom 23.0 — your stuff stays on your phone, I never see it.",updates:"Updates",curVersion:"Current version",checkUpd:"Check for updates",autoUpd:"Check for updates automatically",on:"On",off:"Off",checking:"Checking if there's an update…",upToDate:"You're on the latest one already 🖤",updErr:"No internet, try again in a bit",updAvail:"Yo, new update 🖤",updNow:"Update it",later:"Later",downloading:"Downloading it now…",installing:"Tap Install and you're done",needPerm:"Let Glom install apps in Settings, come back, it'll carry on by itself",updShaErr:"That download wasn't right, so I stopped the update",about:"About Glom",devBy:"Developed by Kafka505",aboutDesc:"I made Glom so your schedule, homework and focus timer live in one quiet place. No accounts, no clutter — set it up your way and that's it.",privacyNote:"Your stuff stays on your phone. I don't see it and it isn't sent anywhere. Internet here is only for checking if I dropped a new update.",whatsNew:"What's new",changelog:"Changelog",build:"Build",sourceCode:"Source on GitHub",needTitle:"Add a title and a due date",needSubject:"Add a subject name",greatJob:"Nice, done",uiMode:"Interface style",modeGlass:"Liquid Glass",modeYou:"Theme You",modeSpace:"Space",profile:"Profile picture",changePhoto:"Change photo",removePhoto:"Remove photo",addPhoto:"Add a profile photo",photoHint:"Your photo stays on your phone only",pickDate:"Pick a day",pickTime:"Pick a time",confirm:"Done",am:"AM",pm:"PM",hour:"Hour",minute:"Minute",whatsNew6:"Yo, it's Glom now 🖤",wnBtn:"Let's go",wn1:"Renamed it to Glom, and the icon is a smaller, cleaner G now",wn2:"Every dock tab has its name under it all the time, not just the one you're on",wn3:"And these four photos orbit each other now, I like how it looks",wn4:"Try it and tell me, if something's off just say so"}
+ appearance:"Appearance",personal:"Personal",dataSec:"Data",version:"Glom 30.0 — your stuff stays on your phone, I never see it.",updates:"Updates",curVersion:"Current version",checkUpd:"Check for updates",autoUpd:"Check for updates automatically",on:"On",off:"Off",checking:"Checking if there's an update…",upToDate:"You're on the latest one already 🖤",updErr:"No internet, try again in a bit",updAvail:"Yo, new update 🖤",updNow:"Update it",later:"Later",downloading:"Downloading it now…",installing:"Tap Install and you're done",needPerm:"Let Glom install apps in Settings, come back, it'll carry on by itself",updShaErr:"That download wasn't right, so I stopped the update",about:"About Glom",devBy:"Developed by Kafka505",aboutDesc:"I made Glom so your schedule, homework and focus timer live in one quiet place. No accounts, no clutter — set it up your way and that's it.",privacyNote:"Your stuff stays on your phone. I don't see it and it isn't sent anywhere. Internet here is only for checking if I dropped a new update.",whatsNew:"What's new",changelog:"Changelog",build:"Build",sourceCode:"Source on GitHub",needTitle:"Add a title and a due date",needSubject:"Add a subject name",greatJob:"Nice, done",uiMode:"Interface style",modeGlass:"Liquid Glass",modeYou:"Theme You",modeSpace:"Space",profile:"Profile picture",changePhoto:"Change photo",removePhoto:"Remove photo",addPhoto:"Add a profile photo",photoHint:"Your photo stays on your phone only",pickDate:"Pick a day",pickTime:"Pick a time",confirm:"Done",am:"AM",pm:"PM",hour:"Hour",minute:"Minute",whatsNew6:"Yo, it's Glom now 🖤",wnBtn:"Let's go",wn1:"Renamed it to Glom, and the icon is a smaller, cleaner G now",wn2:"Every dock tab has its name under it all the time, not just the one you're on",wn3:"And these four photos orbit each other now, I like how it looks",wn4:"Try it and tell me, if something's off just say so"}
 };
 /* ---- state: v2 starts completely empty; v1 data is wiped on first launch ---- */
 function defaults(){return{dataVersion:2,onboarded:false,
- settings:{lang:"ar",theme:"auto",accent:"#7c5cff",font:16,name:"",avatar:"",uiMode:"glass",radius:26,density:"cozy",startTab:"home",lead:60,focus:25,brk:5,glass:14,effects:"full",bgStyle:"aurora",autoUpdate:true,timerSubject:"",adhkar:{morningOn:true,morningTime:"06:00",salawatOn:true,salawatTime:"12:00",eveningOn:true,eveningTime:"20:00",fridayOn:true},features:{adhkar:true,search:true,calendar:true,exams:true,focusStats:true,widget:true,grades:true,flashcards:true,notes:true,backup:true,achievements:true,priority:true,recurring:true},security:{pinHash:"",pinSalt:"",biometric:false,lockTimeout:0},account:{createdAt:0}},lastSeenVersion:"",seenAnnouncementId:"",
+ settings:{lang:"ar",theme:"auto",accent:"#7c5cff",font:16,name:"",avatar:"",uiMode:"glass",radius:26,density:"cozy",startTab:"home",lead:60,focus:25,brk:5,glass:14,effects:"full",bgStyle:"aurora",accent2:"",animSpeed:1,dockStyle:"capsule",haptics:true,sounds:false,autoUpdate:true,timerSubject:"",adhkar:{morningOn:true,morningTime:"06:00",salawatOn:true,salawatTime:"12:00",eveningOn:true,eveningTime:"20:00",fridayOn:true},features:{adhkar:true,search:true,calendar:true,exams:true,focusStats:true,widget:true,grades:true,flashcards:true,notes:true,backup:true,achievements:true,priority:true,recurring:true},security:{pinHash:"",pinSalt:"",biometric:false,lockTimeout:0},account:{createdAt:0}},lastSeenVersion:"",seenAnnouncementId:"",
  schedule:[],homework:[],sessions:0,timerState:null,exams:[],grades:[],decks:[],notes:[],focusLog:[],activityDays:[],bestStreak:0,unlocked:{},adhkar:{day:"",counts:{}}};}
 let DB;
 /* ===== v16: data protection — NEVER overwrite stored data with defaults =====
@@ -922,6 +1119,61 @@ function syncAnnouncementProfile(){
   Android.setAnnouncementProfile(DB.settings.name||"",DB.settings.lang||"ar");
 }
 function scheduleAdhkarSync(){if(!window.Android||!Android.scheduleAdhkar)return;const a=DB.settings.adhkar||{};try{Android.scheduleAdhkar(JSON.stringify(Object.assign({},a,{lang:DB.settings.lang})))}catch(e){}}
+/* v30: haptics + tiny UI sounds, both toggleable in Settings */
+let _audioCtx=null;
+function feedback(kind){
+ try{
+  if(DB.settings.haptics!==false&&navigator.vibrate)
+   navigator.vibrate(kind==="done"?[40,40,60]:kind==="pop"?22:10);
+ }catch(e){}
+ if(!DB.settings.sounds)return;
+ try{
+  _audioCtx=_audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+  if(_audioCtx.state==="suspended")_audioCtx.resume();
+  const o=_audioCtx.createOscillator(),g=_audioCtx.createGain(),now=_audioCtx.currentTime;
+  o.type="sine";o.frequency.value=kind==="done"?880:kind==="pop"?660:520;
+  g.gain.setValueAtTime(.0001,now);
+  g.gain.exponentialRampToValueAtTime(.07,now+.015);
+  g.gain.exponentialRampToValueAtTime(.0001,now+.16);
+  o.connect(g).connect(_audioCtx.destination);o.start(now);o.stop(now+.18);
+ }catch(e){}
+}
+/* v30: colors from YOUR photo — manual only, from Settings, never automatic */
+function rgbHex(r,g,b){return "#"+[r,g,b].map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,"0")).join("")}
+function extractPhotoColors(src){
+ const ar=DB.settings.lang==="ar";
+ const im=new Image();
+ im.onload=()=>{
+  try{
+   const c=document.createElement("canvas");c.width=c.height=48;
+   const ctx=c.getContext("2d");ctx.drawImage(im,0,0,48,48);
+   const data=ctx.getImageData(0,0,48,48).data,buckets={};
+   for(let i=0;i<data.length;i+=4){
+    const r=data[i],g=data[i+1],b=data[i+2];
+    const mx=Math.max(r,g,b),mn=Math.min(r,g,b);
+    if(mx<36||mx>246||mx-mn<26)continue; /* skip near-black/white/gray */
+    const key=((r>>5)<<6)|((g>>5)<<3)|(b>>5);
+    const bk=buckets[key]||(buckets[key]={n:0,r:0,g:0,b:0});
+    bk.n++;bk.r+=r;bk.g+=g;bk.b+=b;
+   }
+   const list=Object.values(buckets).sort((a,b)=>b.n-a.n)
+    .map(bk=>({n:bk.n,hex:rgbHex(bk.r/bk.n,bk.g/bk.n,bk.b/bk.n)}));
+   if(!list.length){toast(ar?"الصورة دي مفيهاش ألوان واضحة، جرب صورة تانية":"That photo has no clear colors, try another one");return}
+   const first=list[0].hex;
+   const fh=hexHsl(first)[0];
+   const second=(list.find(x=>{const d=Math.abs(hexHsl(x.hex)[0]-fh);return Math.min(d,360-d)>42})||list[1]||{hex:accent2Of(first)}).hex;
+   DB.settings.accent=first;DB.settings.accent2=second;
+   if(save())toast(ar?"خدت الألوان من صورتك 🎨":"Colors taken from your photo 🎨");
+   feedback("done");render();
+  }catch(e){toast(ar?"معرفتش أقرا ألوان الصورة دي":"Couldn't read that photo's colors")}
+ };
+ im.onerror=()=>toast(ar?"معرفتش أفتح الصورة دي":"Couldn't open that photo");
+ im.src=src;
+}
+function colorsFromMyPhoto(){
+ if(DB.settings.avatar){extractPhotoColors(DB.settings.avatar);return}
+ $("#colorPhotoInput").click(); /* no profile photo: pick one just for colors */
+}
 function toast(m){const e=$("#toast");e.textContent=m;e.classList.add("show");clearTimeout(e._h);e._h=setTimeout(()=>e.classList.remove("show"),2300)}
 function fmtDue(d){const x=new Date(d),loc=DB.settings.lang==="ar"?"ar-EG":"en-GB";
  return x.toLocaleDateString(loc,{weekday:"short",day:"numeric",month:"short"})+" • "+x.toLocaleTimeString(loc,{hour:"numeric",minute:"2-digit"})}
@@ -952,12 +1204,15 @@ function applySettings(){
  document.body.dataset.effects=s.effects||"full";
  document.body.dataset.bgstyle=s.bgStyle||"aurora";
  const r=document.documentElement.style;
- r.setProperty("--accent",s.accent);r.setProperty("--accent2",accent2Of(s.accent));
+ r.setProperty("--accent",s.accent);r.setProperty("--accent2",/^#[0-9a-fA-F]{6}$/.test(s.accent2||"")?s.accent2:accent2Of(s.accent));
+ r.setProperty("--anim",String(s.animSpeed||1));
+ document.body.dataset.dockstyle=s.dockStyle||"capsule";
+ document.body.dataset.anim=(s.animSpeed||1)<1?"slow":(s.animSpeed||1)>1?"fast":"normal";
  r.setProperty("--fs",s.font+"px");r.setProperty("--radius",s.radius+"px");
  r.setProperty("--pad",s.density==="compact"?"13px":"18px");
  r.setProperty("--blur",Math.min(s.glass??14,16)+"px");
  document.body.dataset.uimode=s.uiMode||"glass";
- if(s.uiMode==="space")document.body.dataset.theme="dark";
+ if(["space","aurora","sunset"].includes(s.uiMode))document.body.dataset.theme="dark";
  renderAvatar();startSpace();
  if(window.Android&&Android.setBars)try{Android.setBars(document.body.dataset.theme==="dark")}catch(e){}
  const dateStr=new Date().toLocaleDateString(s.lang==="ar"?"ar-EG":"en-GB",{weekday:"long",day:"numeric",month:"long"});
@@ -969,7 +1224,14 @@ const TABS=["home","schedule","homework","timer","settings"];
 function renderNav(){
  const nav=$("#nav");
  nav.querySelectorAll("button").forEach(b=>b.remove());
- TABS.forEach(k=>{
+ TABS.forEach((k,i)=>{
+  if(i===2){ /* v30: center + quick-add, sized to fit, labels stay */
+   const p=document.createElement("button");
+   p.className="dockPlus";p.setAttribute("aria-label",DB.settings.lang==="ar"?"ضيف":"Add");
+   p.innerHTML='<span class="plusBall">'+ICONS.plus+'</span><span>'+(DB.settings.lang==="ar"?"ضيف":"Add")+"</span>";
+   p.onclick=()=>{feedback("tap");openQuickAdd()};
+   nav.appendChild(p);
+  }
   const b=document.createElement("button");
   b.className=tab===k?"on":"";b.dataset.tab=k;b.setAttribute("aria-label",t()[k]);
   b.innerHTML=ICONS[k]+"<span>"+t()[k]+"</span>";
@@ -978,10 +1240,22 @@ function renderNav(){
  requestAnimationFrame(movePill);
  syncFab();
 }
+function openQuickAdd(){
+ const ar=DB.settings.lang==="ar";
+ const items=[
+  ["📚",t().addHw,"closeSheet();editHw()"],
+  ["🗓️",t().addSched,"closeSheet();editSched()"]];
+ if(featOn("notes"))items.push(["📝",ft().addNote,"closeSheet();editNote()"]);
+ if(featOn("flashcards"))items.push(["🃏",ft().addDeck,"closeSheet();editDeck()"]);
+ if(featOn("exams"))items.push(["🎓",ft().addExam,"closeSheet();editExam()"]);
+ if(featOn("grades"))items.push(["💯",ft().addGrade,"closeSheet();editGrade()"]);
+ openSheet(`<h2>${ar?"ضيف إيه؟":"Add what?"}</h2>
+  <div class="quickGrid">${items.map(([ic,l,fn])=>`<button class="quickItem glass" onclick="${fn}"><span class="quickIc">${ic}</span><b>${l}</b></button>`).join("")}</div>`);
+}
 function syncFab(){
  const fab=$("#fab");if(!fab)return;
  fab.innerHTML=ICONS.plus;
- fab.style.display=(tab==="schedule"||tab==="homework")?"grid":"none";
+ fab.style.display="none"; /* v30: center dock + replaces the FAB */
  fab.setAttribute("aria-label",tab==="schedule"?t().addSched:t().addHw);
  fab.onclick=()=>tab==="schedule"?editSched():editHw();
 }
@@ -1000,14 +1274,14 @@ if(window.visualViewport)visualViewport.addEventListener("resize",()=>requestAni
    finger and the section switches live as it crosses each tab. */
 (function initDockScrub(){
  const nav=$("#nav");if(!nav)return;
- let timer=null,pid=null,sx=0,sy=0,suppressClick=false;
+ let timer=null,pid=null,sx=0,sy=0,lx=0,suppressClick=false;
  /* v19: geometry cached on press; pointermove only records x and the
     pill moves once per frame — no layout reads per move, no fighting
     with the magnetic transform. Live section switch kept. */
  let geo=null,scrubRaf=0,pendingX=null;
  function cacheGeo(){
   const nr=nav.getBoundingClientRect();
-  geo={left:nr.left,width:nr.width,btns:[...nav.querySelectorAll("button")].map(b=>{
+  geo={left:nr.left,width:nr.width,btns:[...nav.querySelectorAll("button[data-tab]")].map(b=>{
    const r=b.getBoundingClientRect();
    return{tab:b.dataset.tab,center:r.left+r.width/2,w:b.offsetWidth};
   })};
@@ -1027,7 +1301,7 @@ if(window.visualViewport)visualViewport.addEventListener("resize",()=>requestAni
   const b=tabAt(x);if(!b)return;
   placePill(x,b);
   if(b.tab!==tab){
-   if(navigator.vibrate)try{navigator.vibrate(12)}catch(_){}
+   if(DB.settings.haptics!==false&&navigator.vibrate)try{navigator.vibrate(10)}catch(_){}
    go(b.tab);
    /* go() re-renders nav buttons (same geometry); keep pill under finger */
    placePill(x,b);
@@ -1040,23 +1314,24 @@ if(window.visualViewport)visualViewport.addEventListener("resize",()=>requestAni
  }
  nav.addEventListener("pointerdown",e=>{
   if(e.button!==undefined&&e.button!==0)return;
-  pid=e.pointerId;sx=e.clientX;sy=e.clientY;
+  if(e.target.closest&&e.target.closest(".dockPlus"))return; /* + is a tap, never scrub */
+  pid=e.pointerId;sx=e.clientX;sy=e.clientY;lx=e.clientX;
   cacheGeo();
   clearTimeout(timer);
+  /* v30 (Mohamed): scrub grabs after ~0.1s, not a long press */
   timer=setTimeout(()=>{
    dockScrubbing=true;suppressClick=true;
    nav.classList.add("scrubbing");document.body.classList.add("scrubbing");
+   nav.querySelectorAll("button").forEach(b=>{b.style.transform="";const sv=b.querySelector("svg");if(sv)sv.style.transform=""});
    try{nav.setPointerCapture(pid)}catch(_){}
-   if(navigator.vibrate)try{navigator.vibrate(30)}catch(_){}
-   scrubTo(sx);
-  },320);
+   if(DB.settings.haptics!==false&&navigator.vibrate)try{navigator.vibrate(18)}catch(_){}
+   scrubTo(lx);
+  },100);
  });
  nav.addEventListener("pointermove",e=>{
   if(e.pointerId!==pid)return;
-  if(!dockScrubbing){
-   if(Math.hypot(e.clientX-sx,e.clientY-sy)>12)clearTimeout(timer);
-   return;
-  }
+  lx=e.clientX; /* moving early never cancels: scrub grabs at 100ms wherever the finger is */
+  if(!dockScrubbing)return;
   e.preventDefault();
   queueScrub(e.clientX);
  },{passive:false});
@@ -1097,7 +1372,29 @@ function renderHome(){
  const total=DB.homework.length,done=DB.homework.filter(h=>h.done).length,pct=total?Math.round(done/total*100):0;
  const isFresh=!DB.schedule.length&&!DB.homework.length;
  const C=2*Math.PI*34;
- $("#page-home").innerHTML=`<div class="stagger">${greetingHTML()}
+ const todayKey=dayKey(Date.now());
+ const dueToday=DB.homework.filter(h=>dayKey(h.due)===todayKey);
+ const dayTotal=dueToday.length||total;
+ const dayDone=dueToday.length?dueToday.filter(h=>h.done).length:done;
+ const dayPct=dayTotal?Math.round(dayDone/dayTotal*100):0;
+ const ar=DB.settings.lang==="ar";
+ const streak=currentStreak();
+ const heroChips=[
+  streak?`🔥 ${streak} ${ar?"يوم ستريك":"day streak"}`:"",
+  today.length?`🗓️ ${esc(today[0].subject)} · ${esc(today[0].time)}`:"",
+  up.length?`📚 ${up.length} ${ar?"واجب لسه":"homework left"}`:(total?`✅ ${ar?"كله خلص":"all done"}`:"")
+ ].filter(Boolean);
+ $("#page-home").innerHTML=`<div class="stagger">
+ <div class="heroCard glass">${greetingHTML()}
+  <div class="heroRow">
+   <div class="heroRing">${ringHTML(dayPct/100,`<div><b style="font-size:1.05em" data-count="${dayPct}" data-suffix="%">${dayPct}%</b></div>`,undefined,86)}
+    <div class="muted" style="margin-top:5px;font-size:.82em">${ar?"تقدم النهاردة":"Today's progress"}</div></div>
+   <div class="heroSide">
+    <div class="muted" style="line-height:1.6">${dayTotal?`${dayDone} ${t().of} ${dayTotal} ${t().done}`:(ar?"يوم هادي، مفيش واجبات النهاردة":"Quiet day, no homework due today")}</div>
+    ${heroChips.length?`<div class="heroChips">${heroChips.map(c=>`<span class="badge">${c}</span>`).join("")}</div>`:""}
+   </div>
+  </div>
+ </div>
  ${isFresh?`<div class="card glass">${emptyState(ICONS.spark,t().getStarted,t().getStartedSub,"","")}
   <div class="row" style="justify-content:center;padding-bottom:8px">
    <button class="btn" onclick="go('schedule');setTimeout(()=>editSched(),80)">${t().addSchedCta}</button>
@@ -1111,8 +1408,8 @@ function renderHome(){
  </div>
  ${featOn("search")?`<button class="searchBar glass" onclick="openFeature('search')">🔎 ${ft().searchPh}</button>`:""}
  ${dashboardHTML()}
- <div class="grid">
-  <div class="card glass stat"><div class="big" data-count="${up.length}">${up.length}</div><div class="muted">${t().upcoming}</div></div>
+ <div class="bentoStats">
+  <div class="card glass stat bentoWide"><div class="big" data-count="${up.length}">${up.length}</div><div class="muted">${t().upcoming}</div></div>
   <div class="card glass stat"><div class="big" data-count="${DB.sessions||0}">${DB.sessions||0}</div><div class="muted">${t().sessions}</div></div>
  </div>
  <div class="card glass"><h2>${ICONS.homework}${t().upcoming}</h2>
@@ -1135,7 +1432,24 @@ function renderSchedule(){
    ${emptyState(ICONS.schedule,t().emptySchedT,t().emptySched,t().addSchedCta,"editSched()")}</div></div>`;return;
  }
  const todayIdx=new Date().getDay();
- let html=`<div class="stagger"><div class="card glass"><h2>${ICONS.schedule}${t().weekly}</h2>`;
+ const ar=DB.settings.lang==="ar";
+ const todays=DB.schedule.filter(x=>x.day===todayIdx).sort((a,b)=>a.time.localeCompare(b.time));
+ const nowHm=String(new Date().getHours()).padStart(2,"0")+":"+String(new Date().getMinutes()).padStart(2,"0");
+ let nowPlaced=false;
+ const tlItems=todays.map(x=>{
+  let marker="";
+  if(!nowPlaced&&x.time>nowHm){nowPlaced=true;
+   marker=`<div class="tlNow"><span>${ar?"دلوقتي":"now"} · ${nowHm}</span></div>`}
+  const past=x.time<nowHm;
+  return marker+`<div class="tlItem ${past?"past":""}" onclick="editSched('${x.id}')">
+   <span class="tlTime" dir="ltr">${esc(x.time)}</span>
+   <span class="tlNode" style="background:${subjectColor(x.subject)};color:${subjectColor(x.subject)}"></span>
+   <span class="tlBody"><b>${esc(x.subject)}</b></span></div>`;
+ }).join("")+(todays.length&&!nowPlaced?`<div class="tlNow"><span>${ar?"دلوقتي":"now"} · ${nowHm}</span></div>`:"");
+ let html=`<div class="stagger">
+ ${todays.length?`<div class="card glass"><h2>${ICONS.timer}${t().today}</h2><div class="timeline">${tlItems}</div></div>`
+  :`<div class="card glass"><h2>${ICONS.timer}${t().today}</h2><p class="muted" style="margin:4px 0 2px;line-height:1.65"><b style="color:var(--text)">${t().noToday}</b><br>${t().noTodaySub}</p></div>`}
+ <div class="card glass"><h2>${ICONS.schedule}${t().weekly}</h2>`;
  for(let d=0;d<7;d++){
   const items=DB.schedule.filter(x=>x.day===d).sort((a,b)=>a.time.localeCompare(b.time));
   html+=`<div class="item"><div style="flex:1;min-width:0">
@@ -1263,7 +1577,11 @@ function renderTimer(){
  if(!timer.total)timer.total=timerTotal();
  const total=timer.total,left=timerLeftNow();
  const frac=total?Math.min(1,Math.max(0,1-left/total)):0,C=2*Math.PI*122;
- $("#page-timer").innerHTML=`<div class="stagger"><div class="card glass" style="text-align:center">
+ $("#page-timer").innerHTML=`<div class="stagger"><div class="card glass timerHero" style="text-align:center">
+ <div class="timerModeChips">
+  <span class="badge ${timer.mode==="focus"?"timerOn":""}">🎯 ${t().focus}</span>
+  <span class="badge ${timer.mode==="brk"?"timerOn":""}">☕ ${t().brk}</span>
+ </div>
  <h2 style="justify-content:center">${ICONS.timer}${timer.mode==="focus"?t().focus:t().brk}</h2>
  <div class="ringwrap">
   <svg class="ring" viewBox="0 0 272 272">
@@ -1317,7 +1635,7 @@ document.addEventListener("visibilitychange",()=>{
 
 /* ---- in-app updates (GitHub) ---- */
 let updState={msg:"",busy:false,info:null};
-function appVer(){try{if(window.Android&&Android.appVersion)return Android.appVersion()}catch(e){}return "23.0"}
+function appVer(){try{if(window.Android&&Android.appVersion)return Android.appVersion()}catch(e){}return "30.0"}
 function setUpdMsg(m){updState.msg=m;const e=$("#updStatus");if(e)e.textContent=m}
 function openRepo(){const u='https://github.com/Kafka505/Luma';if(window.Android&&Android.openUrl)try{Android.openUrl(u);return}catch(e){}window.open(u,'_blank')}
 function checkUpdates(manual){
@@ -1486,6 +1804,8 @@ function startAnnThenUpdate(){
 
 /* ---- changelog (human notes, newest first) ---- */
 const CHANGELOG=[
+ {v:"30.0",ar:["Le major update boi 😂🫱🦶"],
+       en:["Le major update boi 😂🫱🦶"]},
  {v:"23.0",ar:["Squashed sum bugs 🐛"],
        en:["Squashed sum bugs 🐛"]},
  {v:"22.0",ar:["صلحت رسايلي، كانت ممكن متوصلكش لو البرنامج كان مفتوح أصلاً ورجعتله","الرسالة الجديدة بتظهر أول ما ترجع للبرنامج، ومبتتعلمش إنها اتشافت غير لما تقفلها بنفسك","آخر رسالة مني موجودة دايماً في الإعدادات: رسايل من محمد 💌"],
@@ -1547,20 +1867,46 @@ const ACCENTS=["#7c5cff","#2f7bff","#00b8a9","#34c759","#f5a524","#ff5c7a","#e54
 function setS(k,v){DB.settings[k]=v;save();render()}
 function seg(key,opts){const s=DB.settings;
  return `<div class="seg glass">${opts.map(([v,l])=>`<button class="${String(s[key])===String(v)?"on":""}" onclick="setS('${key}',${(typeof v==="number"||typeof v==="boolean")?v:"'"+v+"'"})">${l}</button>`).join("")}</div>`}
+function filterSettings(q){
+ q=String(q||"").trim().toLowerCase();
+ const page=$("#page-settings");if(!page)return;
+ page.querySelectorAll(".card").forEach(card=>{
+  const rows=card.querySelectorAll(".setrow");
+  if(!q){card.style.display="";rows.forEach(r=>r.style.display="");return}
+  let any=false;
+  rows.forEach(r=>{
+   const hit=r.textContent.toLowerCase().includes(q);
+   r.style.display=hit?"":"none";if(hit)any=true;
+  });
+  const headHit=(card.querySelector("h2")?.textContent||"").toLowerCase().includes(q);
+  card.style.display=(any||headHit||!rows.length&&card.textContent.toLowerCase().includes(q))?"":"none";
+  if(headHit)rows.forEach(r=>r.style.display="");
+ });
+}
 function renderSettings(){
  const s=DB.settings;
+ const ar=DB.settings.lang==="ar";
  $("#page-settings").innerHTML=`<div class="stagger">
+ <div class="setSearch glass"><span aria-hidden="true">🔎</span>
+  <input id="settingsSearch" placeholder="${ar?"دور في الإعدادات…":"Search settings…"}" autocomplete="off"
+   oninput="filterSettings(this.value)"></div>
  ${accountCardHTML()}
- ${securityCardHTML()}
- <div class="card glass"><h2>${ICONS.settings}${t().appearance}</h2>
-  <div class="setrow"><label>${t().uiMode}</label>${seg("uiMode",[["glass",t().modeGlass],["you",t().modeYou],["space",t().modeSpace]])}</div>
+ <div class="card glass"><h2>🎨 ${ar?"استوديو التخصيص":"Customization studio"}</h2>
+  <p class="muted" style="line-height:1.65;margin:2px 0 6px">${ar?"كل حاجة في الشكل من مكان واحد، ظبطها على مزاجك.":"Everything about the look, in one place. Make it yours."}</p>
+  <div class="setrow"><label>${t().uiMode}</label>${seg("uiMode",[["glass",t().modeGlass],["you",t().modeYou],["space",t().modeSpace],["aurora","Aurora"],["mono","Mono"],["sunset","Sunset"]])}</div>
   <div class="setrow"><label>${t().language}</label>${seg("lang",[["ar","العربية"],["en","English"]])}</div>
   <div class="setrow"><label>${t().theme}</label>${seg("theme",[["light",t().light],["dark",t().dark],["auto",t().auto]])}</div>
   <div class="setrow"><label>${t().accent}</label>
-   <div class="swatches">${ACCENTS.map(c=>`<button class="sw ${s.accent===c?"on":""}" style="background:linear-gradient(140deg,${c},${accent2Of(c)})" onclick="setS('accent','${c}')" aria-label="${c}"></button>`).join("")}</div>
-   <label>${t().customColor}</label><input type="color" value="${s.accent}" onchange="setS('accent',this.value)"></div>
+   <div class="swatches">${ACCENTS.map(c=>`<button class="sw ${s.accent===c?"on":""}" style="background:linear-gradient(140deg,${c},${accent2Of(c)})" onclick="DB.settings.accent='${c}';DB.settings.accent2='';save();render()" aria-label="${c}"></button>`).join("")}</div>
+   <label>${t().customColor}</label><input type="color" value="${s.accent}" onchange="DB.settings.accent=this.value;DB.settings.accent2='';save();render()">
+   <button class="btn small ghost" style="width:100%" onclick="colorsFromMyPhoto()">🎨 ${ar?"ألوان من صورتي":"Colors from my photo"}</button>
+   <p class="muted" style="line-height:1.6;margin:8px 0 0">${ar?"لما تدوس بس، البرنامج هياخد ألوان صورتك الشخصية. مش بيحصل لوحده أبداً.":"Only when you tap: Glom takes the colors from your profile photo. Never automatic."}</p></div>
   <div class="setrow"><label>${t().effects}</label>${seg("effects",[["off",t().effOff],["subtle",t().effSubtle],["full",t().effFull]])}</div>
-  <div class="setrow"><label>${t().bgStyle}</label>${seg("bgStyle",[["aurora",t().bgAurora],["mesh",t().bgMesh],["minimal",t().bgMinimal]])}</div>
+  <div class="setrow"><label>${ar?"تأثير الخلفية":"Background effect"}</label>${seg("bgStyle",[["aurora",t().bgAurora],["mesh",t().bgMesh],["bubbles",ar?"فقاعات":"Bubbles"],["waves",ar?"موجات":"Waves"],["minimal",t().bgMinimal]])}</div>
+  <div class="setrow"><label>${ar?"سرعة الحركات":"Animation speed"}</label>${seg("animSpeed",[[0.75,ar?"هادية":"Calm"],[1,ar?"عادية":"Normal"],[1.35,ar?"سريعة":"Fast"]])}</div>
+  <div class="setrow"><label>${ar?"شكل الدوك":"Dock style"}</label>${seg("dockStyle",[["capsule",ar?"كبسولة":"Capsule"],["compact",ar?"صغير":"Compact"],["wide",ar?"عريض":"Wide"]])}</div>
+  <div class="setrow"><label>${ar?"الاهتزاز":"Haptics"}</label>${seg("haptics",[[true,t().on],[false,t().off]])}</div>
+  <div class="setrow"><label>${ar?"أصوات خفيفة":"Soft sounds"}</label>${seg("sounds",[[true,t().on],[false,t().off]])}</div>
   <div class="setrow"><label>${t().glass}: ${s.glass}px</label><input type="range" min="0" max="40" value="${s.glass}" onchange="setS('glass',+this.value)"></div>
   <div class="setrow"><label>${t().fontSize}: ${s.font}px</label><input type="range" min="13" max="22" value="${s.font}" onchange="setS('font',+this.value)"></div>
   <div class="setrow"><label>${t().corner}: ${s.radius}px</label><input type="range" min="8" max="36" value="${s.radius}" onchange="setS('radius',+this.value)"></div>
@@ -1597,6 +1943,7 @@ function renderSettings(){
   <div class="setrow"><label>✨ ${ft().smoothness}</label>
    <p class="muted" style="line-height:1.65;margin:4px 0 0">${ft().smoothnessHint}${refreshRateLabel()}</p></div>
  </div>
+ ${securityCardHTML()}
  <div class="card glass"><h2>${ICONS.spark}${t().updates}</h2>
   <div class="setrow"><label>${t().curVersion}: Glom ${appVer()}</label></div>
   <div class="setrow"><label>${t().autoUpd}</label>${seg("autoUpdate",[[true,t().on],[false,t().off]])}</div>
@@ -1608,7 +1955,7 @@ function renderSettings(){
   <div class="aboutHero">
    ${s.avatar?`<div style="display:flex;justify-content:center;margin-bottom:6px">${avatarHTML("big")}</div>`:'<div class="aboutL" dir="ltr">G</div>'}
    <div class="aboutName" dir="ltr">GLOM</div>
-   <div class="aboutVer" dir="ltr">v${appVer()} · build 22</div>
+   <div class="aboutVer" dir="ltr">v${appVer()} · build 30</div>
    <p class="aboutSig" dir="ltr" lang="en">This app made by le Mohamed Alaa for the love of le 67 boii</p>
   </div>
   <p style="line-height:1.75;margin:18px 2px 8px">${t().aboutDesc}</p>
@@ -1664,7 +2011,7 @@ function resetAll(){if(confirm(t().confirmReset)){
  try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);
   if(k&&k.indexOf("kafka505_v2_quarantine_")===0)ks.push(k)}
   ks.forEach(k=>localStorage.removeItem(k))}catch(e){}
- const lang=DB.settings.lang;DB=defaults();DB.settings.lang=lang;DB.onboarded=true;DB_VALID=true;DB.lastSeenVersion="23.0";DB.settings.account.createdAt=Date.now();
+ const lang=DB.settings.lang;DB=defaults();DB.settings.lang=lang;DB.onboarded=true;DB_VALID=true;DB.lastSeenVersion="30.0";DB.settings.account.createdAt=Date.now();
  clearInterval(timer.int);timer={mode:"focus",left:null,running:false,int:null,endAt:0,total:0,subject:"",logged:false};try{if(window.Android&&Android.cancelTimerAlarm)Android.cancelTimerAlarm()}catch(e){}
  save();tab="home";render()}}
 /* ---- confetti burst ---- */
@@ -1852,7 +2199,7 @@ function showWelcome(){
 function welcomeLang(l){const n=$("#w-name");if(n)DB.settings.name=n.value;DB.settings.lang=l;save();render();showWelcome()}
 function finishWelcome(){
  const n=$("#w-name");if(n)DB.settings.name=n.value.trim();
- DB.onboarded=true;DB_VALID=true;DB.lastSeenVersion="23.0";if(!DB.settings.account.createdAt)DB.settings.account.createdAt=Date.now();save();closeSheet();render();
+ DB.onboarded=true;DB_VALID=true;DB.lastSeenVersion="30.0";if(!DB.settings.account.createdAt)DB.settings.account.createdAt=Date.now();save();closeSheet();render();
  setTimeout(startAnnThenUpdate,900);
 }
 
@@ -1888,12 +2235,19 @@ $("#photoInput").addEventListener("change",e=>{
  im.src=url;
 });
 $("#avatarBtn").onclick=()=>{tab="settings";render();$("main").scrollTop=0};
+$("#colorPhotoInput").addEventListener("change",e=>{
+ const f=e.target.files&&e.target.files[0];e.target.value="";
+ if(!f)return;
+ const url=URL.createObjectURL(f);
+ const done=()=>URL.revokeObjectURL(url);
+ extractPhotoColors(url);setTimeout(done,4000);
+});
 
 /* ===== v6: Space mode — starfield + shooting stars (capped, pausable) ===== */
 let spaceRAF=null,spaceLast=0,stars=[],meteors=[];
 function startSpace(){
  const cv=$("#spaceCanvas");if(!cv)return;
- const on=DB.settings.uiMode==="space"&&DB.settings.effects!=="off"&&!document.hidden;
+ const on=(DB.settings.uiMode==="space"||DB.settings.uiMode==="aurora")&&DB.settings.effects!=="off"&&!document.hidden;
  if(!on){if(spaceRAF)cancelAnimationFrame(spaceRAF);spaceRAF=null;return}
  if(spaceRAF)return;
  const ctx=cv.getContext("2d");
@@ -1908,7 +2262,7 @@ function startSpace(){
      while scrolling, keep the last frame instead of redrawing. */
   if(ts-spaceLast<33||document.body.classList.contains("scrolling"))return;
   const dt=Math.min(66,ts-spaceLast||33);spaceLast=ts;
-  if(DB.settings.uiMode!=="space"||document.hidden){cancelAnimationFrame(spaceRAF);spaceRAF=null;return}
+  if((DB.settings.uiMode!=="space"&&DB.settings.uiMode!=="aurora")||document.hidden){cancelAnimationFrame(spaceRAF);spaceRAF=null;return}
   const W=cv.width,H=cv.height,dpr=Math.min(1.25,window.devicePixelRatio||1);
   ctx.clearRect(0,0,W,H);
   for(const s of stars){s.tw+=dt*.0022;const a=s.a*(.5+.5*Math.sin(s.tw));
@@ -2051,11 +2405,11 @@ function orbitHTML(){
 }
 function showWhatsNew6(){
  const ar=DB.settings.lang==="ar";
- const items=["Squashed sum bugs 🐛"];
+ const items=["Le major update boi 😂🫱🦶"];
  whatsNewShowing=true;
  openSheet(`${orbitHTML()}
-  <h2 style="margin:18px 0 2px;text-align:center">${"Squashed sum bugs 🐛"}</h2>
-  <p class="muted" style="text-align:center;margin:0">Glom 23.0</p>
+  <h2 style="margin:18px 0 2px;text-align:center">${"Le major update boi 😂🫱🦶"}</h2>
+  <p class="muted" style="text-align:center;margin:0">Glom 30.0</p>
   <ul style="margin:14px 0 0;padding-inline-start:22px;line-height:1.85;color:var(--muted)">
    ${items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
   <p class="aboutSig" dir="ltr" lang="en" style="margin-top:14px;color:var(--text)">This app made by le Mohamed Alaa for the love of le 67 boii</p>
@@ -2104,7 +2458,13 @@ function normalizeV12(){
  if(S.lang!=="ar"&&S.lang!=="en")S.lang="ar";
  if(!/^#[0-9a-fA-F]{6}$/.test(S.accent||""))S.accent="#7c5cff";
  S.font=Math.min(22,Math.max(13,+S.font||16));S.radius=Math.min(40,Math.max(8,+S.radius||26));
- S.glass=Math.min(30,Math.max(0,+S.glass||14));S.lead=Math.min(10080,Math.max(0,+S.lead||60));
+ S.glass=Math.min(30,Math.max(0,+S.glass||14));
+ if(!["glass","you","space","aurora","mono","sunset"].includes(S.uiMode))S.uiMode="glass";
+ if(!["aurora","mesh","bubbles","waves","minimal"].includes(S.bgStyle))S.bgStyle="aurora";
+ if(!/^#[0-9a-fA-F]{6}$/.test(S.accent2||""))S.accent2="";
+ S.animSpeed=[0.75,1,1.35].includes(+S.animSpeed)?+S.animSpeed:1;
+ if(!["capsule","compact","wide"].includes(S.dockStyle))S.dockStyle="capsule";
+ S.haptics=S.haptics!==false;S.sounds=!!S.sounds;S.lead=Math.min(10080,Math.max(0,+S.lead||60));
  S.focus=Math.min(180,Math.max(1,+S.focus||25));S.brk=Math.min(60,Math.max(1,+S.brk||5));
  const safeId=(o,seen)=>{let id=String(o.id??"").replace(/[^A-Za-z0-9_-]/g,"_");
   if(!id||seen.has(id))id=uid();seen.add(id);o.id=id};
@@ -2274,7 +2634,7 @@ function dashboardHTML(){
  return `<div class="dashGrid">${hubs.map((h,i)=>{
   const en=hubEnabled(h);
   const hubC={adhkar:"#34c759",organize:"#2f7bff",progress:"#f5a524",study:"#e5488c"}[h.id]||"var(--accent)";
-  return `<button class="dashCard glass ${hubs.length%2===1&&i===hubs.length-1?"wide":""}" data-sc="${hubC}" style="animation-delay:${i*65}ms;--sc:${hubC}" onclick="openHub('${h.id}')">
+  return `<button class="dashCard glass bento-${h.id} ${i===0?"bentoLead":""} ${hubs.length%2===1&&i===hubs.length-1?"wide":""}" data-sc="${hubC}" style="animation-delay:${i*65}ms;--sc:${hubC}" onclick="openHub('${h.id}')">
    ${dashRing(en[0])}<span class="dic">${h.icon}</span><b>${h.title()}</b>
    <span class="dsum">${hubSummary(h,en)}</span>
    ${en.length>1?`<span class="dfeats">${en.map(k=>ft()[k]).join(" · ")}</span>`:""}
@@ -3324,7 +3684,7 @@ function syncFocusPill(){
  if(nav){
   let magRaf=0,magX=null,magGeo=null;
   function cacheMag(){
-   magGeo=[...nav.querySelectorAll("button")].map(b=>{
+   magGeo=[...nav.querySelectorAll("button[data-tab]")].map(b=>{
     const r=b.getBoundingClientRect();
     return{b,svg:b.querySelector("svg"),center:r.left+r.width/2};
    });
@@ -3350,7 +3710,7 @@ function syncFocusPill(){
    cacheMag();
    magX=e.clientX;
    if(!magRaf)magRaf=requestAnimationFrame(applyMagnet);
-   const b=e.target.closest("button");
+   const b=e.target.closest("button[data-tab]");
    if(b&&!fxReduced()){b.classList.remove("iconPop");void b.offsetWidth;b.classList.add("iconPop");
     setTimeout(()=>b.classList.remove("iconPop"),680)}
   },{passive:true});
@@ -3426,6 +3786,26 @@ $("#themeBtn").onclick=()=>{
 };
 restoreTimer();
 render();
+/* v30 splash: G forms from dots/stars, then fades. Pointer-events none,
+   never blocks start, PIN lock (z200) stays above it. */
+(function(){
+ const sp=$("#splash");if(!sp)return;
+ const quick=fxReduced();
+ setTimeout(()=>sp.classList.add("gone"),quick?60:1050);
+ setTimeout(()=>sp.remove(),quick?160:1650);
+})();
+/* v30: background glow follows the finger (cheap CSS vars, paused scrolling) */
+(function(){
+ let raf=0,px=50,py=30;
+ document.addEventListener("pointermove",e=>{
+  if(fxReduced()||document.hidden||document.body.classList.contains("scrolling"))return;
+  if(e.pointerType==="touch"&&!e.buttons)return;
+  px=e.clientX/innerWidth*100;py=e.clientY/innerHeight*100;
+  if(raf)return;
+  raf=requestAnimationFrame(()=>{raf=0;
+   const bg=$(".bg");if(bg){bg.style.setProperty("--glowX",px+"%");bg.style.setProperty("--glowY",py+"%")}});
+ },{passive:true});
+})();
 /* v16: never blind-save at init. Only a valid loaded DB gets persisted
    (migrating it into the dual slots + native mirror) and pushed to the
    reminder/widget mirrors. Fresh/protected state touches nothing. */
@@ -3433,7 +3813,7 @@ if(DB_VALID&&(DB.onboarded||dbHasRealData(DB)))save();
 function postUnlockInit(){
  if(DB_RECOVERED)setTimeout(()=>{try{toast(protStr().recovered)}catch(e){}},900);
  if(!DB.onboarded){setTimeout(showWelcome,450);}
- else if(DB.lastSeenVersion!=="23.0"){DB.lastSeenVersion="23.0";save();
+ else if(DB.lastSeenVersion!=="30.0"){DB.lastSeenVersion="30.0";save();
   setTimeout(()=>{showWhatsNew6();afterWhatsNew=startAnnThenUpdate;},650);}
  else setTimeout(startAnnThenUpdate,1100);
 }
