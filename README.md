@@ -8,7 +8,7 @@ Liquid-glass study, schedule and homework-reminder Android app by
 Mohamed Alaa (Kafka505) — "This app made by le Mohamed Alaa for the
 love of le 67 boii". Native Java WebView shell (`src/`) + offline
 HTML/CSS/JS UI (`assets/index.html`). Package `com.kafka505.app`,
-current version 33.0 (versionCode 33), min SDK 24, target SDK 34.
+current version 34.0 (versionCode 34), min SDK 24, target SDK 34.
 Arabic/English, light/dark, six UI modes (Liquid Glass, Theme You,
 Space, Aurora, Mono, Sunset), profile picture, custom in-app date/time pickers, and no
 preloaded content — the user enters everything from scratch.
@@ -671,3 +671,16 @@ with the same four-photo orbit.
   185px wide with equal row heights, stats equal, hero below header,
   no horizontal overflow, scrub inactive at 50ms / active by 160ms,
   existing data preserved. No feature or data changes.
+
+
+## v34.0 — Squashed sum bugs 🐛
+
+Dock redesigned to Mohamed's Google Clock reference video (measured:
+360x58dp floating pill, 25dp side margins, 10dp bottom, #2c2c2c
+surface, #4b4b4b selected pill inset 3dp, 24dp icons, 11sp labels),
+adapted to Glom's five slots (Home, Schedule, +, Timer, Settings; the
++ is now a uniform slot, no ball). Selection pill slides in 300ms;
+100ms scrub-grab kept. Opening G refined to his earlier video: small
+(~80px) solid white G dead-center, still, sudden glow, hollow thin
+outline accelerating huge (~0.5s morph, 1.4s total), app revealed
+from inside the letter. Nothing else changed.
