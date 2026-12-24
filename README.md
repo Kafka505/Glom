@@ -8,7 +8,7 @@ Liquid-glass study, schedule and homework-reminder Android app by
 Mohamed Alaa (Kafka505) — "This app made by le Mohamed Alaa for the
 love of le 67 boii". Native Java WebView shell (`src/`) + offline
 HTML/CSS/JS UI (`assets/index.html`). Package `com.kafka505.app`,
-current version 32.0 (versionCode 32), min SDK 24, target SDK 34.
+current version 33.0 (versionCode 33), min SDK 24, target SDK 34.
 Arabic/English, light/dark, six UI modes (Liquid Glass, Theme You,
 Space, Aurora, Mono, Sunset), profile picture, custom in-app date/time pickers, and no
 preloaded content — the user enters everything from scratch.
@@ -602,6 +602,29 @@ and English (notes_ar == notes_en == in-app What's-new):
   left in the v9 dock block (invalid, silently dropped by the
   browser) removed.
 
+
+## v33.0 — Squashed sum bugs 🐛
+
+- Splash redone frame-by-frame from Mohamed's video: solid white G
+  still on pure black, then it suddenly glows, the fill fades leaving
+  a hollow white outline with the app showing inside the letter, and
+  the outline (with a matching SVG mask hole in the black veil) keeps
+  enlarging past the screen edges so the app is revealed from inside
+  the G. ~1.9s, every cold open, tap to skip, PIN above it.
+- Glass intensity fixed: it only set --blur before, and the dock
+  hardcoded its own blur, so the slider did nothing visible (worst on
+  Space, whose .glass rule also out-specified the intensity rules).
+  Now --glassK drives sheen, border light, glow and card opacity and
+  --blur drives dock/sheet backdrop blur; 0 is flat with no blur,
+  max is strong glass. Slider applies live while dragging.
+- Dock style setting removed completely (old saved value deleted on
+  load); one dock only, rounder (fully pill-shaped), five equal slots.
+- Faster: applySettings cached (skipped when nothing changed),
+  native reminder/widget syncs coalesced after saves, cheaper blob
+  blur, grain without mix-blend, decorative loops pause while
+  scrolling/in Settings, fewer stars, debounced settings search.
+  Headless: 200 tab renders 207ms -> 112ms, 100 saves 26ms -> 8ms.
+- Update message: "Squashed sum bugs 🐛", same four-photo orbit.
 
 ## v32.0 — Squashed sum bugs 🐛
 
