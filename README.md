@@ -8,7 +8,7 @@ Liquid-glass study, schedule and homework-reminder Android app by
 Mohamed Alaa (Kafka505) — "This app made by le Mohamed Alaa for the
 love of le 67 boii". Native Java WebView shell (`src/`) + offline
 HTML/CSS/JS UI (`assets/index.html`). Package `com.kafka505.app`,
-current version 34.0 (versionCode 34), min SDK 24, target SDK 34.
+current version 35.0 (versionCode 35), min SDK 24, target SDK 34.
 Arabic/English, light/dark, six UI modes (Liquid Glass, Theme You,
 Space, Aurora, Mono, Sunset), profile picture, custom in-app date/time pickers, and no
 preloaded content — the user enters everything from scratch.
@@ -684,3 +684,20 @@ adapted to Glom's five slots (Home, Schedule, +, Timer, Settings; the
 (~80px) solid white G dead-center, still, sudden glow, hollow thin
 outline accelerating huge (~0.5s morph, 1.4s total), app revealed
 from inside the letter. Nothing else changed.
+
+## v35.0 — Squashed sum bugs 🐛
+
+Mohamed: the v34 dock was way too small and fixed gray. Dock size
+restored to the original v32/v33 dimensions (428px max / 100vw-22,
+min-height 72, padding 7, bottom 14, 40px icon row, 10.5px labels;
+390x76 measured at 412px wide, five slots 74.8px each, labels on one
+baseline). Five equal slots, sliding pill, 100ms scrub and uniform
++ slot kept from v34. Dock/pill/icon/label colors now follow the
+active theme via --bg/--accent/--accent2/--text/--muted/--border,
+--glassK and --blur, with per-mode tints (Space black+accent, Aurora
+teal/blue, Sunset orange/pink, Theme You tonal accent, Mono neutral,
+light themes light) instead of fixed #2c2c2c/#4b4b4b. Verified
+headlessly in Space/Liquid Glass/Aurora/Sunset/Theme You/Mono and
+light: themed dock, readable labels, slide + scrub working, zero
+page errors, seeded data preserved. Nothing else changed.
+Update message: "Squashed sum bugs 🐛", same four-photo orbit.
