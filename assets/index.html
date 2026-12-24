@@ -1192,6 +1192,72 @@ body[data-uimode=mono][data-theme=light] #nav .pill{background:rgba(12,12,16,.12
 body[data-theme=light] #nav{box-shadow:0 24px 48px rgba(74,84,160,.24),inset 0 1px 0 rgba(255,255,255,.8),0 0 calc(var(--glassK,.5)*22px) color-mix(in srgb,var(--accent) 24%,transparent)}
 body[data-theme=light] #nav .pill{background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 34%,rgba(255,255,255,.65)),color-mix(in srgb,var(--accent2) 26%,rgba(255,255,255,.6)))}
 @media (max-width:360px){#nav{width:calc(100vw - 18px);padding:6px}#nav button{font-size:9.5px;grid-template-rows:36px auto;min-height:54px}#nav .plusBall{width:36px;height:36px}#nav .plusBall svg{width:23px;height:23px}}
+
+/* ===== v36: PERFORMANCE (Mohamed: app very slow, fast like before,
+   same look). Profiled headlessly at 4x CPU throttle: scroll was
+   ~19fps; removing backdrop-filter alone -> ~44fps, removing the
+   animated bg layers -> ~39fps. Root causes: dock backdrop-blur
+   re-blurring scrolling content every frame, three huge blurred
+   blobs drifting forever, full-screen grain/breathe/aurora blur
+   layers, background-position bubble animation (full repaint),
+   pill width transition (layout), giant card shadows.
+   Fixes keep the identical look with cheaper paint: dock glass is
+   now a near-opaque theme gradient (it already was 74-94% opaque,
+   so the blur behind it was barely visible); blobs use soft
+   radial gradients with no filter; grain (3.5% opacity) dropped;
+   breathe is opacity-only; bubbles move by transform. Glass
+   intensity still drives sheen/border/glow/opacity/tint. */
+#nav,body[data-uimode] #nav,body[data-theme=light] #nav{
+ -webkit-backdrop-filter:none;backdrop-filter:none}
+#nav{background:linear-gradient(165deg,
+  color-mix(in srgb,var(--accent) calc(16% + var(--glassK,.5)*12%),color-mix(in srgb,var(--bg) 88%,transparent)),
+  color-mix(in srgb,var(--accent2) 12%,color-mix(in srgb,var(--bg) 93%,transparent)) 58%,
+  color-mix(in srgb,var(--bg) 97%,transparent))}
+body[data-theme=light] #nav{background:linear-gradient(165deg,
+  color-mix(in srgb,var(--accent) 14%,rgba(255,255,255,.92)),
+  color-mix(in srgb,var(--accent2) 10%,rgba(244,246,255,.96)))}
+body[data-uimode=you] #nav{background:color-mix(in srgb,var(--accent) 16%,color-mix(in srgb,var(--bg) 82%,var(--glass2)))}
+#focusPill{-webkit-backdrop-filter:none;backdrop-filter:none;
+ background:color-mix(in srgb,var(--bg) 92%,var(--glass2))}
+.sheet,#toast{-webkit-backdrop-filter:blur(min(var(--blur),14px)) saturate(calc(100% + var(--glassK,.5)*85%));
+ backdrop-filter:blur(min(var(--blur),14px)) saturate(calc(100% + var(--glassK,.5)*85%))}
+.liftScrim{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+/* background: no filter-blurred layers, soft gradients instead */
+.blob,body[data-bgstyle=mesh] .blob{filter:none}
+.blob.b1{background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--accent) 62%,white),color-mix(in srgb,var(--accent) 78%,transparent) 38%,transparent 64%)}
+.blob.b2{background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--accent2) 58%,white),color-mix(in srgb,var(--accent2) 72%,transparent) 38%,transparent 64%)}
+.blob.b3{background:radial-gradient(circle at 50% 50%,color-mix(in srgb,#c86bb8 72%,transparent),color-mix(in srgb,#7b4dff 68%,transparent) 40%,transparent 64%)}
+body[data-uimode=sunset] .blob.b1{background:radial-gradient(circle at 50% 50%,#ffb37a,color-mix(in srgb,#ff7a45 78%,transparent) 40%,transparent 64%)}
+body[data-uimode=sunset] .blob.b2{background:radial-gradient(circle at 50% 50%,#ff9ec4,color-mix(in srgb,#e5488c 76%,transparent) 40%,transparent 64%)}
+body[data-uimode=sunset] .blob.b3{background:radial-gradient(circle at 50% 50%,color-mix(in srgb,#c86bb8 72%,transparent),color-mix(in srgb,#7b4dff 68%,transparent) 40%,transparent 64%)}
+.grain{display:none}
+.bg::after{animation-name:breathe36;will-change:opacity}
+@keyframes breathe36{from{opacity:.35}to{opacity:.85}}
+body[data-uimode=aurora] .bgFx{filter:none}
+body[data-bgstyle=bubbles] .bgFx{top:-35%;bottom:auto;height:135%;
+ background-size:100% 100%;animation:bubblesUp36 16s linear infinite;will-change:transform}
+@keyframes bubblesUp36{from{transform:translateY(0)}to{transform:translateY(26%)}}
+body.scrolling .bgFx{animation-play-state:paused}
+/* cheaper paint: smaller shadow blur, no shadow transitions,
+   pill slides by transform only (slots are equal, width is fixed) */
+body[data-theme=dark]{--shadow:0 14px 32px rgba(0,0,0,.42)}
+body[data-theme=light]{--shadow:0 14px 30px rgba(74,84,160,.18)}
+#page-home .card{box-shadow:var(--shadow),0 12px 26px color-mix(in srgb,var(--sc,var(--accent)) 15%,transparent),inset 0 1px 0 var(--sheen)}
+body[data-uimode=space] #page-home .card,body[data-uimode=space] .dashCard{box-shadow:0 12px 28px rgba(0,0,0,.65),0 10px 24px color-mix(in srgb,var(--sc,#fff) 10%,transparent),inset 0 1px 0 var(--sheen)}
+.card,.dashCard{transition:transform .35s cubic-bezier(.34,1.4,.4,1),translate .4s cubic-bezier(.34,1.45,.4,1),scale .4s cubic-bezier(.34,1.45,.4,1)}
+nav .pill,body[data-uimode] nav .pill{transition:transform .3s cubic-bezier(.2,0,0,1);will-change:transform}
+/* content-visibility only where lists are long (Settings, homework);
+   on Home it made WebView re-raster cards while scrolling */
+.page .card{content-visibility:visible}
+#page-settings .card{content-visibility:auto;contain-intrinsic-size:auto 320px}
+.hwItem{content-visibility:auto;contain-intrinsic-size:auto 74px}
+
+/* v36b: the two full-screen glow layers (finger glow + breathe) are
+   dropped from compositing while scrolling and return at rest —
+   same look, scroll gets the budget. Glass sheen: one gradient. */
+body.scrolling .bg::before,body.scrolling .bg::after{visibility:hidden}
+.glass::before{background:linear-gradient(115deg,rgba(255,255,255,.26),transparent 42%)}
+.bg{contain:strict}
 </style></head><body data-theme="dark" data-effects="full" data-bgstyle="aurora" data-uimode="glass">
 <div class="bg" aria-hidden="true"><canvas id="spaceCanvas"></canvas><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="bgFx"></div><div class="grain"></div></div>
 <div id="splash" aria-hidden="true"><svg class="splashVeil" viewBox="0 0 412 915" preserveAspectRatio="xMidYMid slice" dir="ltr"><defs><mask id="splashMask" maskUnits="userSpaceOnUse" x="0" y="0" width="412" height="915"><rect width="412" height="915" fill="#fff"/><g transform="translate(110 361) scale(4)"><path class="splashHole" fill="#000" d="M24.448625180897253 31.149059334298116Q26.11287988422576 31.149059334298116 27.67583212735166 30.664254703328506Q29.238784370477568 30.179450072358897 30.09261939218524 29.426917510853833V26.60492040520984H25.114327062228654V23.450072358900144H34.0V30.946454413892905Q32.37916063675832 32.61070911722142 29.781476121562953 33.55137481910275Q27.183791606367585 34.49204052098408 24.3328509406657 34.49204052098408Q19.354558610709116 34.49204052098408 16.67727930535456 31.73516642547033Q14.0 28.97829232995658 14.0 23.913169319826338Q14.0 18.876989869753977 16.6917510853835 16.192474674384947Q19.383502170767002 13.507959479015916 24.434153400868304 13.507959479015916Q31.61215629522431 13.507959479015916 33.565846599131696 18.819102749638205L29.629522431259048 20.005788712011576Q28.99276410998553 18.457308248914615 27.632416787264834 17.66136034732272Q26.27206946454414 16.865412445730822 24.434153400868304 16.865412445730822Q21.424023154848044 16.865412445730822 19.86107091172214 18.68885672937771Q18.29811866859624 20.5123010130246 18.29811866859624 23.913169319826338Q18.29811866859624 27.371924746743847 19.911722141823446 29.26049204052098Q21.52532561505065 31.149059334298116 24.448625180897253 31.149059334298116Z"/></g></mask></defs><rect width="412" height="915" fill="#000" mask="url(#splashMask)"/></svg><div class="splashFlash"></div><div class="splashStage"><svg viewBox="4 4 40 40" dir="ltr"><path class="splashOutline" vector-effect="non-scaling-stroke" d="M24.448625180897253 31.149059334298116Q26.11287988422576 31.149059334298116 27.67583212735166 30.664254703328506Q29.238784370477568 30.179450072358897 30.09261939218524 29.426917510853833V26.60492040520984H25.114327062228654V23.450072358900144H34.0V30.946454413892905Q32.37916063675832 32.61070911722142 29.781476121562953 33.55137481910275Q27.183791606367585 34.49204052098408 24.3328509406657 34.49204052098408Q19.354558610709116 34.49204052098408 16.67727930535456 31.73516642547033Q14.0 28.97829232995658 14.0 23.913169319826338Q14.0 18.876989869753977 16.6917510853835 16.192474674384947Q19.383502170767002 13.507959479015916 24.434153400868304 13.507959479015916Q31.61215629522431 13.507959479015916 33.565846599131696 18.819102749638205L29.629522431259048 20.005788712011576Q28.99276410998553 18.457308248914615 27.632416787264834 17.66136034732272Q26.27206946454414 16.865412445730822 24.434153400868304 16.865412445730822Q21.424023154848044 16.865412445730822 19.86107091172214 18.68885672937771Q18.29811866859624 20.5123010130246 18.29811866859624 23.913169319826338Q18.29811866859624 27.371924746743847 19.911722141823446 29.26049204052098Q21.52532561505065 31.149059334298116 24.448625180897253 31.149059334298116Z"/><path class="splashSolid" d="M24.448625180897253 31.149059334298116Q26.11287988422576 31.149059334298116 27.67583212735166 30.664254703328506Q29.238784370477568 30.179450072358897 30.09261939218524 29.426917510853833V26.60492040520984H25.114327062228654V23.450072358900144H34.0V30.946454413892905Q32.37916063675832 32.61070911722142 29.781476121562953 33.55137481910275Q27.183791606367585 34.49204052098408 24.3328509406657 34.49204052098408Q19.354558610709116 34.49204052098408 16.67727930535456 31.73516642547033Q14.0 28.97829232995658 14.0 23.913169319826338Q14.0 18.876989869753977 16.6917510853835 16.192474674384947Q19.383502170767002 13.507959479015916 24.434153400868304 13.507959479015916Q31.61215629522431 13.507959479015916 33.565846599131696 18.819102749638205L29.629522431259048 20.005788712011576Q28.99276410998553 18.457308248914615 27.632416787264834 17.66136034732272Q26.27206946454414 16.865412445730822 24.434153400868304 16.865412445730822Q21.424023154848044 16.865412445730822 19.86107091172214 18.68885672937771Q18.29811866859624 20.5123010130246 18.29811866859624 23.913169319826338Q18.29811866859624 27.371924746743847 19.911722141823446 29.26049204052098Q21.52532561505065 31.149059334298116 24.448625180897253 31.149059334298116Z"/></svg></div></div>
@@ -1254,7 +1320,7 @@ ar:{home:"الرئيسية",schedule:"الجدول",homework:"الواجبات",
  confirmReset:"متأكد؟ كل الجدول والواجبات والإعدادات هتتمسح وتبدأ من الصفر.",confirmDel:"تحذف ده؟",saved:"اتحفظ",deleted:"اتحذف",imported:"تم الاستيراد",badFile:"الملف ده مش نسخة Glom صحيحة",
  focusDone:"خلصت جلسة التركيز، خد راحة",breakDone:"خلصت الراحة، يلا نذاكر",remindTitle:"تذكير واجب",at:"الساعة",
  getStarted:"ابدأ من هنا",getStartedSub:"البرنامج فاضي تماماً ومستنيك. ضيف جدولك وواجباتك، وكل حاجة هتتحفظ على موبايلك.",addHwCta:"ضيف واجب",addSchedCta:"ضيف حصة",
- appearance:"الشكل",personal:"بياناتك",dataSec:"البيانات",version:"Glom 35.0 — بياناتك على موبايلك بس، أنا مش بشوفها أصلاً.",updates:"التحديثات",curVersion:"الإصدار الحالي",checkUpd:"التحقق من وجود تحديث",autoUpd:"فحص التحديثات تلقائياً",on:"شغال",off:"مقفول",checking:"بشوف لو في ابديت…",upToDate:"انت على آخر نسخة خلاص 🖤",updErr:"النت مش راضي يوصل، جرب تاني كده",updAvail:"يوه، ابديت جديد 🖤",updNow:"يلا حدّث",later:"بعدين",downloading:"بينزل اهو…",installing:"دوس Install وخلاص",needPerm:"اسمح لـ Glom يثبت التطبيقات من الإعدادات وارجع، هيكمل لوحده",updShaErr:"الملف اللي نزل مش سليم، وقفت الابديت",about:"عن Glom",devBy:"تطوير Kafka505",aboutDesc:"عملت Glom عشان جدولك وواجباتك ومؤقت تركيزك يبقوا في حتة واحدة هادية، من غير حسابات ولا زحمة. ظبطه على مزاجك وخلاص.",privacyNote:"بياناتك على موبايلك بس، أنا مش بشوفها ولا بتتبعت لحد. النت هنا بس عشان أشوف لو في ابديت جديد.",whatsNew:"إيه الجديد؟",changelog:"سجل الإصدارات",build:"رقم البناء",sourceCode:"الكود على GitHub",needTitle:"اكتب عنوان ومعاد تسليم",needSubject:"اكتب اسم المادة",greatJob:"برافو، خلصته",uiMode:"شكل الواجهة",modeGlass:"Liquid Glass",modeYou:"Theme You",modeSpace:"Space",profile:"صورتك الشخصية",changePhoto:"غيّر الصورة",removePhoto:"شيل الصورة",addPhoto:"حط صورة شخصية",photoHint:"الصورة بتفضل على موبايلك بس",pickDate:"اختار اليوم",pickTime:"اختار الوقت",confirm:"تمام",am:"صباحاً",pm:"مساءً",hour:"الساعة",minute:"الدقيقة",whatsNew6:"يوه، بقى اسمه Glom 🖤",wnBtn:"يلا بينا",wn1:"غيرت الاسم وبقى Glom، والأيقونة بقت حرف G أصغر وأنضف",wn2:"الدوك بقى مكتوب تحت كل حتة اسمها على طول، مش اللي انت فيها بس",wn3:"والأربع صور دول بقوا يلفوا حوالين بعض كده، شكله عجبني",wn4:"جرب وقولي، لو حاجة مش على مزاجك قولي وأنا أظبطها"},
+ appearance:"الشكل",personal:"بياناتك",dataSec:"البيانات",version:"Glom 36.0 — بياناتك على موبايلك بس، أنا مش بشوفها أصلاً.",updates:"التحديثات",curVersion:"الإصدار الحالي",checkUpd:"التحقق من وجود تحديث",autoUpd:"فحص التحديثات تلقائياً",on:"شغال",off:"مقفول",checking:"بشوف لو في ابديت…",upToDate:"انت على آخر نسخة خلاص 🖤",updErr:"النت مش راضي يوصل، جرب تاني كده",updAvail:"يوه، ابديت جديد 🖤",updNow:"يلا حدّث",later:"بعدين",downloading:"بينزل اهو…",installing:"دوس Install وخلاص",needPerm:"اسمح لـ Glom يثبت التطبيقات من الإعدادات وارجع، هيكمل لوحده",updShaErr:"الملف اللي نزل مش سليم، وقفت الابديت",about:"عن Glom",devBy:"تطوير Kafka505",aboutDesc:"عملت Glom عشان جدولك وواجباتك ومؤقت تركيزك يبقوا في حتة واحدة هادية، من غير حسابات ولا زحمة. ظبطه على مزاجك وخلاص.",privacyNote:"بياناتك على موبايلك بس، أنا مش بشوفها ولا بتتبعت لحد. النت هنا بس عشان أشوف لو في ابديت جديد.",whatsNew:"إيه الجديد؟",changelog:"سجل الإصدارات",build:"رقم البناء",sourceCode:"الكود على GitHub",needTitle:"اكتب عنوان ومعاد تسليم",needSubject:"اكتب اسم المادة",greatJob:"برافو، خلصته",uiMode:"شكل الواجهة",modeGlass:"Liquid Glass",modeYou:"Theme You",modeSpace:"Space",profile:"صورتك الشخصية",changePhoto:"غيّر الصورة",removePhoto:"شيل الصورة",addPhoto:"حط صورة شخصية",photoHint:"الصورة بتفضل على موبايلك بس",pickDate:"اختار اليوم",pickTime:"اختار الوقت",confirm:"تمام",am:"صباحاً",pm:"مساءً",hour:"الساعة",minute:"الدقيقة",whatsNew6:"يوه، بقى اسمه Glom 🖤",wnBtn:"يلا بينا",wn1:"غيرت الاسم وبقى Glom، والأيقونة بقت حرف G أصغر وأنضف",wn2:"الدوك بقى مكتوب تحت كل حتة اسمها على طول، مش اللي انت فيها بس",wn3:"والأربع صور دول بقوا يلفوا حوالين بعض كده، شكله عجبني",wn4:"جرب وقولي، لو حاجة مش على مزاجك قولي وأنا أظبطها"},
 en:{home:"Home",schedule:"Schedule",homework:"Homework",timer:"Timer",settings:"Settings",
  hello:"Welcome",welcome:"Welcome to Glom",welcomeSub:"Your study app, entirely your way. Start from scratch and add everything yourself.",yourName:"Your name (optional)",namePh:"Type your name",startNow:"Get started",chooseLang:"Language",chooseTheme:"Appearance",
  today:"Today's study",noToday:"No classes scheduled today",noTodaySub:"Once you add your schedule, today's classes will appear here.",addClass:"Add a class",upcoming:"Upcoming homework",progress:"Homework progress",done:"done",of:"of",
@@ -1270,7 +1336,7 @@ en:{home:"Home",schedule:"Schedule",homework:"Homework",timer:"Timer",settings:"
  confirmReset:"Are you sure? Schedule, homework and settings will be erased and you'll start from scratch.",confirmDel:"Delete this?",saved:"Saved",deleted:"Deleted",imported:"Imported",badFile:"That file is not a valid Glom backup",
  focusDone:"Focus session done — take a break",breakDone:"Break over — back to studying",remindTitle:"Homework reminder",at:"at",
  getStarted:"Start here",getStartedSub:"The app is completely empty and waiting for you. Add your schedule and homework; everything stays on your phone.",addHwCta:"Add homework",addSchedCta:"Add a class",
- appearance:"Appearance",personal:"Personal",dataSec:"Data",version:"Glom 35.0 — your stuff stays on your phone, I never see it.",updates:"Updates",curVersion:"Current version",checkUpd:"Check for updates",autoUpd:"Check for updates automatically",on:"On",off:"Off",checking:"Checking if there's an update…",upToDate:"You're on the latest one already 🖤",updErr:"No internet, try again in a bit",updAvail:"Yo, new update 🖤",updNow:"Update it",later:"Later",downloading:"Downloading it now…",installing:"Tap Install and you're done",needPerm:"Let Glom install apps in Settings, come back, it'll carry on by itself",updShaErr:"That download wasn't right, so I stopped the update",about:"About Glom",devBy:"Developed by Kafka505",aboutDesc:"I made Glom so your schedule, homework and focus timer live in one quiet place. No accounts, no clutter — set it up your way and that's it.",privacyNote:"Your stuff stays on your phone. I don't see it and it isn't sent anywhere. Internet here is only for checking if I dropped a new update.",whatsNew:"What's new",changelog:"Changelog",build:"Build",sourceCode:"Source on GitHub",needTitle:"Add a title and a due date",needSubject:"Add a subject name",greatJob:"Nice, done",uiMode:"Interface style",modeGlass:"Liquid Glass",modeYou:"Theme You",modeSpace:"Space",profile:"Profile picture",changePhoto:"Change photo",removePhoto:"Remove photo",addPhoto:"Add a profile photo",photoHint:"Your photo stays on your phone only",pickDate:"Pick a day",pickTime:"Pick a time",confirm:"Done",am:"AM",pm:"PM",hour:"Hour",minute:"Minute",whatsNew6:"Yo, it's Glom now 🖤",wnBtn:"Let's go",wn1:"Renamed it to Glom, and the icon is a smaller, cleaner G now",wn2:"Every dock tab has its name under it all the time, not just the one you're on",wn3:"And these four photos orbit each other now, I like how it looks",wn4:"Try it and tell me, if something's off just say so"}
+ appearance:"Appearance",personal:"Personal",dataSec:"Data",version:"Glom 36.0 — your stuff stays on your phone, I never see it.",updates:"Updates",curVersion:"Current version",checkUpd:"Check for updates",autoUpd:"Check for updates automatically",on:"On",off:"Off",checking:"Checking if there's an update…",upToDate:"You're on the latest one already 🖤",updErr:"No internet, try again in a bit",updAvail:"Yo, new update 🖤",updNow:"Update it",later:"Later",downloading:"Downloading it now…",installing:"Tap Install and you're done",needPerm:"Let Glom install apps in Settings, come back, it'll carry on by itself",updShaErr:"That download wasn't right, so I stopped the update",about:"About Glom",devBy:"Developed by Kafka505",aboutDesc:"I made Glom so your schedule, homework and focus timer live in one quiet place. No accounts, no clutter — set it up your way and that's it.",privacyNote:"Your stuff stays on your phone. I don't see it and it isn't sent anywhere. Internet here is only for checking if I dropped a new update.",whatsNew:"What's new",changelog:"Changelog",build:"Build",sourceCode:"Source on GitHub",needTitle:"Add a title and a due date",needSubject:"Add a subject name",greatJob:"Nice, done",uiMode:"Interface style",modeGlass:"Liquid Glass",modeYou:"Theme You",modeSpace:"Space",profile:"Profile picture",changePhoto:"Change photo",removePhoto:"Remove photo",addPhoto:"Add a profile photo",photoHint:"Your photo stays on your phone only",pickDate:"Pick a day",pickTime:"Pick a time",confirm:"Done",am:"AM",pm:"PM",hour:"Hour",minute:"Minute",whatsNew6:"Yo, it's Glom now 🖤",wnBtn:"Let's go",wn1:"Renamed it to Glom, and the icon is a smaller, cleaner G now",wn2:"Every dock tab has its name under it all the time, not just the one you're on",wn3:"And these four photos orbit each other now, I like how it looks",wn4:"Try it and tell me, if something's off just say so"}
 };
 /* ---- state: v2 starts completely empty; v1 data is wiped on first launch ---- */
 function defaults(){return{dataVersion:2,onboarded:false,
@@ -1983,7 +2049,7 @@ document.addEventListener("visibilitychange",()=>{
 
 /* ---- in-app updates (GitHub) ---- */
 let updState={msg:"",busy:false,info:null};
-function appVer(){try{if(window.Android&&Android.appVersion)return Android.appVersion()}catch(e){}return "35.0"}
+function appVer(){try{if(window.Android&&Android.appVersion)return Android.appVersion()}catch(e){}return "36.0"}
 function setUpdMsg(m){updState.msg=m;const e=$("#updStatus");if(e)e.textContent=m}
 function openRepo(){const u='https://github.com/Kafka505/Luma';if(window.Android&&Android.openUrl)try{Android.openUrl(u);return}catch(e){}window.open(u,'_blank')}
 function checkUpdates(manual){
@@ -2152,6 +2218,8 @@ function startAnnThenUpdate(){
 
 /* ---- changelog (human notes, newest first) ---- */
 const CHANGELOG=[
+ {v:"36.0",ar:["Squashed sum bugs 🐛"],
+       en:["Squashed sum bugs 🐛"]},
  {v:"35.0",ar:["Squashed sum bugs 🐛"],
        en:["Squashed sum bugs 🐛"]},
  {v:"34.0",ar:["Squashed sum bugs 🐛"],
@@ -2396,7 +2464,7 @@ function resetAll(){if(confirm(t().confirmReset)){
  try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);
   if(k&&k.indexOf("kafka505_v2_quarantine_")===0)ks.push(k)}
   ks.forEach(k=>localStorage.removeItem(k))}catch(e){}
- const lang=DB.settings.lang;DB=defaults();DB.settings.lang=lang;DB.onboarded=true;DB_VALID=true;DB.lastSeenVersion="35.0";DB.settings.account.createdAt=Date.now();
+ const lang=DB.settings.lang;DB=defaults();DB.settings.lang=lang;DB.onboarded=true;DB_VALID=true;DB.lastSeenVersion="36.0";DB.settings.account.createdAt=Date.now();
  clearInterval(timer.int);timer={mode:"focus",left:null,running:false,int:null,endAt:0,total:0,subject:"",logged:false};try{if(window.Android&&Android.cancelTimerAlarm)Android.cancelTimerAlarm()}catch(e){}
  save();tab="home";render()}}
 /* ---- confetti burst ---- */
@@ -2584,7 +2652,7 @@ function showWelcome(){
 function welcomeLang(l){const n=$("#w-name");if(n)DB.settings.name=n.value;DB.settings.lang=l;save();render();showWelcome()}
 function finishWelcome(){
  const n=$("#w-name");if(n)DB.settings.name=n.value.trim();
- DB.onboarded=true;DB_VALID=true;DB.lastSeenVersion="35.0";if(!DB.settings.account.createdAt)DB.settings.account.createdAt=Date.now();save();closeSheet();render();
+ DB.onboarded=true;DB_VALID=true;DB.lastSeenVersion="36.0";if(!DB.settings.account.createdAt)DB.settings.account.createdAt=Date.now();save();closeSheet();render();
  setTimeout(startAnnThenUpdate,900);
 }
 
@@ -2639,7 +2707,7 @@ function startSpace(){
  if(!on){if(spaceRAF)cancelAnimationFrame(spaceRAF);spaceRAF=null;return}
  if(spaceRAF)return;
  const ctx=cv.getContext("2d");
- function size(){const dpr=Math.min(1.1,window.devicePixelRatio||1);
+ function size(){const dpr=Math.min(1,window.devicePixelRatio||1);
   cv.width=Math.floor(innerWidth*dpr);cv.height=Math.floor(innerHeight*dpr);
   stars=Array.from({length:64},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:(Math.random()*1.3+.4)*dpr,a:Math.random()*.7+.25,tw:Math.random()*6.28}));}
  size();
@@ -2648,10 +2716,10 @@ function startSpace(){
   spaceRAF=requestAnimationFrame(frame);
   /* v19: twinkle is slow — 30fps is plenty and halves canvas cost;
      while scrolling, keep the last frame instead of redrawing. */
-  if(ts-spaceLast<33||document.body.classList.contains("scrolling"))return;
+  if(ts-spaceLast<41||document.body.classList.contains("scrolling")||document.body.classList.contains("sheet-open"))return;
   const dt=Math.min(66,ts-spaceLast||33);spaceLast=ts;
   if((DB.settings.uiMode!=="space"&&DB.settings.uiMode!=="aurora")||document.hidden){cancelAnimationFrame(spaceRAF);spaceRAF=null;return}
-  const W=cv.width,H=cv.height,dpr=Math.min(1.1,window.devicePixelRatio||1);
+  const W=cv.width,H=cv.height,dpr=Math.min(1,window.devicePixelRatio||1);
   ctx.clearRect(0,0,W,H);
   for(const s of stars){s.tw+=dt*.0022;const a=s.a*(.5+.5*Math.sin(s.tw));
    ctx.globalAlpha=Math.max(.06,a);ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.29);ctx.fill();
@@ -2797,7 +2865,7 @@ function showWhatsNew6(){
  whatsNewShowing=true;
  openSheet(`${orbitHTML()}
   <h2 style="margin:18px 0 2px;text-align:center">${"Squashed sum bugs 🐛"}</h2>
-  <p class="muted" style="text-align:center;margin:0">Glom 35.0</p>
+  <p class="muted" style="text-align:center;margin:0">Glom 36.0</p>
   <ul style="margin:14px 0 0;padding-inline-start:22px;line-height:1.85;color:var(--muted)">
    ${items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
   <p class="aboutSig" dir="ltr" lang="en" style="margin-top:14px;color:var(--text)">This app made by le Mohamed Alaa for the love of le 67 boii</p>
@@ -4096,6 +4164,7 @@ function syncFocusPill(){
    }
   }
   nav.addEventListener("pointermove",e=>{
+   if(e.pointerType==="touch"&&!e.buttons)return;
    magX=e.clientX;
    if(!magRaf)magRaf=requestAnimationFrame(applyMagnet);
   },{passive:true});
@@ -4117,10 +4186,10 @@ function syncFocusPill(){
  function parLoop(){
   parRaf=0;
   if(document.body.classList.contains("scrolling")||dockScrubbing)return;
-  parX+=(parTX-parX)*.07;parY+=(parTY-parY)*.07;
+  parX+=(parTX-parX)*.12;parY+=(parTY-parY)*.12;
   const bg=$(".bg");
-  if(bg){bg.style.setProperty("--parX",parX.toFixed(2)+"px");bg.style.setProperty("--parY",parY.toFixed(2)+"px")}
-  if(Math.abs(parTX-parX)>.08||Math.abs(parTY-parY)>.08)parRaf=requestAnimationFrame(parLoop);
+  if(bg){bg.style.setProperty("--parX",parX.toFixed(1)+"px");bg.style.setProperty("--parY",parY.toFixed(1)+"px")}
+  if(Math.abs(parTX-parX)>.4||Math.abs(parTY-parY)>.4)parRaf=requestAnimationFrame(parLoop);
  }
  function parKick(){if(!parRaf&&!document.hidden&&!fxReduced())parRaf=requestAnimationFrame(parLoop)}
  window.addEventListener("deviceorientation",e=>{
@@ -4208,6 +4277,7 @@ render();
  document.addEventListener("pointermove",e=>{
   if(fxReduced()||document.hidden||document.body.classList.contains("scrolling"))return;
   if(e.pointerType==="touch"&&!e.buttons)return;
+  if(document.body.classList.contains("scrolling"))return;
   px=e.clientX/innerWidth*100;py=e.clientY/innerHeight*100;
   if(raf)return;
   raf=requestAnimationFrame(()=>{raf=0;
@@ -4221,7 +4291,7 @@ if(DB_VALID&&(DB.onboarded||dbHasRealData(DB)))save();
 function postUnlockInit(){
  if(DB_RECOVERED)setTimeout(()=>{try{toast(protStr().recovered)}catch(e){}},900);
  if(!DB.onboarded){setTimeout(showWelcome,Math.max(450,(window.__splashMs||0)+200));}
- else if(DB.lastSeenVersion!=="35.0"){DB.lastSeenVersion="35.0";save();
+ else if(DB.lastSeenVersion!=="36.0"){DB.lastSeenVersion="36.0";save();
   setTimeout(()=>{showWhatsNew6();afterWhatsNew=startAnnThenUpdate;},Math.max(650,(window.__splashMs||0)+250));}
  else setTimeout(startAnnThenUpdate,Math.max(1100,(window.__splashMs||0)+300));
 }

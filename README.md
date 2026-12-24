@@ -8,7 +8,7 @@ Liquid-glass study, schedule and homework-reminder Android app by
 Mohamed Alaa (Kafka505) — "This app made by le Mohamed Alaa for the
 love of le 67 boii". Native Java WebView shell (`src/`) + offline
 HTML/CSS/JS UI (`assets/index.html`). Package `com.kafka505.app`,
-current version 35.0 (versionCode 35), min SDK 24, target SDK 34.
+current version 36.0 (versionCode 36), min SDK 24, target SDK 34.
 Arabic/English, light/dark, six UI modes (Liquid Glass, Theme You,
 Space, Aurora, Mono, Sunset), profile picture, custom in-app date/time pickers, and no
 preloaded content — the user enters everything from scratch.
@@ -700,4 +700,41 @@ light themes light) instead of fixed #2c2c2c/#4b4b4b. Verified
 headlessly in Space/Liquid Glass/Aurora/Sunset/Theme You/Mono and
 light: themed dock, readable labels, slide + scrub working, zero
 page errors, seeded data preserved. Nothing else changed.
+Update message: "Squashed sum bugs 🐛", same four-photo orbit.
+
+## v36.0 — Squashed sum bugs 🐛 (performance)
+
+Mohamed: dock is beautiful but the app is very slow — make it fast
+like before (or rewrite in Rust with the same look). No Rust rewrite:
+it would break the in-app update path, data and native features.
+Instead profiled headlessly (412x915, 4x CPU throttle, software GL):
+scroll ~19fps, idle ~19fps. A/B tests isolated the causes: removing
+backdrop-filter alone took scroll to ~44fps; removing the animated
+background layers to ~39fps. Root causes: dock backdrop-blur
+re-blurring scrolling content every frame, three huge filter-blurred
+blobs drifting forever, full-screen grain/breathe/aurora-blur layers,
+background-position bubble animation (full repaint), pill width
+transition (layout), giant card shadows, and an explicit hardware
+layer on the WebView forcing one giant texture.
+
+Fixes, same look (screenshot pixel diff vs v35: home 1.5, settings
+0.8, aurora ~5 of 255, mostly random stars/blob phase): dock/focus
+pill glass is now a near-opaque theme gradient with no backdrop
+blur (it was already 74-94% opaque, so the blur was barely visible);
+sheets/toast keep capped blur; blobs use soft centered radial
+gradients with no filter; grain dropped; breathe is opacity-only;
+aurora band unblurred; bubbles move by transform; finger-glow and
+breathe layers leave compositing while scrolling and return at
+rest; smaller shadow blur; no box-shadow transitions; pill slides
+by transform only; content-visibility only on Settings/homework
+lists; starfield 24fps at DPR 1.0 and paused under sheets; parallax
+and magnetic dock update less; WebView hardware layer removed.
+Glass intensity still drives sheen/border/glow/tint (verified
+0 vs max), dock size/colors and splash G unchanged, data untouched.
+
+After (same harness): idle 61fps, scroll ~31fps under 4x throttle +
+software rendering (real GPU compositing on the phone is far ahead
+of swiftshader), backdrop-filter elements on Home 6 -> 4 (hidden
+sheets/toast only), filter-blur elements 3 -> 0, zero page errors,
+all tabs render, scrub/slide work, seeded data preserved.
 Update message: "Squashed sum bugs 🐛", same four-photo orbit.

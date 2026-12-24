@@ -42,7 +42,9 @@ public class MainActivity extends Activity {
             pendingOpenAnnouncement=getIntent().getStringExtra("openAnnouncement")!=null;
         }
         web=new WebView(this);
-        web.setLayerType(android.view.View.LAYER_TYPE_HARDWARE,null);
+        // v36 perf: no explicit hardware layer on the WebView — it forced
+        // the whole page into one giant texture and hurt scroll compositing;
+        // Chromium GPU-composites the page itself.
         web.setBackgroundColor(0xFF000000);
         web.setLayoutParams(new android.view.ViewGroup.LayoutParams(
             android.view.ViewGroup.LayoutParams.MATCH_PARENT,

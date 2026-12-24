@@ -1,9 +1,9 @@
 {
-  "versionCode": 35,
-  "versionName": "35.0",
+  "versionCode": 36,
+  "versionName": "36.0",
   "notes_ar": "Squashed sum bugs 🐛",
   "notes_en": "Squashed sum bugs 🐛",
   "apk_b64_url": "https://raw.githubusercontent.com/Kafka505/Luma/main/Luma.apk.b64",
   "image_b64_url": "https://raw.githubusercontent.com/Kafka505/Luma/main/update-image.jpg.b64",
-  "sha256": "82d51ed8b89122073e9c291d4a9755babe3214b4b8d675bea947b4c736b62c91"
+  "sha256": "9baa1c6851fe2901524a8c418cbf2aee78e6b67886608e4b557b6a57ae05df68"
 }
