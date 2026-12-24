@@ -43,7 +43,7 @@ public class MainActivity extends Activity {
         }
         web=new WebView(this);
         web.setLayerType(android.view.View.LAYER_TYPE_HARDWARE,null);
-        web.setBackgroundColor(0xFF06060F);
+        web.setBackgroundColor(0xFF000000);
         web.setLayoutParams(new android.view.ViewGroup.LayoutParams(
             android.view.ViewGroup.LayoutParams.MATCH_PARENT,
             android.view.ViewGroup.LayoutParams.MATCH_PARENT));

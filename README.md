@@ -8,7 +8,7 @@ Liquid-glass study, schedule and homework-reminder Android app by
 Mohamed Alaa (Kafka505) — "This app made by le Mohamed Alaa for the
 love of le 67 boii". Native Java WebView shell (`src/`) + offline
 HTML/CSS/JS UI (`assets/index.html`). Package `com.kafka505.app`,
-current version 31.0 (versionCode 31), min SDK 24, target SDK 34.
+current version 32.0 (versionCode 32), min SDK 24, target SDK 34.
 Arabic/English, light/dark, six UI modes (Liquid Glass, Theme You,
 Space, Aurora, Mono, Sunset), profile picture, custom in-app date/time pickers, and no
 preloaded content — the user enters everything from scratch.
@@ -601,6 +601,29 @@ and English (notes_ar == notes_en == in-app What's-new):
 - Bug found & fixed while working: stray orphan CSS declarations
   left in the v9 dock block (invalid, silently dropped by the
   browser) removed.
+
+
+## v32.0 — Squashed sum bugs 🐛
+
+- Dock redesigned premium with five exactly-equal slots (Home,
+  Schedule, center +, Timer, Settings); Homework slot removed since
+  the + quick-add covers it (homework view still opens from Home/+,
+  and the + highlights while it's open). 100ms scrub kept.
+- Settings reorganized into grouped entries with sub-pages:
+  Customization (glass, font, colors, background, dock, motion),
+  Theme (interface modes + appearance), account, features, adhkar,
+  backup & security, about & updates. Search filters across groups
+  and is no longer sticky (it overlapped content while scrolling).
+- Automatic saved copies show only the latest copy, renewing daily.
+- New opening animation on every cold start: solid white G on pure
+  black morphs into an expanding outline (Mohamed's music-app
+  reference), tap to skip, PIN lock stays above it, black native
+  window background so there's no white flash.
+- Faster: settings main page renders a light entry list instead of
+  every card (479 -> ~171 DOM nodes headless), dock buttons are no
+  longer rebuilt on every render, avatar DOM cached, cheaper blob
+  blur, off-screen cards skip rendering via content-visibility.
+- Update message: "Squashed sum bugs 🐛", same four-photo orbit.
 
 ## v31.0 — Squashed sum bugs 🐛
 

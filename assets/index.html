@@ -913,9 +913,100 @@ nav .pill,body[data-uimode=you] nav .pill{top:5px;bottom:5px;border-radius:18px}
 main{padding-bottom:calc(164px + env(safe-area-inset-bottom))}
 body.pill-on main{padding-bottom:calc(220px + env(safe-area-inset-bottom))}
 @media (max-width:360px){.dashCard{min-height:118px;padding:13px}#nav .plusBall{width:32px;height:32px}}
+
+/* ===== v32: premium 5-slot dock, settings groups, splash, speed =====
+   Dock: Homework slot removed (the + quick-add covers it); Home,
+   Schedule, +, Timer, Settings — five exactly-equal slots, labels
+   always visible on one baseline, elegant pill, glossy center +.
+   Settings: grouped entry list + sub-pages; search is static (the old
+   sticky bar overlapped content while scrolling). Splash: solid white
+   G morphs into an expanding outline on pure black, every cold open.
+   Speed: cheaper blob blur, off-screen cards skip rendering work. */
+.blob{filter:blur(24px) saturate(140%)}
+body[data-bgstyle=mesh] .blob{filter:blur(32px) saturate(150%)}
+.page .card{content-visibility:auto;contain-intrinsic-size:auto 320px}
+#nav{width:min(428px,calc(100vw - 22px));max-width:428px;min-height:72px;padding:7px;border-radius:30px;
+ background:linear-gradient(165deg,rgba(72,72,88,.72),rgba(16,16,24,.88) 58%,rgba(8,8,14,.92));
+ border:1px solid rgba(255,255,255,.22);
+ box-shadow:0 30px 60px rgba(0,0,0,.55),0 4px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.34),inset 0 -12px 24px -16px color-mix(in srgb,var(--accent) 60%,transparent);
+ -webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%)}
+body[data-dockstyle=compact] #nav{width:min(384px,calc(100vw - 36px));min-height:66px}
+body[data-dockstyle=wide] #nav{width:calc(100vw - 14px);max-width:520px;border-radius:28px}
+#nav button{grid-template-rows:40px auto;row-gap:1px;min-height:58px;padding:4px 0 3px;
+ font-size:10.5px;font-weight:650;letter-spacing:.01em;color:rgba(235,238,248,.62)}
+#nav button>svg{width:23px;height:23px;stroke-width:1.9}
+#nav button span{opacity:1}
+#nav button.on{color:#fff}
+nav .pill{top:6px;bottom:6px;border-radius:22px;
+ background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 34%,rgba(255,255,255,.14)),color-mix(in srgb,var(--accent) 18%,transparent));
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 45%,rgba(255,255,255,.25)),inset 0 1px 0 rgba(255,255,255,.35),0 8px 20px color-mix(in srgb,var(--accent) 30%,transparent)}
+#nav .plusBall{width:40px;height:40px;color:#0a0a12;
+ background:linear-gradient(150deg,#ffffff,#dfe4f2 58%,#b9c2da);
+ box-shadow:0 10px 24px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.5),0 0 22px color-mix(in srgb,var(--accent) 45%,transparent),inset 0 1px 0 #fff,inset 0 -6px 12px -6px rgba(20,24,60,.45)}
+#nav .plusBall svg{width:20px;height:20px;stroke-width:2.6}
+#nav .dockPlus{color:rgba(235,238,248,.85)}
+#nav .dockPlus.on{color:#fff}
+#nav .dockPlus.on .plusBall{color:#0a0a12}
+body[data-uimode=mono] #nav .plusBall,body[data-uimode=space] #nav .plusBall,body[data-uimode=aurora] #nav .plusBall{background:linear-gradient(150deg,#ffffff,#dfe4f2 58%,#b9c2da);color:#0a0a12}
+@media (max-width:360px){#nav button{font-size:9.5px}#nav .plusBall{width:36px;height:36px}#nav button{grid-template-rows:36px auto}}
+/* settings groups */
+.setSearch{position:static;margin:10px 0 14px;background:color-mix(in srgb,var(--bg) 72%,var(--glass2))}
+.setEntry{display:flex;align-items:center;gap:14px;width:100%;text-align:start;font-family:inherit;cursor:pointer;
+ padding:16px;margin:0 0 11px;border-radius:calc(var(--radius) - 4px);color:var(--text)}
+.setEntry:active{transform:scale(.985)}
+.setEntry .seIc{width:46px;height:46px;flex:none;display:grid;place-items:center;font-size:22px;border-radius:15px;
+ background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 34%,transparent),color-mix(in srgb,var(--accent2) 22%,transparent));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.setEntry .seTx{flex:1;min-width:0}
+.setEntry .seTx b{display:block;font-size:1.06em;font-weight:850}
+.setEntry .seTx span{display:block;color:var(--muted);font-size:.9em;line-height:1.5;margin-top:2px}
+.setEntry .seChev{flex:none;color:var(--muted);font-size:20px;font-weight:800}
+[dir=rtl] .setEntry .seChev{transform:scaleX(-1)}
+.setBack{display:inline-flex;align-items:center;gap:7px;font-family:inherit;font-weight:800;font-size:.98em;
+ color:var(--text);cursor:pointer;padding:10px 16px;margin:8px 0 4px;border-radius:99px}
+.setSubTitle{font-size:1.5em;font-weight:900;margin:8px 2px 12px;letter-spacing:-.01em}
+.snapLatest{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;
+ padding:14px 16px;border-radius:18px;background:var(--input);border:1px solid var(--border)}
+.snapLatest b{font-size:1.05em}
+.snapLatest span{display:block;color:var(--muted);font-size:.88em;margin-top:2px}
+/* splash v32: solid G -> expanding outline, pure black, every cold open */
+#splash{background:#000;pointer-events:auto;cursor:pointer;transition:opacity .45s ease;z-index:150}
+#splash.gone{opacity:0;pointer-events:none}
+#splash:not(.play) .splashSolid,#splash:not(.play) .splashOutline,#splash:not(.play) .splashOrbit,#splash:not(.play) .splashName{animation-play-state:paused}
+.splashDots{display:none}
+.splashStage{position:absolute;left:50%;top:44%;width:170px;height:170px;transform:translate(-50%,-50%)}
+.splashStage svg{width:100%;height:100%;overflow:visible}
+.splashSolid{fill:#fff;transform-origin:50% 50%;animation:splashSolid 1.5s cubic-bezier(.34,1.3,.64,1) both}
+.splashOutline{fill:none;stroke:#fff;stroke-width:1.45;opacity:0;transform-origin:50% 50%;
+ animation:splashOutline 1.5s cubic-bezier(.22,1,.36,1) both}
+.splashOrbit{fill:none;stroke:rgba(205,210,220,.55);stroke-width:.7;stroke-dasharray:2.5 4;opacity:0;
+ transform-origin:50% 50%;animation:splashOrbit 1.5s ease both}
+@keyframes splashSolid{
+ 0%{opacity:0;transform:scale(.55)}
+ 26%{opacity:1;transform:scale(1.06)}
+ 40%{transform:scale(1)}
+ 58%{opacity:1;transform:scale(1)}
+ 82%{opacity:0;transform:scale(1.1)}
+ 100%{opacity:0;transform:scale(1.14)}}
+@keyframes splashOutline{
+ 0%,50%{opacity:0;transform:scale(.96)}
+ 64%{opacity:1;transform:scale(1.1)}
+ 90%{opacity:1;transform:scale(1.24)}
+ 100%{opacity:0;transform:scale(1.34)}}
+@keyframes splashOrbit{
+ 0%,55%{opacity:0;transform:rotate(-24deg) scale(.9)}
+ 78%{opacity:1}
+ 100%{opacity:0;transform:rotate(14deg) scale(1.12)}}
+.splashName{top:calc(44% + 104px);animation:splashNameIn 1.5s ease both}
+@keyframes splashNameIn{0%,38%{opacity:0;transform:translateX(-50%) translateY(8px)}
+ 62%{opacity:1;transform:translateX(-50%)}
+ 86%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){
+ #splash{display:grid}
+ .splashSolid,.splashOutline,.splashOrbit,.splashName{animation-duration:.01s}}
 </style></head><body data-theme="dark" data-effects="full" data-bgstyle="aurora" data-uimode="glass">
 <div class="bg" aria-hidden="true"><canvas id="spaceCanvas"></canvas><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="bgFx"></div><div class="grain"></div></div>
-<div id="splash" aria-hidden="true"><div class="splashDots"><i style="--a:0deg;animation-delay:0ms"></i><i style="--a:30deg;animation-delay:35ms"></i><i style="--a:60deg;animation-delay:70ms"></i><i style="--a:90deg;animation-delay:105ms"></i><i style="--a:120deg;animation-delay:140ms"></i><i style="--a:150deg;animation-delay:175ms"></i><i style="--a:180deg;animation-delay:210ms"></i><i style="--a:210deg;animation-delay:245ms"></i><i style="--a:240deg;animation-delay:280ms"></i><i style="--a:270deg;animation-delay:315ms"></i><i style="--a:300deg;animation-delay:350ms"></i><i style="--a:330deg;animation-delay:385ms"></i></div><div class="splashG" dir="ltr">G</div><div class="splashName" dir="ltr">Glom</div></div>
+<div id="splash" aria-hidden="true"><div class="splashStage"><svg viewBox="4 4 40 40" dir="ltr"><ellipse class="splashOrbit" cx="24" cy="24" rx="19.5" ry="7.6" transform="rotate(-18 24 24)"/><path class="splashOutline" d="M24.448625180897253 31.149059334298116Q26.11287988422576 31.149059334298116 27.67583212735166 30.664254703328506Q29.238784370477568 30.179450072358897 30.09261939218524 29.426917510853833V26.60492040520984H25.114327062228654V23.450072358900144H34.0V30.946454413892905Q32.37916063675832 32.61070911722142 29.781476121562953 33.55137481910275Q27.183791606367585 34.49204052098408 24.3328509406657 34.49204052098408Q19.354558610709116 34.49204052098408 16.67727930535456 31.73516642547033Q14.0 28.97829232995658 14.0 23.913169319826338Q14.0 18.876989869753977 16.6917510853835 16.192474674384947Q19.383502170767002 13.507959479015916 24.434153400868304 13.507959479015916Q31.61215629522431 13.507959479015916 33.565846599131696 18.819102749638205L29.629522431259048 20.005788712011576Q28.99276410998553 18.457308248914615 27.632416787264834 17.66136034732272Q26.27206946454414 16.865412445730822 24.434153400868304 16.865412445730822Q21.424023154848044 16.865412445730822 19.86107091172214 18.68885672937771Q18.29811866859624 20.5123010130246 18.29811866859624 23.913169319826338Q18.29811866859624 27.371924746743847 19.911722141823446 29.26049204052098Q21.52532561505065 31.149059334298116 24.448625180897253 31.149059334298116Z"/><path class="splashSolid" d="M24.448625180897253 31.149059334298116Q26.11287988422576 31.149059334298116 27.67583212735166 30.664254703328506Q29.238784370477568 30.179450072358897 30.09261939218524 29.426917510853833V26.60492040520984H25.114327062228654V23.450072358900144H34.0V30.946454413892905Q32.37916063675832 32.61070911722142 29.781476121562953 33.55137481910275Q27.183791606367585 34.49204052098408 24.3328509406657 34.49204052098408Q19.354558610709116 34.49204052098408 16.67727930535456 31.73516642547033Q14.0 28.97829232995658 14.0 23.913169319826338Q14.0 18.876989869753977 16.6917510853835 16.192474674384947Q19.383502170767002 13.507959479015916 24.434153400868304 13.507959479015916Q31.61215629522431 13.507959479015916 33.565846599131696 18.819102749638205L29.629522431259048 20.005788712011576Q28.99276410998553 18.457308248914615 27.632416787264834 17.66136034732272Q26.27206946454414 16.865412445730822 24.434153400868304 16.865412445730822Q21.424023154848044 16.865412445730822 19.86107091172214 18.68885672937771Q18.29811866859624 20.5123010130246 18.29811866859624 23.913169319826338Q18.29811866859624 27.371924746743847 19.911722141823446 29.26049204052098Q21.52532561505065 31.149059334298116 24.448625180897253 31.149059334298116Z"/></svg></div><div class="splashName" dir="ltr">Glom</div></div>
 <div id="app">
 <header>
  <div class="mark glass" id="logoMark"></div>
@@ -975,7 +1066,7 @@ ar:{home:"الرئيسية",schedule:"الجدول",homework:"الواجبات",
  confirmReset:"متأكد؟ كل الجدول والواجبات والإعدادات هتتمسح وتبدأ من الصفر.",confirmDel:"تحذف ده؟",saved:"اتحفظ",deleted:"اتحذف",imported:"تم الاستيراد",badFile:"الملف ده مش نسخة Glom صحيحة",
  focusDone:"خلصت جلسة التركيز، خد راحة",breakDone:"خلصت الراحة، يلا نذاكر",remindTitle:"تذكير واجب",at:"الساعة",
  getStarted:"ابدأ من هنا",getStartedSub:"البرنامج فاضي تماماً ومستنيك. ضيف جدولك وواجباتك، وكل حاجة هتتحفظ على موبايلك.",addHwCta:"ضيف واجب",addSchedCta:"ضيف حصة",
- appearance:"الشكل",personal:"بياناتك",dataSec:"البيانات",version:"Glom 31.0 — بياناتك على موبايلك بس، أنا مش بشوفها أصلاً.",updates:"التحديثات",curVersion:"الإصدار الحالي",checkUpd:"التحقق من وجود تحديث",autoUpd:"فحص التحديثات تلقائياً",on:"شغال",off:"مقفول",checking:"بشوف لو في ابديت…",upToDate:"انت على آخر نسخة خلاص 🖤",updErr:"النت مش راضي يوصل، جرب تاني كده",updAvail:"يوه، ابديت جديد 🖤",updNow:"يلا حدّث",later:"بعدين",downloading:"بينزل اهو…",installing:"دوس Install وخلاص",needPerm:"اسمح لـ Glom يثبت التطبيقات من الإعدادات وارجع، هيكمل لوحده",updShaErr:"الملف اللي نزل مش سليم، وقفت الابديت",about:"عن Glom",devBy:"تطوير Kafka505",aboutDesc:"عملت Glom عشان جدولك وواجباتك ومؤقت تركيزك يبقوا في حتة واحدة هادية، من غير حسابات ولا زحمة. ظبطه على مزاجك وخلاص.",privacyNote:"بياناتك على موبايلك بس، أنا مش بشوفها ولا بتتبعت لحد. النت هنا بس عشان أشوف لو في ابديت جديد.",whatsNew:"إيه الجديد؟",changelog:"سجل الإصدارات",build:"رقم البناء",sourceCode:"الكود على GitHub",needTitle:"اكتب عنوان ومعاد تسليم",needSubject:"اكتب اسم المادة",greatJob:"برافو، خلصته",uiMode:"شكل الواجهة",modeGlass:"Liquid Glass",modeYou:"Theme You",modeSpace:"Space",profile:"صورتك الشخصية",changePhoto:"غيّر الصورة",removePhoto:"شيل الصورة",addPhoto:"حط صورة شخصية",photoHint:"الصورة بتفضل على موبايلك بس",pickDate:"اختار اليوم",pickTime:"اختار الوقت",confirm:"تمام",am:"صباحاً",pm:"مساءً",hour:"الساعة",minute:"الدقيقة",whatsNew6:"يوه، بقى اسمه Glom 🖤",wnBtn:"يلا بينا",wn1:"غيرت الاسم وبقى Glom، والأيقونة بقت حرف G أصغر وأنضف",wn2:"الدوك بقى مكتوب تحت كل حتة اسمها على طول، مش اللي انت فيها بس",wn3:"والأربع صور دول بقوا يلفوا حوالين بعض كده، شكله عجبني",wn4:"جرب وقولي، لو حاجة مش على مزاجك قولي وأنا أظبطها"},
+ appearance:"الشكل",personal:"بياناتك",dataSec:"البيانات",version:"Glom 32.0 — بياناتك على موبايلك بس، أنا مش بشوفها أصلاً.",updates:"التحديثات",curVersion:"الإصدار الحالي",checkUpd:"التحقق من وجود تحديث",autoUpd:"فحص التحديثات تلقائياً",on:"شغال",off:"مقفول",checking:"بشوف لو في ابديت…",upToDate:"انت على آخر نسخة خلاص 🖤",updErr:"النت مش راضي يوصل، جرب تاني كده",updAvail:"يوه، ابديت جديد 🖤",updNow:"يلا حدّث",later:"بعدين",downloading:"بينزل اهو…",installing:"دوس Install وخلاص",needPerm:"اسمح لـ Glom يثبت التطبيقات من الإعدادات وارجع، هيكمل لوحده",updShaErr:"الملف اللي نزل مش سليم، وقفت الابديت",about:"عن Glom",devBy:"تطوير Kafka505",aboutDesc:"عملت Glom عشان جدولك وواجباتك ومؤقت تركيزك يبقوا في حتة واحدة هادية، من غير حسابات ولا زحمة. ظبطه على مزاجك وخلاص.",privacyNote:"بياناتك على موبايلك بس، أنا مش بشوفها ولا بتتبعت لحد. النت هنا بس عشان أشوف لو في ابديت جديد.",whatsNew:"إيه الجديد؟",changelog:"سجل الإصدارات",build:"رقم البناء",sourceCode:"الكود على GitHub",needTitle:"اكتب عنوان ومعاد تسليم",needSubject:"اكتب اسم المادة",greatJob:"برافو، خلصته",uiMode:"شكل الواجهة",modeGlass:"Liquid Glass",modeYou:"Theme You",modeSpace:"Space",profile:"صورتك الشخصية",changePhoto:"غيّر الصورة",removePhoto:"شيل الصورة",addPhoto:"حط صورة شخصية",photoHint:"الصورة بتفضل على موبايلك بس",pickDate:"اختار اليوم",pickTime:"اختار الوقت",confirm:"تمام",am:"صباحاً",pm:"مساءً",hour:"الساعة",minute:"الدقيقة",whatsNew6:"يوه، بقى اسمه Glom 🖤",wnBtn:"يلا بينا",wn1:"غيرت الاسم وبقى Glom، والأيقونة بقت حرف G أصغر وأنضف",wn2:"الدوك بقى مكتوب تحت كل حتة اسمها على طول، مش اللي انت فيها بس",wn3:"والأربع صور دول بقوا يلفوا حوالين بعض كده، شكله عجبني",wn4:"جرب وقولي، لو حاجة مش على مزاجك قولي وأنا أظبطها"},
 en:{home:"Home",schedule:"Schedule",homework:"Homework",timer:"Timer",settings:"Settings",
  hello:"Welcome",welcome:"Welcome to Glom",welcomeSub:"Your study app, entirely your way. Start from scratch and add everything yourself.",yourName:"Your name (optional)",namePh:"Type your name",startNow:"Get started",chooseLang:"Language",chooseTheme:"Appearance",
  today:"Today's study",noToday:"No classes scheduled today",noTodaySub:"Once you add your schedule, today's classes will appear here.",addClass:"Add a class",upcoming:"Upcoming homework",progress:"Homework progress",done:"done",of:"of",
@@ -991,7 +1082,7 @@ en:{home:"Home",schedule:"Schedule",homework:"Homework",timer:"Timer",settings:"
  confirmReset:"Are you sure? Schedule, homework and settings will be erased and you'll start from scratch.",confirmDel:"Delete this?",saved:"Saved",deleted:"Deleted",imported:"Imported",badFile:"That file is not a valid Glom backup",
  focusDone:"Focus session done — take a break",breakDone:"Break over — back to studying",remindTitle:"Homework reminder",at:"at",
  getStarted:"Start here",getStartedSub:"The app is completely empty and waiting for you. Add your schedule and homework; everything stays on your phone.",addHwCta:"Add homework",addSchedCta:"Add a class",
- appearance:"Appearance",personal:"Personal",dataSec:"Data",version:"Glom 31.0 — your stuff stays on your phone, I never see it.",updates:"Updates",curVersion:"Current version",checkUpd:"Check for updates",autoUpd:"Check for updates automatically",on:"On",off:"Off",checking:"Checking if there's an update…",upToDate:"You're on the latest one already 🖤",updErr:"No internet, try again in a bit",updAvail:"Yo, new update 🖤",updNow:"Update it",later:"Later",downloading:"Downloading it now…",installing:"Tap Install and you're done",needPerm:"Let Glom install apps in Settings, come back, it'll carry on by itself",updShaErr:"That download wasn't right, so I stopped the update",about:"About Glom",devBy:"Developed by Kafka505",aboutDesc:"I made Glom so your schedule, homework and focus timer live in one quiet place. No accounts, no clutter — set it up your way and that's it.",privacyNote:"Your stuff stays on your phone. I don't see it and it isn't sent anywhere. Internet here is only for checking if I dropped a new update.",whatsNew:"What's new",changelog:"Changelog",build:"Build",sourceCode:"Source on GitHub",needTitle:"Add a title and a due date",needSubject:"Add a subject name",greatJob:"Nice, done",uiMode:"Interface style",modeGlass:"Liquid Glass",modeYou:"Theme You",modeSpace:"Space",profile:"Profile picture",changePhoto:"Change photo",removePhoto:"Remove photo",addPhoto:"Add a profile photo",photoHint:"Your photo stays on your phone only",pickDate:"Pick a day",pickTime:"Pick a time",confirm:"Done",am:"AM",pm:"PM",hour:"Hour",minute:"Minute",whatsNew6:"Yo, it's Glom now 🖤",wnBtn:"Let's go",wn1:"Renamed it to Glom, and the icon is a smaller, cleaner G now",wn2:"Every dock tab has its name under it all the time, not just the one you're on",wn3:"And these four photos orbit each other now, I like how it looks",wn4:"Try it and tell me, if something's off just say so"}
+ appearance:"Appearance",personal:"Personal",dataSec:"Data",version:"Glom 32.0 — your stuff stays on your phone, I never see it.",updates:"Updates",curVersion:"Current version",checkUpd:"Check for updates",autoUpd:"Check for updates automatically",on:"On",off:"Off",checking:"Checking if there's an update…",upToDate:"You're on the latest one already 🖤",updErr:"No internet, try again in a bit",updAvail:"Yo, new update 🖤",updNow:"Update it",later:"Later",downloading:"Downloading it now…",installing:"Tap Install and you're done",needPerm:"Let Glom install apps in Settings, come back, it'll carry on by itself",updShaErr:"That download wasn't right, so I stopped the update",about:"About Glom",devBy:"Developed by Kafka505",aboutDesc:"I made Glom so your schedule, homework and focus timer live in one quiet place. No accounts, no clutter — set it up your way and that's it.",privacyNote:"Your stuff stays on your phone. I don't see it and it isn't sent anywhere. Internet here is only for checking if I dropped a new update.",whatsNew:"What's new",changelog:"Changelog",build:"Build",sourceCode:"Source on GitHub",needTitle:"Add a title and a due date",needSubject:"Add a subject name",greatJob:"Nice, done",uiMode:"Interface style",modeGlass:"Liquid Glass",modeYou:"Theme You",modeSpace:"Space",profile:"Profile picture",changePhoto:"Change photo",removePhoto:"Remove photo",addPhoto:"Add a profile photo",photoHint:"Your photo stays on your phone only",pickDate:"Pick a day",pickTime:"Pick a time",confirm:"Done",am:"AM",pm:"PM",hour:"Hour",minute:"Minute",whatsNew6:"Yo, it's Glom now 🖤",wnBtn:"Let's go",wn1:"Renamed it to Glom, and the icon is a smaller, cleaner G now",wn2:"Every dock tab has its name under it all the time, not just the one you're on",wn3:"And these four photos orbit each other now, I like how it looks",wn4:"Try it and tell me, if something's off just say so"}
 };
 /* ---- state: v2 starts completely empty; v1 data is wiped on first launch ---- */
 function defaults(){return{dataVersion:2,onboarded:false,
@@ -1109,14 +1200,15 @@ function quarantineRaw(key,raw){
  normalizeV12();
 })();
 let tab=DB.settings.startTab||"home", hwFilter="all", hwSearch="";
+let setView=null; /* v32: settings sub-page (customize/theme/...) */
 let navDir=1,navAnim=false;
 function pageTransition(dir){navDir=dir;navAnim=true}
 const t=()=>T[DB.settings.lang]||T.ar;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let saveWarnedAt=0;
 function protStr(){return DB.settings.lang==="ar"
- ?{saveFail:"⚠️ معرفتش أحفظ البيانات، مساحة التخزين مليانة غالباً. اعمل نسخة احتياطية من الإعدادات دلوقتي عشان بياناتك متضيعش.",snapshots:"نسخ تلقائية محفوظة",snapHint:"البرنامج بيحفظ نسخة من بياناتك لوحده كل يوم هنا، لو حاجة ضاعت ارجع لأي نسخة من دول.",restore:"استرجع",confirmRestore:"ترجع بياناتك للنسخة دي؟ البيانات الحالية هتتبدل بيها.",noSnap:"لسه مفيش نسخ محفوظة، هتظهر هنا بعد أول يوم استخدام.",importOnWelcome:"عندي نسخة احتياطية، استوردها",recovered:"رجعت بياناتك من نسخة محفوظة 🖤"}
- :{saveFail:"⚠️ Couldn't save your data — storage is probably full. Export a backup from Settings now so nothing gets lost.",snapshots:"Automatic saved copies",snapHint:"Glom keeps a copy of your data here by itself every day. If anything ever goes missing, restore from one of these.",restore:"Restore",confirmRestore:"Restore your data from this copy? Your current data will be replaced.",noSnap:"No saved copies yet — they'll show up here after your first day of use.",importOnWelcome:"I have a backup, import it",recovered:"Got your data back from a saved copy 🖤"}}
+ ?{saveFail:"⚠️ معرفتش أحفظ البيانات، مساحة التخزين مليانة غالباً. اعمل نسخة احتياطية من الإعدادات دلوقتي عشان بياناتك متضيعش.",snapshots:"نسخ تلقائية محفوظة",snapHint:"البرنامج بيحفظ نسخة من بياناتك لوحده كل يوم، ودي أحدث نسخة. بتتجدد لوحدها مع الوقت.",restore:"استرجع",confirmRestore:"ترجع بياناتك للنسخة دي؟ البيانات الحالية هتتبدل بيها.",noSnap:"لسه مفيش نسخ محفوظة، هتظهر هنا بعد أول يوم استخدام.",importOnWelcome:"عندي نسخة احتياطية، استوردها",recovered:"رجعت بياناتك من نسخة محفوظة 🖤"}
+ :{saveFail:"⚠️ Couldn't save your data — storage is probably full. Export a backup from Settings now so nothing gets lost.",snapshots:"Automatic saved copies",snapHint:"Glom saves a copy of your data by itself every day — this is the latest one, and it renews itself over time.",restore:"Restore",confirmRestore:"Restore your data from this copy? Your current data will be replaced.",noSnap:"No saved copies yet — they'll show up here after your first day of use.",importOnWelcome:"I have a backup, import it",recovered:"Got your data back from a saved copy 🖤"}}
 function warnSaveFailed(){
  const now=Date.now();if(now-saveWarnedAt<300000)return;saveWarnedAt=now;
  try{toast(protStr().saveFail)}catch(e){}
@@ -1250,22 +1342,32 @@ function applySettings(){
  if(window.Android&&Android.setBars)try{Android.setBars(document.body.dataset.theme==="dark")}catch(e){}
 }
 const TABS=["home","schedule","homework","timer","settings"];
+const DOCK_TABS=["home","schedule","timer","settings"]; /* v32: no Homework slot — the + covers it */
+let navLang="";
 function renderNav(){
  const nav=$("#nav");
- nav.querySelectorAll("button").forEach(b=>b.remove());
- TABS.forEach((k,i)=>{
-  if(i===2){ /* v30: center + quick-add, sized to fit, labels stay */
-   const p=document.createElement("button");
-   p.className="dockPlus";p.setAttribute("aria-label",DB.settings.lang==="ar"?"ضيف":"Add");
-   p.innerHTML='<span class="plusBall">'+ICONS.plus+'</span><span>'+(DB.settings.lang==="ar"?"ضيف":"Add")+"</span>";
-   p.onclick=()=>{feedback("tap");openQuickAdd()};
-   nav.appendChild(p);
-  }
-  const b=document.createElement("button");
-  b.className=tab===k?"on":"";b.dataset.tab=k;b.setAttribute("aria-label",t()[k]);
-  b.innerHTML=ICONS[k]+"<span>"+t()[k]+"</span>";
-  b.onclick=()=>go(k);nav.appendChild(b);
- });
+ /* v32 speed: rebuild buttons only when language changes; a tab switch
+    just moves the .on class (render() runs on every settings change). */
+ if(navLang!==DB.settings.lang||!nav.querySelector("button[data-tab]")){
+  navLang=DB.settings.lang;
+  nav.querySelectorAll("button").forEach(b=>b.remove());
+  DOCK_TABS.forEach((k,i)=>{
+   if(i===2){ /* center + quick-add, two tabs on each side */
+    const p=document.createElement("button");
+    p.className="dockPlus";p.setAttribute("aria-label",DB.settings.lang==="ar"?"ضيف":"Add");
+    p.innerHTML='<span class="plusBall">'+ICONS.plus+'</span><span>'+(DB.settings.lang==="ar"?"ضيف":"Add")+"</span>";
+    p.onclick=()=>{feedback("tap");openQuickAdd()};
+    nav.appendChild(p);
+   }
+   const b=document.createElement("button");
+   b.dataset.tab=k;b.setAttribute("aria-label",t()[k]);
+   b.innerHTML=ICONS[k]+"<span>"+t()[k]+"</span>";
+   b.onclick=()=>go(k);nav.appendChild(b);
+  });
+ }
+ nav.querySelectorAll("button[data-tab]").forEach(b=>b.classList.toggle("on",tab===b.dataset.tab));
+ const plus=nav.querySelector(".dockPlus");
+ if(plus)plus.classList.toggle("on",tab==="homework"); /* homework open via +/Home: highlight + */
  requestAnimationFrame(movePill);
  syncFab();
 }
@@ -1379,7 +1481,7 @@ if(window.visualViewport)visualViewport.addEventListener("resize",()=>requestAni
  },true);
  nav.addEventListener("contextmenu",e=>e.preventDefault());
 })();
-function go(k){const sc=$("main");if(k==="home"){featureView=null;hubView=null}if(tab===k&&k!=="home"){sc.scrollTo({top:0,behavior:"smooth"});return}const oi=TABS.indexOf(tab),ni=TABS.indexOf(k);pageTransition((ni>=oi?1:-1)*(DB.settings.lang==="ar"?-1:1));tab=k;sc.scrollTop=0;render()}
+function go(k){const sc=$("main");if(k==="home"){featureView=null;hubView=null}if(k==="settings"&&tab!=="settings")setView=null;if(tab===k&&k!=="home"){sc.scrollTo({top:0,behavior:"smooth"});return}const oi=TABS.indexOf(tab),ni=TABS.indexOf(k);pageTransition((ni>=oi?1:-1)*(DB.settings.lang==="ar"?-1:1));tab=k;sc.scrollTop=0;render()}
 function emptyState(icon,title,sub,ctaLabel,ctaFn){
  return `<div class="empty"><div class="orb glass">${icon}</div><h3>${title}</h3><p>${sub}</p>${ctaLabel?`<button class="btn" onclick="${ctaFn}">${ctaLabel}</button>`:""}</div>`;
 }
@@ -1664,7 +1766,7 @@ document.addEventListener("visibilitychange",()=>{
 
 /* ---- in-app updates (GitHub) ---- */
 let updState={msg:"",busy:false,info:null};
-function appVer(){try{if(window.Android&&Android.appVersion)return Android.appVersion()}catch(e){}return "31.0"}
+function appVer(){try{if(window.Android&&Android.appVersion)return Android.appVersion()}catch(e){}return "32.0"}
 function setUpdMsg(m){updState.msg=m;const e=$("#updStatus");if(e)e.textContent=m}
 function openRepo(){const u='https://github.com/Kafka505/Luma';if(window.Android&&Android.openUrl)try{Android.openUrl(u);return}catch(e){}window.open(u,'_blank')}
 function checkUpdates(manual){
@@ -1833,6 +1935,8 @@ function startAnnThenUpdate(){
 
 /* ---- changelog (human notes, newest first) ---- */
 const CHANGELOG=[
+ {v:"32.0",ar:["Squashed sum bugs 🐛"],
+       en:["Squashed sum bugs 🐛"]},
  {v:"31.0",ar:["Squashed sum bugs 🐛"],
        en:["Squashed sum bugs 🐛"]},
  {v:"30.0",ar:["Le major update boi 😂🫱🦶"],
@@ -1901,33 +2005,57 @@ function seg(key,opts){const s=DB.settings;
 function filterSettings(q){
  q=String(q||"").trim().toLowerCase();
  const page=$("#page-settings");if(!page)return;
- page.querySelectorAll(".card").forEach(card=>{
-  const rows=card.querySelectorAll(".setrow");
-  if(!q){card.style.display="";rows.forEach(r=>r.style.display="");return}
-  let any=false;
-  rows.forEach(r=>{
-   const hit=r.textContent.toLowerCase().includes(q);
-   r.style.display=hit?"":"none";if(hit)any=true;
-  });
-  const headHit=(card.querySelector("h2")?.textContent||"").toLowerCase().includes(q);
-  card.style.display=(any||headHit||!rows.length&&card.textContent.toLowerCase().includes(q))?"":"none";
-  if(headHit)rows.forEach(r=>r.style.display="");
+ let any=false;
+ page.querySelectorAll(".setEntry").forEach(e=>{
+  const hit=!q||e.textContent.toLowerCase().includes(q)||(e.dataset.kw||"").includes(q);
+  e.style.display=hit?"":"none";if(hit)any=true;
  });
+ const none=page.querySelector("#setNoResults");
+ if(none)none.style.display=(q&&!any)?"":"none";
 }
+function openSetView(v){setView=v;render();const sc=$("main");if(sc)sc.scrollTop=0}
+function setGroups(ar){return[
+ ["customize","🎨",ar?"التخصيصات":"Customization",ar?"الزجاج، الخط، الألوان، الخلفية، الدوك والحركات":"Glass, font, colors, background, dock and motion",
+  "glass font accent color background dock animation radius density haptics sounds effects customization زجاج خط لون خلفية دوك حركات استدارة اهتزاز أصوات مؤثرات تخصيص"],
+ ["theme","🌗",ar?"الثيم":"Theme",ar?"شكل الواجهة والمظهر: Space وLiquid Glass وغيرهم":"Interface style and appearance: Space, Liquid Glass and more",
+  "theme mode space liquid glass aurora mono sunset dark light appearance ثيم وضع مظهر غامق فاتح واجهة"],
+ ["account","👤",ar?"حسابك وبياناتك":"Your account",ar?"صورتك واسمك واللغة وإحصائياتك":"Photo, name, language and your stats",
+  "account profile photo name language stats start tab remind حساب صورة اسم لغة إحصائيات تنبيه"],
+ ["features","✨",ar?"المميزات":"Features",ar?"شغّل أو اخفي أجزاء البرنامج":"Show or hide parts of the app",
+  "features flashcards notes grades exams calendar search widget achievements مميزات فلاش ملاحظات درجات امتحانات تقويم بحث إنجازات"],
+ ["adhkar","📿",ar?"الأذكار والتنبيهات":"Adhkar & reminders",ar?"مواعيد أذكار الصباح والمساء والصلاة على النبي":"Morning, evening and salawat reminder times",
+  "adhkar reminders morning evening salawat friday أذكار تنبيهات صباح مساء جمعة"],
+ ["backup","🛡️",ar?"النسخ الاحتياطي والأمان":"Backup & security",ar?"نسختك الاحتياطية، القفل بالرقم السري والبصمة":"Your backup, PIN lock and fingerprint",
+  "backup export import password restore snapshot security pin biometric lock fingerprint نسخة احتياطية استيراد تصدير كلمة سر استرجاع أمان رقم سري بصمة قفل"],
+ ["about","ℹ️",ar?"عن Glom والتحديثات":"About & updates",ar?"الإصدار، التحديثات، ورسايل من محمد":"Version, updates and messages from Mohamed",
+  "about updates version changelog messages reset erase عن تحديثات إصدار رسايل مسح بيانات"]]}
 function renderSettings(){
  const s=DB.settings;
  const ar=DB.settings.lang==="ar";
+ const groups=setGroups(ar);
+ if(setView){
+  const g=groups.find(x=>x[0]===setView)||groups[0];
+  const body={customize:customizeCardHTML,theme:themeCardHTML,account:accountPageHTML,
+   features:featuresCardHTML,adhkar:adhkarCardHTML,backup:backupPageHTML,about:aboutPageHTML}[g[0]]();
+  $("#page-settings").innerHTML=`<div class="stagger">
+   <button class="setBack glass" onclick="openSetView(null)">${ar?"→":"←"} ${t().settings}</button>
+   <div class="setSubTitle">${g[1]} ${g[2]}</div>
+   ${body}</div>`;
+  return;
+ }
  $("#page-settings").innerHTML=`<div class="stagger">
  <div class="setSearch glass"><span aria-hidden="true">🔎</span>
   <input id="settingsSearch" placeholder="${ar?"دور في الإعدادات…":"Search settings…"}" autocomplete="off"
    oninput="filterSettings(this.value)"></div>
- ${accountCardHTML()}
- <div class="card glass"><h2>🎨 ${ar?"استوديو التخصيص":"Customization studio"}</h2>
+ ${groups.map(g=>`<button class="setEntry glass" data-setview="${g[0]}" data-kw="${g[4]}" onclick="openSetView('${g[0]}')">
+   <span class="seIc">${g[1]}</span><span class="seTx"><b>${g[2]}</b><span>${g[3]}</span></span>
+   <span class="seChev">›</span></button>`).join("")}
+ <p class="muted" id="setNoResults" style="display:none;text-align:center;padding:18px 0">${ar?"مفيش حاجة بالاسم ده":"Nothing with that name"}</p>
+ </div>`;
+}
+function customizeCardHTML(){const s=DB.settings;const ar=DB.settings.lang==="ar";return `<div class="card glass">
   <p class="muted" style="line-height:1.65;margin:2px 0 6px">${ar?"كل حاجة في الشكل من مكان واحد، ظبطها على مزاجك.":"Everything about the look, in one place. Make it yours."}</p>
-  <div class="setrow"><label>${t().uiMode}</label>${seg("uiMode",[["glass",t().modeGlass],["you",t().modeYou],["space",t().modeSpace],["aurora","Aurora"],["mono","Mono"],["sunset","Sunset"]])}</div>
-  <div class="setrow"><label>${t().language}</label>${seg("lang",[["ar","العربية"],["en","English"]])}</div>
-  <div class="setrow"><label>${t().theme}</label>${seg("theme",[["light",t().light],["dark",t().dark],["auto",t().auto]])}</div>
-  <div class="setrow"><label>${t().accent}</label>
+        <div class="setrow"><label>${t().accent}</label>
    <div class="swatches">${ACCENTS.map(c=>`<button class="sw ${s.accent===c?"on":""}" style="background:linear-gradient(140deg,${c},${accent2Of(c)})" onclick="DB.settings.accent='${c}';DB.settings.accent2='';save();render()" aria-label="${c}"></button>`).join("")}</div>
    <label>${t().customColor}</label><input type="color" value="${s.accent}" onchange="DB.settings.accent=this.value;DB.settings.accent2='';save();render()">
    <button class="btn small ghost" style="width:100%" onclick="colorsFromMyPhoto()">🎨 ${ar?"ألوان من صورتي":"Colors from my photo"}</button>
@@ -1942,8 +2070,13 @@ function renderSettings(){
   <div class="setrow"><label>${t().fontSize}: ${s.font}px</label><input type="range" min="13" max="22" value="${s.font}" onchange="setS('font',+this.value)"></div>
   <div class="setrow"><label>${t().corner}: ${s.radius}px</label><input type="range" min="8" max="36" value="${s.radius}" onchange="setS('radius',+this.value)"></div>
   <div class="setrow"><label>${t().density}</label>${seg("density",[["cozy",t().cozy],["compact",t().compact]])}</div>
- </div>
- <div class="card glass"><h2>${ICONS.spark}${t().personal}</h2>
+ </div>`}
+function themeCardHTML(){const s=DB.settings;const ar=DB.settings.lang==="ar";return `<div class="card glass">
+  <p class="muted" style="line-height:1.65;margin:2px 0 6px">${ar?"شكل الواجهة والمظهر، اختار اللي يريح عينك.":"Interface style and appearance — pick what your eyes like."}</p>
+  <div class="setrow"><label>${t().uiMode}</label>${seg("uiMode",[["glass",t().modeGlass],["you",t().modeYou],["space",t().modeSpace],["aurora","Aurora"],["mono","Mono"],["sunset","Sunset"]])}</div>
+  <div class="setrow"><label>${t().theme}</label>${seg("theme",[["light",t().light],["dark",t().dark],["auto",t().auto]])}</div>
+ </div>`}
+function accountPageHTML(){const s=DB.settings;const ar=DB.settings.lang==="ar";return accountCardHTML()+`<div class="card glass"><h2>${ICONS.spark}${t().personal}</h2>
   <div class="setrow"><label>${t().profile}</label>
    <div class="row" style="margin-top:10px;align-items:center">${avatarHTML("big")}
     <div style="flex:1;min-width:160px">
@@ -1952,19 +2085,20 @@ function renderSettings(){
      <p class="muted" style="margin:10px 0 0;line-height:1.6">${t().photoHint}</p>
     </div></div></div>
   <div class="setrow"><label>${t().name}</label><input value="${esc(s.name)}" placeholder="${t().namePh}" onchange="setS('name',this.value.trim())"></div>
+  <div class="setrow"><label>${t().language}</label>${seg("lang",[["ar","العربية"],["en","English"]])}</div>
   <div class="setrow"><label>${t().startTab}</label>
    <select onchange="setS('startTab',this.value)">${TABS.map(k=>`<option value="${k}" ${s.startTab===k?"selected":""}>${t()[k]}</option>`).join("")}</select></div>
   <div class="setrow"><label>${t().lead}</label>
    <select onchange="setS('lead',+this.value)">${[[15,"15 "+t().minutes],[30,"30 "+t().minutes],[60,"1 "+t().hours],[180,"3 "+t().hours],[1440,"1 "+t().day1]].map(([v,l])=>`<option value="${v}" ${s.lead===v?"selected":""}>${l}</option>`).join("")}</select></div>
- </div>
- <div class="card glass"><h2>${ICONS.spark}${ft().features}</h2>
+ </div>`}
+function featuresCardHTML(){const s=DB.settings;const ar=DB.settings.lang==="ar";return `<div class="card glass"><h2>${ICONS.spark}${ft().features}</h2>
   <p class="muted" style="line-height:1.6;margin:2px 0 6px">${ft().featuresHint}</p>
   ${FEATURE_KEYS.map(k=>`<div class="setrow"><label>${ft()[k]}</label>
    <div class="seg glass"><button class="${featOn(k)?"on":""}" onclick="setFeature('${k}',true)">${t().on}</button><button class="${!featOn(k)?"on":""}" onclick="setFeature('${k}',false)">${t().off}</button></div></div>`).join("")}
   ${["priority","recurring"].map(k=>`<div class="setrow"><label>${ft()[k]}</label>
    <div class="seg glass"><button class="${featOn(k)?"on":""}" onclick="setFeature('${k}',true)">${t().on}</button><button class="${!featOn(k)?"on":""}" onclick="setFeature('${k}',false)">${t().off}</button></div></div>`).join("")}
- </div>
- <div class="card glass"><h2>📿 ${ft().adhkarSettings}</h2>
+ </div>`}
+function adhkarCardHTML(){const s=DB.settings;const ar=DB.settings.lang==="ar";return `<div class="card glass"><h2>📿 ${ft().adhkarSettings}</h2>
   <p class="muted" style="line-height:1.65;margin:2px 0 6px">${ft().adhkarSettingsHint}</p>
   ${adhkarSettingRow("morningOn","morningTime","🌅 "+ft().adhkarMorning)}
   ${adhkarSettingRow("salawatOn","salawatTime","🤍 "+ft().salawat)}
@@ -1973,20 +2107,19 @@ function renderSettings(){
    <div class="seg glass"><button class="${s.adhkar.fridayOn?"on":""}" onclick="setAdhkar('fridayOn',true)">${t().on}</button><button class="${!s.adhkar.fridayOn?"on":""}" onclick="setAdhkar('fridayOn',false)">${t().off}</button></div></div>
   <div class="setrow"><label>✨ ${ft().smoothness}</label>
    <p class="muted" style="line-height:1.65;margin:4px 0 0">${ft().smoothnessHint}${refreshRateLabel()}</p></div>
- </div>
- ${securityCardHTML()}
- <div class="card glass"><h2>${ICONS.spark}${t().updates}</h2>
+ </div>`}
+function backupPageHTML(){return backupCardHTML()+securityCardHTML()}
+function aboutPageHTML(){const s=DB.settings;const ar=DB.settings.lang==="ar";return `<div class="card glass"><h2>${ICONS.spark}${t().updates}</h2>
   <div class="setrow"><label>${t().curVersion}: Glom ${appVer()}</label></div>
   <div class="setrow"><label>${t().autoUpd}</label>${seg("autoUpdate",[[true,t().on],[false,t().off]])}</div>
   <div class="row" style="margin-top:6px"><button class="btn" id="updBtn" onclick="checkUpdates(true)">${t().checkUpd}</button>
    <button class="btn ghost" onclick="openLatestAnnouncement()">${DB.settings.lang==="ar"?"💌 رسايل من محمد":"💌 Messages from Mohamed"}</button></div>
   <p class="muted" id="updStatus" style="margin-top:12px;line-height:1.6">${esc(updState.msg||"")}</p>
- </div>
- <div class="card glass"><h2>${ICONS.k}${t().about}</h2>
+ </div>`+`<div class="card glass"><h2>${ICONS.k}${t().about}</h2>
   <div class="aboutHero">
    ${s.avatar?`<div style="display:flex;justify-content:center;margin-bottom:6px">${avatarHTML("big")}</div>`:'<div class="aboutL" dir="ltr">G</div>'}
    <div class="aboutName" dir="ltr">GLOM</div>
-   <div class="aboutVer" dir="ltr">v${appVer()} · build 30</div>
+   <div class="aboutVer" dir="ltr">v${appVer()} · build 32</div>
    <p class="aboutSig" dir="ltr" lang="en">This app made by le Mohamed Alaa for the love of le 67 boii</p>
   </div>
   <p style="line-height:1.75;margin:18px 2px 8px">${t().aboutDesc}</p>
@@ -1994,13 +2127,10 @@ function renderSettings(){
   <div class="row"><button class="btn ghost" onclick="showChangelog()">${t().whatsNew}</button>
    <button class="btn ghost" onclick="openRepo()">${t().sourceCode}</button></div>
   <p class="muted" style="text-align:center;margin:18px 0 0" dir="ltr">© 2026 Kafka505</p>
- </div>
- <div class="card glass"><h2>${ICONS.homework}${t().dataSec}</h2>
+ </div>`+`<div class="card glass"><h2>${ICONS.homework}${t().dataSec}</h2>
   <p class="muted" style="line-height:1.65;margin:2px 0 0">🛡️ ${secStr().dataMoved}</p>
   <div style="margin-top:20px"><button class="btn danger" onclick="resetAll()">${t().resetAll}</button></div>
-  <p class="muted" style="margin-top:16px;line-height:1.6">${t().version}</p>
- </div></div>`;
-}
+  <p class="muted" style="margin-top:16px;line-height:1.6">${t().version}</p>`}
 function doExport(){const j=JSON.stringify(DB,null,2);
  if(window.Android&&Android.exportData)Android.exportData(j);
  else{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([j],{type:"application/json"}));a.download="glom-backup.json";a.click()}}
@@ -2042,7 +2172,7 @@ function resetAll(){if(confirm(t().confirmReset)){
  try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);
   if(k&&k.indexOf("kafka505_v2_quarantine_")===0)ks.push(k)}
   ks.forEach(k=>localStorage.removeItem(k))}catch(e){}
- const lang=DB.settings.lang;DB=defaults();DB.settings.lang=lang;DB.onboarded=true;DB_VALID=true;DB.lastSeenVersion="31.0";DB.settings.account.createdAt=Date.now();
+ const lang=DB.settings.lang;DB=defaults();DB.settings.lang=lang;DB.onboarded=true;DB_VALID=true;DB.lastSeenVersion="32.0";DB.settings.account.createdAt=Date.now();
  clearInterval(timer.int);timer={mode:"focus",left:null,running:false,int:null,endAt:0,total:0,subject:"",logged:false};try{if(window.Android&&Android.cancelTimerAlarm)Android.cancelTimerAlarm()}catch(e){}
  save();tab="home";render()}}
 /* ---- confetti burst ---- */
@@ -2230,7 +2360,7 @@ function showWelcome(){
 function welcomeLang(l){const n=$("#w-name");if(n)DB.settings.name=n.value;DB.settings.lang=l;save();render();showWelcome()}
 function finishWelcome(){
  const n=$("#w-name");if(n)DB.settings.name=n.value.trim();
- DB.onboarded=true;DB_VALID=true;DB.lastSeenVersion="31.0";if(!DB.settings.account.createdAt)DB.settings.account.createdAt=Date.now();save();closeSheet();render();
+ DB.onboarded=true;DB_VALID=true;DB.lastSeenVersion="32.0";if(!DB.settings.account.createdAt)DB.settings.account.createdAt=Date.now();save();closeSheet();render();
  setTimeout(startAnnThenUpdate,900);
 }
 
@@ -2241,9 +2371,12 @@ function avatarHTML(cls){
  const init=(DB.settings.name||"G").trim().charAt(0).toUpperCase()||"L";
  return `<span class="avatar ${cls||""}" style="cursor:default">${esc(init)}</span>`;
 }
+let avatarKey=null;
 function renderAvatar(){
  const b=$("#avatarBtn");if(!b)return;
  const a=DB.settings.avatar;
+ const key=(a||"")+"|"+(DB.settings.name||"")+"|"+DB.settings.lang;
+ if(key===avatarKey)return;avatarKey=key; /* v32: skip DOM rewrite when unchanged */
  b.innerHTML=a?`<img src="${esc(a)}" alt="">`:esc((DB.settings.name||"G").trim().charAt(0).toUpperCase()||"L");
  b.title=t().profile;
 }
@@ -2440,7 +2573,7 @@ function showWhatsNew6(){
  whatsNewShowing=true;
  openSheet(`${orbitHTML()}
   <h2 style="margin:18px 0 2px;text-align:center">${"Squashed sum bugs 🐛"}</h2>
-  <p class="muted" style="text-align:center;margin:0">Glom 31.0</p>
+  <p class="muted" style="text-align:center;margin:0">Glom 32.0</p>
   <ul style="margin:14px 0 0;padding-inline-start:22px;line-height:1.85;color:var(--muted)">
    ${items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
   <p class="aboutSig" dir="ltr" lang="en" style="margin-top:14px;color:var(--text)">This app made by le Mohamed Alaa for the love of le 67 boii</p>
@@ -3416,7 +3549,6 @@ function accountCardHTML(){
   [DB.exams.length,L.exams],[DB.notes.length,L.notes],[cards,L.cards],
   [DB.grades.length,L.grades],[DB.sessions||0,L.sessions],
   [typeof currentStreak==="function"?currentStreak():0,"🔥 "+L.streak]];
- const snaps=listSnapshots();
  return `<div class="card glass"><h2>👤 ${L.account}</h2>
   <div class="row" style="align-items:center;margin-top:6px">${avatarHTML("big")}
    <div style="flex:1;min-width:150px">
@@ -3425,6 +3557,13 @@ function accountCardHTML(){
    </div></div>
   <p class="muted" style="line-height:1.65;margin:12px 0 0">${L.accountHint}</p>
   <div class="acctStats">${stats.map(([n,l])=>`<div class="acctStat"><b>${n}</b><span>${l}</span></div>`).join("")}</div>
+ </div>`;
+}
+function backupCardHTML(){
+ const ar=DB.settings.lang==="ar";const L=secStr();
+ const snaps=listSnapshots().slice().sort((a,b)=>String(b.date||b.name).localeCompare(String(a.date||a.name)));
+ const latest=snaps[0]||null; /* v32: show only the newest copy; it renews daily underneath */
+ return `<div class="card glass"><h2>💾 ${ar?"النسخ الاحتياطي":"Backup"}</h2>
   <p class="muted" style="line-height:1.65;margin:2px 0 12px">💾 ${ft().backupHint}</p>
   <div class="row">
    <button class="btn ghost" onclick="doExport()">${t().export}</button>
@@ -3432,8 +3571,8 @@ function accountCardHTML(){
    <button class="btn ghost" onclick="doImport()">${t().import}</button></div>
   <div class="setrow"><label>🛡️ ${protStr().snapshots}</label>
    <p class="muted" style="line-height:1.65;margin:4px 0 8px">${protStr().snapHint}</p>
-   ${snaps.length?snaps.map(sn=>`<div class="row" style="align-items:center;justify-content:space-between;margin-top:6px"><span dir="ltr">${esc(sn.date||sn.name)}</span><button class="btn small ghost" onclick="restoreSnapshot(decodeURIComponent('${encodeURIComponent(sn.name)}'))">${protStr().restore}</button></div>`).join(""):`<p class="muted" style="margin:0">${protStr().noSnap}</p>`}
-  </div></div>`;
+   ${latest?`<div class="snapLatest"><div><b dir="ltr">${esc(latest.date||latest.name)}</b><span>${ar?"أحدث نسخة محفوظة":"Latest saved copy"}</span></div><button class="btn small" onclick="restoreSnapshot(decodeURIComponent('${encodeURIComponent(latest.name)}'))">${protStr().restore}</button></div>`:`<p class="muted" style="margin:0">${protStr().noSnap}</p>`}
+ </div>`;
 }
 function securityCardHTML(){
  const L=secStr(),sec=DB.settings.security||{},on=pinIsSet(),bio=biometricAvailableJS();
@@ -3817,13 +3956,27 @@ $("#themeBtn").onclick=()=>{
 };
 restoreTimer();
 render();
-/* v30 splash: G forms from dots/stars, then fades. Pointer-events none,
-   never blocks start, PIN lock (z200) stays above it. */
+/* v32 splash: solid white G morphs into an expanding outline on pure
+   black (Mohamed's music-app reference), on EVERY cold open. Tap to
+   skip; PIN lock (z200) stays above it; never traps the user. */
 (function(){
  const sp=$("#splash");if(!sp)return;
- const quick=fxReduced();
- setTimeout(()=>sp.classList.add("gone"),quick?60:1050);
- setTimeout(()=>sp.remove(),quick?160:1650);
+ const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches||DB.settings.effects==="off";
+ const speed=DB.settings.animSpeed||1;
+ const total=reduced?260:Math.min(1900,Math.max(1150,1550/speed));
+ /* start the CSS timeline now so it stays in sync with the dismiss
+    timer (parse-time start left a black linger after the G faded) */
+ sp.querySelectorAll(".splashSolid,.splashOutline,.splashOrbit,.splashName")
+   .forEach(el=>{el.style.animationDuration=(reduced?10:total)+"ms"});
+ sp.classList.add("play");
+ let done=false;
+ function dismiss(){
+  if(done)return;done=true;
+  sp.classList.add("gone");
+  setTimeout(()=>sp.remove(),480);
+ }
+ sp.addEventListener("pointerdown",dismiss);
+ setTimeout(dismiss,total);
 })();
 /* v30: background glow follows the finger (cheap CSS vars, paused scrolling) */
 (function(){
@@ -3844,7 +3997,7 @@ if(DB_VALID&&(DB.onboarded||dbHasRealData(DB)))save();
 function postUnlockInit(){
  if(DB_RECOVERED)setTimeout(()=>{try{toast(protStr().recovered)}catch(e){}},900);
  if(!DB.onboarded){setTimeout(showWelcome,450);}
- else if(DB.lastSeenVersion!=="31.0"){DB.lastSeenVersion="31.0";save();
+ else if(DB.lastSeenVersion!=="32.0"){DB.lastSeenVersion="32.0";save();
   setTimeout(()=>{showWhatsNew6();afterWhatsNew=startAnnThenUpdate;},650);}
  else setTimeout(startAnnThenUpdate,1100);
 }
